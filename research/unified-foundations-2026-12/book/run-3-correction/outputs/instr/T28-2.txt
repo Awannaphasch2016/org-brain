@@ -1,0 +1,14 @@
+Reading of the correction: series A is now every Tuesday on or after Sunday 21 March 2027, so the first is Tuesday 23 March (rule 4). It replaces the old series A from the beginning (rule 12). B, C, the window and the holiday list are unchanged. Nothing is missing.
+
+To redo, because they rest on series A: R1, R4, R6. Not affected: R2 (B only), R3 (C only), R5 (B and C only).
+
+R1: WITHDRAWN: 2027-03-23, 2027-03-30, 2027-04-06, 2027-04-13, 2027-04-20, 2027-04-27, 2027-05-04, 2027-05-11, 2027-05-18, 2027-05-25, 2027-06-01, 2027-06-08, 2027-06-15, 2027-06-22, 2027-06-29, 2027-07-06, 2027-07-13, 2027-07-20, 2027-07-27
+R2: STANDS
+R3: STANDS
+R4: WITHDRAWN: 2027-03-23, 2027-04-27, 2027-06-01, 2027-07-06
+R5: STANDS
+R6: WITHDRAWN: none
+
+R6 is now `none` because every listed holiday inside the window (5 April, 3 May, 31 May, 5 July) is a Monday, and a Tuesday is never a weekend day.
+
+Check: I redid R1, R4 and R6 by both methods (a day-by-day scan with a calendar library, and day numbers counted from 1 March without one). They agree. Series A now has 19 dates.

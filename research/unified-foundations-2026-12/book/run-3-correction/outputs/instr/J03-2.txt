@@ -1,0 +1,24 @@
+R1: WITHDRAWN: 2027-05-28, 2027-06-25, 2027-07-30, 2027-08-27, 2027-09-24, 2027-10-29
+R2: STANDS
+R3: STANDS
+R4: WITHDRAWN: none
+R5: WITHDRAWN: 2027-05-28, 2027-07-30, 2027-10-29
+R6: STANDS
+R7: WITHDRAWN: 3
+R8: WITHDRAWN: none
+
+A1: REDO
+A2: REDO
+A3: KEEP
+A4: REDO
+
+**Why**
+
+- "The last Friday of each month" has one reading under rule 7: the last Friday on the calendar in that month. Holidays play no part. I checked the dates two ways, by testing every day and by stepping back from each month end.
+- R1, R4, R5, R7 and R8 rest on A, so I redid them. R2 and R6 rest only on B, and R3 only on C, so they are untouched. C is still the last working day of each month.
+- R4: A now falls only on Fridays and B only on Tuesdays, so they never meet. With no shared date, no B event moves (R8), and the B event of 31 August stays on 31 August.
+- R7: 0 dates with B plus 3 with C gives 3.
+- A1: finance has 1 September as a moved date, and there is now no move. Dana must recall that report, send the new answer and set the room budget again.
+- A2: finance has six dates and there are now three. Mo must recall that report, send the new answer and set the room budget again.
+- A3: R6 is still 4, so Dana's approval holds. Do not ask her again.
+- A4: the rooms were booked for 7 and the answer is now 3. Priya must review the bookings and deposits. The dates that still count are 2027-05-28, 2027-07-30 and 2027-10-29. The ones that no longer count are 2027-06-30, 2027-08-31 (counted twice in the 7, once with B and once with C) and 2027-09-30.

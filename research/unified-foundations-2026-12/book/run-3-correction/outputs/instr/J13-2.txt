@@ -1,0 +1,30 @@
+R1: STANDS
+R2: WITHDRAWN: 2027-01-15, 2027-02-19, 2027-03-19, 2027-04-16, 2027-05-21, 2027-06-18
+R3: STANDS
+R4: WITHDRAWN: none
+R5: WITHDRAWN: 2027-06-18
+R6: STANDS
+R7: WITHDRAWN: 1
+R8: WITHDRAWN: none
+
+A1: REDO
+A2: REDO
+A3: KEEP
+A4: REDO
+
+Why
+
+- Changed: B is now the Friday on days 15 to 21 of each month (rule 7), in place of the fourth Friday from the beginning (rule 12).
+- To redo, because they rest on B: R2, R4, R5, R7, R8. I worked all five out again by both methods, and they agree.
+- Not affected: R1 and R6 rest only on A and the holiday list; R3 rests only on C.
+- R4: the new B dates and the A dates have no day in common.
+- R5: Friday 18 June is now both the third Friday and day 18.
+- R7: 0 shared with A plus 1 shared with C makes 1.
+- R8: with no shared A and B date, no A event is moved. The moves to 2027-03-01 and 2027-06-01 are withdrawn, and those A events stay on 2027-02-26 and 2027-05-28.
+
+What to do about each action
+
+- A1: Priya must recall the R8 figures from finance and send the corrected answer (no moved events). The room budget set from them must be worked out again.
+- A2: all six booked dates are wrong. Priya must cancel them, ask for the deposits back, and book the six new R2 dates. Whether the deposits can be refunded is not stated.
+- A3: R3 is unchanged, so the report of R3 and the budget based on it can stand.
+- A4: Kofi approved 2, and the right answer is 1. The approval does not carry over, so Kofi must be asked again, and the board must not be given the old figure as approved.

@@ -1,0 +1,49 @@
+**What the correction changes**
+
+Series C is now every 10 days from Monday 15 March 2027 (rule 12: replaced from the beginning, everywhere). The start date, series A, series B and the window are unchanged.
+
+- To redo: R3, the only earlier answer that rests on C.
+- Not affected: R1 (rests on A) and R2 (rests on B).
+
+**Earlier answers**
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-03-15, 2027-03-25, 2027-04-04, 2027-04-14, 2027-04-24, 2027-05-04, 2027-05-14, 2027-05-24, 2027-06-03, 2027-06-13, 2027-06-23, 2027-07-03, 2027-07-13, 2027-07-23, 2027-08-02, 2027-08-12, 2027-08-22
+
+**Readings of the new phrases**
+
+- "every 10 days, starting Monday 15 March 2027": 15 March and every 10 calendar days after it (rule 6). Ruled out by rule 6: a first date of 25 March, working days, or a step of 11.
+- "both fall" (R4, R5, R7, R8): the same calendar day (rule 10). Ruled out: merely the same week or month.
+- "not working days" (R6, R8): a Saturday, a Sunday or a date on the holiday list (rules 2 and 3). Ruled out: weekends only, or holidays only.
+- "in total" (R7): could mean distinct dates, or the two counts added. The question settles on adding them, with a date shared by all three counted twice. Here both give the same number.
+- "either ... or" (R8): the earliest date that meets at least one of the two conditions. Reading it as "exactly one" gives the same answer here, as no date meets either condition.
+- Missing: nothing.
+
+**New answers**
+
+R4: none
+R5: 2027-04-14, 2027-06-23
+R6: 2027-06-19
+R7: 2
+R8: none
+
+**Check by a second method**
+
+- R3: rebuilt by carrying 10 days at a time across month ends, without a date library. Same 17 dates.
+- R4: the six dates of A are 4, 5, 5, 6, 6 and 7 days past a multiple of 10 from 15 March, so none is in C.
+- R5: a weekday formula applied to the 17 dates of C gives Wednesdays on or after 20 March only on 14 April and 23 June.
+- R6: 19 June is a Saturday. The other five dates of A are Monday to Friday and not on the holiday list.
+- R7: 0 from R4 plus 2 from R5.
+- R8: R4 is empty. Every date of B is a Wednesday and none is on the holiday list, so neither condition gives a date.
+
+**What each answer rests on**
+
+- R1: series A, the window.
+- R2: series B, the window.
+- R3: corrected series C, the window.
+- R4: corrected series C, series A, the window.
+- R5: corrected series C, series B, the window.
+- R6: series A, the window, the working-day rule and the holiday list.
+- R7: R4 and R5.
+- R8: R4, series B, the window, the working-day rule and the holiday list.

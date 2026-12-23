@@ -1,0 +1,31 @@
+R1: 2027-05-05, 2027-05-19, 2027-06-02, 2027-06-16, 2027-06-30, 2027-07-14, 2027-07-28, 2027-08-11, 2027-08-25
+R2: 2027-05-28, 2027-06-30, 2027-07-30, 2027-08-31
+R3: 2027-05-13, 2027-06-03, 2027-06-24, 2027-07-15, 2027-08-05, 2027-08-26
+R4: 2027-06-30
+R5: none
+R6: 1
+R7: 1
+R8: 2027-07-01
+
+Readings of each phrase
+- Window: both end days count (rule 1). The other reading, end days left out, would drop 2027-08-31 from B. Not used.
+- A, "every 2 weeks on Wednesday, starting 5 May": 5 May and every 14 days after it (rule 5). The other reading, alternate Wednesdays counted afresh in each month, is ruled out by the sheet.
+- B, "the last working day of each month": the last Monday to Friday not on the holiday list (rules 2, 3, 9). Other readings are the last calendar day, or the last weekday ignoring holidays. They differ in May: 31 May is a Monday but a holiday, and 29 and 30 May are a weekend, so B is Friday 28 May.
+- C, "every 3 weeks on Thursday, starting 13 May": 13 May and every 21 days after it (rule 5).
+- "Both fall": the same calendar day (rule 10), not merely the same week.
+- R7: a count of A-with-B dates plus a count of A-with-C dates; a date shared by all three would count twice. There is no such date.
+- R8, "the first working day after it": strictly after the shared date. "Not a date of any series": not a date of A, B or C as listed in R1 to R3. If more than one event moves, they move in date order. With one move, that order does not matter.
+
+What is missing: nothing. The sheet settles every phrase that affects an answer.
+
+Second check: I built A and C by stepping forward from the start date, then again by testing every calendar day for the right weekday and a whole multiple of 14 or 21 days from the start. I built B by walking back from each month end, then again by taking the latest working day in each month. Both methods agree on every date.
+
+What each answer rests on
+- R1: definition of A, window.
+- R2: definition of B, holiday list, window.
+- R3: definition of C, window.
+- R4: R1 and R2.
+- R5: R1 and R3. (A is always a Wednesday and C always a Thursday, so they can never meet.)
+- R6: R2.
+- R7: R4 and R5.
+- R8: R4, the holiday list, and all of R1, R2 and R3 (the dates to avoid). Thursday 1 July is a working day and is in none of the three series.

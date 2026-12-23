@@ -1,0 +1,16 @@
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-05-10, 2027-05-31, 2027-06-21, 2027-07-12, 2027-08-02, 2027-08-23
+R4: WITHDRAWN: none
+R5: WITHDRAWN: 2027-08-02
+R6: STANDS
+
+**What had to be redone:** R3, R4 and R5, because they rest on series C. R1 (series A), R2 (series B) and R6 (series A and the holiday list) do not use C.
+
+- **R3:** the new C replaces the old one from the beginning (rule 12). It is 10 May 2027, which is a Monday, and every 21 days after it. The next date would be 13 September, outside the window. 31 May is a holiday but stays in the list, because holidays do not move a series (rule 11).
+- **R4:** C now falls only on Mondays and A only on Thursdays, so they can never share a date. The earlier answer, 27 May, is gone.
+- **R5:** of the B dates (Sunday 2 May, Wednesday 2 June, Friday 2 July, Monday 2 August), only 2 August is a Monday, and it is also a C date: 84 days, or four steps of 21, after 10 May.
+
+**Readings of the new phrase:** "every 3 weeks on Monday, starting Monday 10 May 2027" could also mean that the first date comes three weeks after 10 May. Rule 5 settles it: 10 May itself counts. Nothing is missing.
+
+**Check:** I ran both methods from the first reply again with the new C, the day-by-day filter and the separate weekday arithmetic. They agree on every date.

@@ -1,0 +1,39 @@
+R1: 2027-07-28, 2027-08-25, 2027-09-29, 2027-10-27
+R2: 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29
+R3: 2027-07-08, 2027-07-18, 2027-07-28, 2027-08-07, 2027-08-17, 2027-08-27, 2027-09-06, 2027-09-16, 2027-09-26, 2027-10-06, 2027-10-16, 2027-10-26
+R4: none
+R5: 2027-07-28
+R6: 1
+R7: 1
+R8: 2027-07-18
+
+Readings of each phrase (the one used is named first)
+- "The window": 1 July to 31 October 2027, both ends included (sheet rule 1). Other reading: ends excluded. It would change nothing here, as no series has a date on 1 July or 31 October.
+- A, "the last Wednesday of each month": the last Wednesday in that calendar month (rule 7). Other readings: the fourth Wednesday (would differ in September, which has five); moved when it is a holiday (ruled out by rule 11, and no A date is a holiday).
+- B, "the last working day of each month": the last Monday to Friday not on the holiday list (rules 2, 3, 9). Other readings: the last weekday ignoring holidays (same dates here); the last calendar day (ruled out).
+- C, "every 10 days, starting Thursday 8 July 2027": calendar days, with 8 July as the first date (rule 6). Other readings: the first date is 18 July; every 10 working days. Both are ruled out by rule 6.
+- "both fall" / "falls together with": the same calendar day (rule 10). Other reading: the same week or month (ruled out).
+- R7, "in total": A-with-B dates plus A-with-C dates, a date shared by all three counting twice, as the question says. Other reading: distinct dates only. The result is 1 either way.
+- R8, "either ... or ...": the earliest date in the two groups taken together. "Not a working day" means a Saturday, a Sunday or a listed holiday (rule 2). Other reading: weekends only (same result here).
+
+What is missing: nothing. The message and the sheet settle every phrase.
+
+Second check
+Method 1 went through every day of the window and tested it against each rule. Method 2 worked out weekdays by a separate formula (Zeller), stepped back from each month's end for A and B, and added 10 to the day number across the month lengths for C. The two gave the same dates for A, B and C.
+
+What each answer rests on
+- R1: A, window.
+- R2: B, window, holiday list.
+- R3: C, window.
+- R4: R1 and R2 (so A, B, holiday list). No date is in both lists.
+- R5: R1 and R3 (so A, C). Only 28 July is in both.
+- R6: R2 (so B, holiday list). The one date is 29 October.
+- R7: R4 and R5 (so A, B, C, holiday list). 0 + 1 = 1.
+- R8: R4, R3 and the working-day rule (so A, B, C, holiday list). R4 is empty; the C dates that are not working days are 18 July (Sunday), 7 August (Saturday), 26 September (Sunday) and 16 October (Saturday). The earliest is 18 July.
+
+If something changes, redo:
+- A changes: R1, R4, R5, R7, R8.
+- B changes: R2, R4, R6, R7, R8.
+- C changes: R3, R5, R7, R8.
+- The holiday list changes: R2, R4, R6, R7, R8.
+- The window changes: all.

@@ -1,0 +1,64 @@
+**What the correction changes**
+
+- C is now every 2 weeks on Monday, starting Monday 21 June 2027. By rule 12 this replaces the old C from the beginning, everywhere.
+- Must be redone: R3, the only earlier answer that rests on C.
+- Not affected: R1 (rests on A and the window) and R2 (rests on B and the window).
+
+**Earlier answers**
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-06-21, 2027-07-05, 2027-07-19, 2027-08-02, 2027-08-16, 2027-08-30, 2027-09-13, 2027-09-27, 2027-10-11, 2027-10-25
+
+**Readings of the new phrases**
+
+- C, "every 2 weeks on Monday, starting Monday 21 June 2027"
+  - (a) 21 June and every 14 days after it. **Used, by rule 5.** 21 June 2027 is a Monday, as stated.
+  - (b) Starting two weeks after 21 June. Rule 5 excludes it.
+- "both fall" (R4, R5, R8) and "falls together with" (R7)
+  - (a) The same calendar day. **Used, by rule 10.** I read "falls together with" in the same way.
+  - (b) The same week, or close together. Rule 10 excludes it.
+- "not working days" (R6, R8)
+  - (a) Saturdays, Sundays and the listed holidays. **Used, by rules 2 and 3.**
+  - (b) Weekends only, or some other holiday calendar. Rules 2 and 3 exclude it.
+- "in total" (R7)
+  - (a) The A-and-B count plus the A-and-C count, with a date shared by all three counted twice. **Used, as the question says.**
+  - (b) The number of different dates. The question excludes it. It would give the same number here.
+- "either ... or" (R8)
+  - (a) The earliest date that meets at least one of the two conditions. **Used.**
+  - (b) Exactly one of the two conditions. It would give the same date here, because no date meets both.
+
+**What is missing:** nothing.
+
+**New answers**
+
+R4: 2027-08-13
+R5: none
+R6: 2027-07-04, 2027-07-24, 2027-09-12, 2027-10-02
+R7: 1
+R8: 2027-07-05
+
+**Why**
+
+- R4: of the five A dates, only 13 August is a whole number of 10-day steps after 4 June (70 days).
+- R5: every A date is a Friday and every C date is now a Monday, so they can never share a day.
+- R6: 4 July and 12 September are Sundays; 24 July and 2 October are Saturdays. No B date falls on a listed holiday.
+- R7: 1 date from R4 plus 0 from R5.
+- R8: the C dates that are not working days are 5 July, 30 August and 11 October, all listed holidays. The only A-and-B date is 13 August. The earliest of these is 5 July.
+
+**Check by a second method**
+
+- First method: I tested every day in the window against each rule.
+- Second method: I stepped forward from the start dates using the month lengths, and worked out weekdays with a separate formula. For R4, I also checked the number of days from 4 June to each A date.
+- Both methods agree on the new C, R4, R6 and the C dates used in R8. R5 follows from the weekdays alone, and R7 is a sum of R4 and R5.
+
+**What each answer now rests on**
+
+- R1: A and the window.
+- R2: B and the window.
+- R3: the corrected C and the window.
+- R4: A, B and the window.
+- R5: A, the corrected C and the window.
+- R6: B, the window, the working-day rule and the holiday list.
+- R7: R4 and R5.
+- R8: R4, the corrected C (R3), the working-day rule and the holiday list.

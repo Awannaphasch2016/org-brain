@@ -1,0 +1,49 @@
+**What the correction changes**
+
+Series C is now every 15 days from 11 April 2027, replaced from the beginning (rule 12).
+
+- To redo: R3, the only earlier answer that rests on C. I have redone it below.
+- Not affected: R1 (rests on A) and R2 (rests on B). The window, A, B and the holiday list are unchanged.
+
+**Earlier answers**
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-04-11, 2027-04-26, 2027-05-11, 2027-05-26, 2027-06-10, 2027-06-25, 2027-07-10, 2027-07-25, 2027-08-09, 2027-08-24
+
+**New answers**
+
+R4: 2027-06-25
+R5: none
+R6: 2027-04-11, 2027-07-10, 2027-07-25
+R7: 1
+R8: 2027-06-28
+
+**Readings of the new phrases**
+
+- "Both fall" (R4, R5, R7, R8): the same calendar day (rule 10). The other reading, the same week, is not used.
+- "Not working days" (R6): a Saturday, a Sunday or a listed holiday (rules 2 and 3).
+- "In total" (R7): the R4 count plus the R5 count, with a date shared by all three counted twice, as the question says. No date is shared by all three.
+- "The first working day after it" (R8): strictly after the shared date.
+- "Not a date of any series in this task" (R8): not a date of A, B or the corrected C. One could also read C as its dates after the move, or include the old 12-day C. Neither changes the answer, because 28 June is in none of them.
+- Missing: nothing.
+
+**Check by a second method**
+
+- R3: tested every day of the window for "a multiple of 15 days after 11 April", then stepped 15 days at a time. Both gave the same 10 dates.
+- R4: compared the lists of B and C. Separately, 15 days is two weeks and one day, so each C date falls one weekday later than the one before. Starting from a Sunday, C reaches a Friday at the sixth date, 25 June, and next at the thirteenth, 8 October, which is outside the window.
+- R5: compared the lists of A and B. Separately, A is always a Wednesday and B always a Friday, so they can never share a date.
+- R6: checked each C date against rules 2 and 3, then against a separate business-day function given the same holiday list. The three dates are a Sunday, a Saturday and a Sunday; no C date is a listed holiday.
+- R7: 1 (from R4) + 0 (from R5) = 1.
+- R8: from Friday 25 June, 26 and 27 June are a weekend. Monday 28 June is a working day, is on no series, and no earlier move has used it.
+
+**What each answer rests on now**
+
+- R1: A and the window.
+- R2: B and the window.
+- R3: the corrected C and the window.
+- R4: B, the corrected C and the window.
+- R5: A, B and the window.
+- R6: R3 and the holiday list.
+- R7: R4 and R5.
+- R8: R4, all three series and the holiday list.

@@ -1,0 +1,31 @@
+Readings of each phrase
+
+- "The window is Tuesday 1 June 2027 to Thursday 30 September 2027, both included": one reading. Both end days count (rule 1). The weekdays given match the calendar.
+- "day 10 of each month" (A) and "day 6 of each month" (B): could mean the calendar date with that number, or the 10th / 6th working day of the month. Rule 8 settles it: the date with that day number, in every month of the window.
+- "every 10 days, starting Tuesday 1 June 2027" (C): could count the start date as the first date, or begin 10 days after it; could also count 10 working days. Rule 6 settles it: 1 June counts, then every 10 calendar days.
+- "every 3 weeks on Friday, starting Friday 25 June 2027" (D): could mean 25 June and every 21 days after it, or a first date three weeks after 25 June. Rule 5 settles it: 25 June is the first date, then every 21 days. 25 June 2027 is a Friday, so the phrase is consistent.
+- "List every date of series X in the window": could leave out or move dates that fall on weekends or holidays. Rule 11 settles it: nothing is moved or left out, because no question here asks about working days. So 6 June (Sunday), 10 July (Saturday) and 30 August (a holiday), for example, stay in.
+
+Missing: nothing. The sheet and the message settle every phrase.
+
+Answers
+
+R1: 2027-06-10, 2027-07-10, 2027-08-10, 2027-09-10
+R2: 2027-06-06, 2027-07-06, 2027-08-06, 2027-09-06
+R3: 2027-06-01, 2027-06-11, 2027-06-21, 2027-07-01, 2027-07-11, 2027-07-21, 2027-07-31, 2027-08-10, 2027-08-20, 2027-08-30, 2027-09-09, 2027-09-19, 2027-09-29
+R4: 2027-06-25, 2027-07-16, 2027-08-06, 2027-08-27, 2027-09-17
+
+Check by a second method
+
+I computed each series twice in code, and the two lists were identical for all four.
+- First method: go through every day of the window and keep those that meet the rule (day number for A and B; days since the start divisible by 10 for C and by 21 for D).
+- Second method: build the dates directly (one per month for A and B; repeated steps of 10 days for C; every third Friday from a list of the window's Fridays for D).
+
+What each answer rests on
+
+- R1: the window, the definition of A, rules 1, 8 and 11.
+- R2: the window, the definition of B, rules 1, 8 and 11.
+- R3: the window, the definition of C (start date and 10-day step), rules 1, 6 and 11.
+- R4: the window, the definition of D (start date, weekday and 3-week step), rules 1, 5 and 11.
+
+No answer rests on another answer or on the holiday list. If one series changes, only its own answer must be redone; if the window changes, all four must be.

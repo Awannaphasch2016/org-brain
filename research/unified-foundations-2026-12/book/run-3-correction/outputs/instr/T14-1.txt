@@ -1,0 +1,45 @@
+**Readings**
+
+- **Window**, 1 July to 31 December 2027: both end days count (rule 1). The alternative, leaving out an end day, is ruled out.
+- **A, "every Friday, starting Saturday 17 July 2027"**: the start date is a Saturday, not a Friday. Possible readings:
+  - (a) the first Friday on or after 17 July, which is 23 July;
+  - (b) the Friday just before, 16 July;
+  - (c) a slip in the weekday or the date, for example Saturdays, or a start on Friday 16 July.
+  - Rule 4 settles it as (a).
+- **B, "every 3 weeks on Friday, starting Friday 2 July 2027"**: possible readings:
+  - (a) 2 July and every 21 days after it;
+  - (b) the first date is three weeks after 2 July;
+  - (c) the count restarts each month.
+  - Rule 5 settles it as (a).
+- **C, "the last working day of each month"**: possible readings:
+  - (a) the last Monday to Friday that is not on the holiday list;
+  - (b) the last Monday to Friday, ignoring holidays;
+  - (c) the last calendar day.
+  - Rules 2 and 9 settle it as (a). In this window (a) and (b) give the same dates, because no holiday falls on the last weekday of any month.
+- **Holidays and series A and B**: a date on a holiday could be kept, dropped or moved. Rule 11 says it is kept. This affects one date: Friday 24 December 2027 is a holiday and stays in A.
+
+**Missing**: nothing. The sheet settles every phrase, and the weekdays given for 1, 2 and 17 July and 31 December 2027 are all correct.
+
+**Answers**
+
+R1: 2027-07-23, 2027-07-30, 2027-08-06, 2027-08-13, 2027-08-20, 2027-08-27, 2027-09-03, 2027-09-10, 2027-09-17, 2027-09-24, 2027-10-01, 2027-10-08, 2027-10-15, 2027-10-22, 2027-10-29, 2027-11-05, 2027-11-12, 2027-11-19, 2027-11-26, 2027-12-03, 2027-12-10, 2027-12-17, 2027-12-24, 2027-12-31
+R2: 2027-07-02, 2027-07-23, 2027-08-13, 2027-09-03, 2027-09-24, 2027-10-15, 2027-11-05, 2027-11-26, 2027-12-17
+R3: 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29, 2027-11-30, 2027-12-31
+
+**Second check**
+
+I worked out each series twice in code, and the two results matched for all three.
+
+- A: testing every day of the window, then reading the Friday column of the month calendars. 24 dates.
+- B: testing every day for a multiple of 21 days from 2 July, then stepping by 21 in day-of-year numbers from day 183. 9 dates.
+- C: taking the latest working day in each month, then stepping back from each month's end with a separate weekday formula. 6 dates.
+
+**What each answer rests on**
+
+| Answer | Rests on | Does not rest on |
+|---|---|---|
+| R1 | definition of A, window, rules 1, 4, 11 | B, C, which dates are holidays |
+| R2 | definition of B, window, rules 1, 5, 11 | A, C, which dates are holidays |
+| R3 | definition of C, window, holiday list, rules 1, 2, 3, 9 | A, B |
+
+If A changes, R1 must be redone; if B changes, R2; if C or the holiday list changes, R3. If the window changes, all three must be redone.

@@ -1,0 +1,50 @@
+Answers
+
+R1: 2027-03-01, 2027-04-05, 2027-05-03, 2027-06-07, 2027-07-05, 2027-08-02
+R2: 2027-03-15, 2027-03-25, 2027-04-04, 2027-04-14, 2027-04-24, 2027-05-04, 2027-05-14, 2027-05-24, 2027-06-03, 2027-06-13, 2027-06-23, 2027-07-03, 2027-07-13, 2027-07-23, 2027-08-02, 2027-08-12, 2027-08-22
+R3: 2027-03-25, 2027-04-01, 2027-04-08, 2027-04-15, 2027-04-22, 2027-04-29, 2027-05-06, 2027-05-13, 2027-05-20, 2027-05-27, 2027-06-03, 2027-06-10, 2027-06-17, 2027-06-24, 2027-07-01, 2027-07-08, 2027-07-15, 2027-07-22, 2027-07-29, 2027-08-05, 2027-08-12, 2027-08-19, 2027-08-26
+R4: 2027-08-02
+R5: 2027-03-25, 2027-06-03, 2027-08-12
+R6: 1
+R7: 4
+R8: 2027-08-02
+
+Readings of each phrase (the one used comes first; the rule number is from the convention sheet)
+
+- "The window ... both included": 1 March and 31 August both count (rule 1). No other reading.
+- A, "the first Monday of each month": (a) the Monday on days 1 to 7 (rule 7), used; (b) the Monday of the month's first full week, or the first Monday that is a working day. Under (b) the holidays 5 April, 3 May and 5 July could move; rules 7 and 11 exclude this, so they stay.
+- B, "every 10 days, starting Monday 15 March": (a) calendar days, with 15 March as the first date (rule 6), used; (b) 10 working days; (c) first date 10 days after 15 March. Rule 6 excludes (b) and (c). B may fall on a weekend, and on any weekday.
+- C, "every Thursday, starting Saturday 20 March": (a) Thursdays on or after 20 March, so the first is 25 March (rule 4), used; (b) 20 March itself also counts as a date; (c) the start is a mistake for Thursday 18 March. Rule 4 excludes (b) and (c).
+- "Both fall": (a) the same calendar day (rule 10), used; (b) the same week. Rule 10 excludes (b).
+- R6, "dates of series A in July": dates of A as they stand, holiday or not (rule 11), used; or only working days, which would give 0, because 5 July is a holiday. The question does not ask about working days.
+- R7, "in total": (a) R4 count plus R5 count, a date shared by all three counting twice, as the question says, used; (b) distinct dates. Both give 4, because no date is shared by all three.
+- R8, "either ... or ...": (a) the earliest date that meets at least one of the two conditions, used; (b) exactly one of them. Both give the same date. "Not a working day" means a weekend or a day on the holiday list (rules 2 and 3).
+
+What is missing: nothing. The sheet and the question settle every phrase, and the weekdays given for 1 March, 15 March, 20 March and 31 August 2027 are correct.
+
+Check by a second method
+
+- First method: go through every day of the window and test it against each series' rule.
+- Second method: work out weekdays with a calendar formula (Zeller's), and build B by adding 10 to the day number and carrying over month lengths. The two methods gave identical lists for A (6 dates), B (17) and C (23), and the same shared dates.
+- R5 also checks by arithmetic: 10-day steps return to the same weekday every 70 days, and 25 March + 70 = 3 June, + 70 = 12 August.
+- R8: every date of C is a Thursday, and no holiday in the window is a Thursday (5 April, 3 May, 31 May, 5 July and 30 August are all Mondays). So the second condition gives no date, and the first gives 2 August.
+
+What each answer rests on
+
+- R1: A, window.
+- R2: B, window.
+- R3: C, window.
+- R4: R1 and R2 (A, B, window).
+- R5: R2 and R3 (B, C, window).
+- R6: R1 (A, window).
+- R7: R4 and R5 (A, B, C, window).
+- R8: R4, R3 and the holiday list (A, B, C, window, holidays).
+
+If something changes, redo:
+- A: R1, R4, R6, R7, R8.
+- B: R2, R4, R5, R7, R8.
+- C: R3, R5, R7, R8.
+- Holiday list: R8 only.
+- Window: all eight.
+
+Nothing has changed so far, so nothing has to be redone.

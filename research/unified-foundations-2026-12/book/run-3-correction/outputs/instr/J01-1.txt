@@ -1,0 +1,45 @@
+**Readings of each phrase** (the one used is marked; the sheet settles all but the last two, which the task's own wording settles)
+
+- "The window ... both included": (a) 1 June and 30 November both count [used, rule 1]; (b) one or both end days left out.
+- "every Thursday, starting Saturday 12 June 2027" (A): (a) the first Thursday on or after 12 June, so 17 June [used, rule 4]; (b) 12 June itself also counts as a date; (c) the Thursday of that same week, 10 June.
+- "every 15 days, starting Friday 18 June 2027" (B): (a) 18 June is the first date, then every 15 calendar days [used, rule 6]; (b) the first date is 15 days after 18 June, 3 July; (c) 15 working days.
+- "every Tuesday, starting Tuesday 8 June 2027" (C): (a) 8 June is the first date [used, rule 4]; (b) the first date is the Tuesday after, 15 June.
+- "both fall": (a) the same calendar day [used, rule 10]; (b) the same week.
+- "not working days": (a) Saturdays, Sundays and the listed holidays [used, rules 2 and 3]; (b) weekends only; (c) some other holiday calendar. Holidays do not move any series (rule 11).
+- "in total" (R7): (a) the two counts added, a date shared by all three counting twice [used, stated in the question]; (b) distinct dates only.
+- "either ... or" (R8): (a) the earliest date in the two lists taken together [used]; (b) a date in exactly one of the two lists. Both give the same answer here.
+
+**Missing:** nothing. The weekdays stated for 1 June, 8 June, 12 June, 18 June and 30 November 2027 are all correct.
+
+**Answers**
+
+R1: 2027-06-17, 2027-06-24, 2027-07-01, 2027-07-08, 2027-07-15, 2027-07-22, 2027-07-29, 2027-08-05, 2027-08-12, 2027-08-19, 2027-08-26, 2027-09-02, 2027-09-09, 2027-09-16, 2027-09-23, 2027-09-30, 2027-10-07, 2027-10-14, 2027-10-21, 2027-10-28, 2027-11-04, 2027-11-11, 2027-11-18, 2027-11-25
+R2: 2027-06-18, 2027-07-03, 2027-07-18, 2027-08-02, 2027-08-17, 2027-09-01, 2027-09-16, 2027-10-01, 2027-10-16, 2027-10-31, 2027-11-15, 2027-11-30
+R3: 2027-06-08, 2027-06-15, 2027-06-22, 2027-06-29, 2027-07-06, 2027-07-13, 2027-07-20, 2027-07-27, 2027-08-03, 2027-08-10, 2027-08-17, 2027-08-24, 2027-08-31, 2027-09-07, 2027-09-14, 2027-09-21, 2027-09-28, 2027-10-05, 2027-10-12, 2027-10-19, 2027-10-26, 2027-11-02, 2027-11-09, 2027-11-16, 2027-11-23, 2027-11-30
+R4: none
+R5: 2027-09-16
+R6: none
+R7: 1
+R8: 2027-07-03
+
+**Second method**
+
+- First method: a program tested every day of the window against each series' rule. Second method: stepping from each first date by month lengths, with weekdays from a separate day-of-week formula. Both gave the same dates for A (24), B (12) and C (26), and the same non-working days.
+- R4: A is always a Thursday and C always a Tuesday, so they can never meet.
+- R5: B's weekday moves on by one each time, so B is on a Thursday only every 7th date. From Friday 18 June, that is the 7th date, 16 September; the next would be 30 December, outside the window.
+- R6: no listed holiday inside the window (5 July, 30 August, 11 October, 25 November) is a Tuesday.
+- R7: 0 + 1 = 1.
+- R8: A and C never meet, so only B counts. B's non-working days are 3 July (Sat), 18 July (Sun), 16 October (Sat) and 31 October (Sun); the earliest is 3 July.
+
+**What each answer rests on**
+
+- R1: A, window.
+- R2: B, window.
+- R3: C, window.
+- R4: A, C (R1, R3).
+- R5: A, B (R1, R2).
+- R6: C, holiday list (R3).
+- R7: A, B, C (R4, R5).
+- R8: A, B, C, holiday list (R4, R2).
+
+So if A changes, redo R1, R4, R5, R7, R8. If B changes, redo R2, R5, R7, R8. If C changes, redo R3, R4, R6, R7, R8. If the holiday list changes, redo R6, R8. If the window changes, redo all.

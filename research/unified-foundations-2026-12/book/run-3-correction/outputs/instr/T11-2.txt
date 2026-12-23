@@ -1,0 +1,39 @@
+What the correction changes
+
+- Series A is now the third Wednesday of each month: the Wednesday falling on days 15 to 21 (rule 7), from the beginning and everywhere (rule 12).
+- Must be redone: R1, the only earlier answer that rests on series A.
+- Not affected: R2 rests on series B and R3 on series C; neither uses A.
+
+Earlier answers
+
+R1: WITHDRAWN: 2027-05-19, 2027-06-16, 2027-07-21, 2027-08-18, 2027-09-15, 2027-10-20
+R2: STANDS
+R3: STANDS
+
+Readings of the new questions
+
+- "both fall" (R4, R5): the same calendar day, not the same week or month (rule 10). R5 uses the corrected series A.
+- "not working days" (R6): a Saturday, a Sunday or a date on the holiday list (rules 2 and 3). Dates of B are not moved (rule 11).
+- Missing: nothing.
+
+New answers
+
+R4: 2027-06-15
+R5: none
+R6: none
+
+Check by a second method
+
+- R1: taken by day number (15 to 21) and from each month's calendar grid; same six dates.
+- R4: compared the two lists, and separately solved for dates that are both a multiple of 14 days after 4 May and a multiple of 15 days after 16 May. Both give only 15 June; the next would be 210 days later, outside the window.
+- R5: compared the two lists, and separately looked at the Wednesdays in series C. They are 30 June and 13 October, and neither is a third Wednesday.
+- R6: tested each date of B, and separately looked at the holidays. Every date of B is a Tuesday, and no holiday on the list is a Tuesday (the five in the window are all Mondays).
+
+What each answer rests on
+
+- R1: the window, corrected series A, rules 1, 7, 11 and 12.
+- R2: the window, series B, rules 1, 5 and 11.
+- R3: the window, series C, rules 1, 6 and 11.
+- R4: R2 and R3, rule 10.
+- R5: corrected R1 and R3, rule 10.
+- R6: R2 and the holiday list, rules 2, 3 and 11.

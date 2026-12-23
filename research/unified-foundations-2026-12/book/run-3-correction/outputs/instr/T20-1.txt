@@ -1,0 +1,66 @@
+**Answers**
+
+R1: 2027-04-26, 2027-05-24, 2027-06-28, 2027-07-26, 2027-08-23, 2027-09-27
+R2: 2027-04-20, 2027-05-11, 2027-06-01, 2027-06-22, 2027-07-13, 2027-08-03, 2027-08-24, 2027-09-14
+R3: 2027-04-24, 2027-05-24, 2027-06-24, 2027-07-24, 2027-08-24, 2027-09-24
+R4: none
+R5: 2027-05-24
+R6: none
+
+**Readings of each phrase**
+
+"Rule" means a rule in the convention sheet. The reading I used comes first in each case.
+
+- Window, "both included": 1 April and 30 September both count (rule 1). No other reading.
+- A, "the fourth Monday of each month":
+  - Used: the Monday falling on days 22 to 28 (rule 7).
+  - Not used: the last Monday of the month. That would differ in May (31 instead of 24) and August (30 instead of 23).
+  - Not used: the Monday of the month's fourth calendar week.
+- B, "every 3 weeks on Tuesday, starting Tuesday 20 April 2027":
+  - Used: 20 April itself, then every 21 days (rule 5).
+  - Not used: the first date comes three weeks after 20 April.
+  - Not used: three Tuesdays skipped between dates, which would be every 28 days.
+- C, "day 24 of each month":
+  - Used: the calendar date 24, whatever weekday it is (rule 8).
+  - Not used: the 24th working day. No month has that many.
+  - Not used: moving a 24th that falls on a weekend. Rule 11 rules out moves for holidays, and rule 8 fixes the date itself. 24 April and 24 July are Saturdays and stay in the list.
+- "both fall":
+  - Used: the same calendar day is in both series (rule 10).
+  - Not used: the same week, or close together.
+- "not working days":
+  - Used: a Saturday, a Sunday or a date on the sheet's holiday list (rules 2 and 3).
+  - Not used: weekends only, or some other holiday calendar. B has only Tuesdays, so only a holiday could put a date in R6.
+
+**What is missing**
+
+Nothing. The sheet settles every phrase, the start date of B is a Tuesday as stated, and the holiday list is given.
+
+**Check by a second method**
+
+I worked out each series twice in code, and the two results were identical.
+
+- First method: test every day of the window against the rule for each series.
+- Second method: build the dates directly. A is the fourth Monday in each month's calendar grid, B is counted forward 21 days at a time using month lengths, and C is written out month by month. A separate weekday formula confirmed that every A date is a Monday and every B date is a Tuesday.
+
+R4 to R6 are comparisons of those lists:
+
+- R4: A and B can never meet, because A is always a Monday and B always a Tuesday.
+- R5: 24 May is the only 24th in the window that is a Monday.
+- R6: the holidays in the window are 5 April, 3 May, 31 May, 5 July and 30 August. All are Mondays, so none is a B date.
+
+**What each answer rests on**
+
+- R1: series A, window
+- R2: series B, window
+- R3: series C, window
+- R4: series A, series B, window
+- R5: series A, series C, window
+- R6: series B, window, working-day rule, holiday list
+
+If something changes, these must be redone:
+
+- Series A: R1, R4, R5
+- Series B: R2, R4, R6
+- Series C: R3, R5
+- Holiday list or working-day rule: R6
+- Window: all six

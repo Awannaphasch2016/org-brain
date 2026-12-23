@@ -1,0 +1,38 @@
+**Readings of each phrase**
+
+- "The window is Thursday 1 April 2027 to Tuesday 31 August 2027, both included": one reading. Both end dates count. The weekdays given are correct.
+- A, "the third Wednesday of each month":
+  - (a) the third Wednesday counted within the month, which always falls on days 15 to 21. The sheet settles on this (rule 7).
+  - (b) the Wednesday of the month's third calendar week. Not used.
+- B, "every Friday, starting Wednesday 7 April 2027": the start date is a Wednesday, not a Friday.
+  - (a) every Friday on or after 7 April, so the first is 9 April. The sheet settles on this (rule 4).
+  - (b) 7 April itself also counts as a date. Not used.
+  - (c) the start weekday is a slip and the series should run on Wednesdays, or start on another date. Not used, because rule 4 expressly allows a start date on a different weekday.
+- C, "every 12 days, starting Sunday 11 April 2027":
+  - (a) 11 April counts, then every 12 calendar days after it. The sheet settles on this (rule 6).
+  - (b) the first date is 12 days after 11 April, so 23 April. Not used.
+  - (c) every 12 working days. Not used, because rule 6 says days.
+- "List every date in the window": holidays remove or move nothing (rule 11).
+
+**What is missing:** nothing. The sheet settles every phrase above.
+
+**Answers**
+
+R1: 2027-04-21, 2027-05-19, 2027-06-16, 2027-07-21, 2027-08-18
+R2: 2027-04-09, 2027-04-16, 2027-04-23, 2027-04-30, 2027-05-07, 2027-05-14, 2027-05-21, 2027-05-28, 2027-06-04, 2027-06-11, 2027-06-18, 2027-06-25, 2027-07-02, 2027-07-09, 2027-07-16, 2027-07-23, 2027-07-30, 2027-08-06, 2027-08-13, 2027-08-20, 2027-08-27
+R3: 2027-04-11, 2027-04-23, 2027-05-05, 2027-05-17, 2027-05-29, 2027-06-10, 2027-06-22, 2027-07-04, 2027-07-16, 2027-07-28, 2027-08-09, 2027-08-21
+
+**Check by a second method**
+
+I worked out each series twice in code, and the two lists matched every time.
+
+- A (5 dates): tested every day of the window for "Wednesday on days 15 to 21", then took the third Wednesday from each month's calendar grid.
+- B (21 dates): tested every day of the window for "Friday on or after 7 April", then stepped 7 days at a time from 9 April.
+- C (12 dates): tested every day of the window for "a multiple of 12 days after 11 April", then stepped 12 days at a time from 11 April.
+
+**What each answer rests on**
+
+- R1 rests on the definition of A, the window, and rules 1 and 7.
+- R2 rests on the definition of B (Friday, start 7 April), the window, and rules 1 and 4.
+- R3 rests on the definition of C (12 days, start 11 April), the window, and rules 1 and 6.
+- No answer rests on another answer or on the holiday list. If one series changes, only its own answer must be redone; if the window changes, all three must be.

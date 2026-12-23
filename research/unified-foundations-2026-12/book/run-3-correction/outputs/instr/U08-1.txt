@@ -1,0 +1,49 @@
+Task U08: answers
+
+R1: 2027-02-05, 2027-02-19, 2027-03-05, 2027-03-19, 2027-04-02, 2027-04-16, 2027-04-30, 2027-05-14, 2027-05-28
+R2: 2027-02-09, 2027-02-24, 2027-03-11, 2027-03-26, 2027-04-10, 2027-04-25, 2027-05-10, 2027-05-25
+R3: 2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28
+R4: 2027-04-30, 2027-05-28
+R5: none
+R6: 1
+R7: 2
+R8: 2027-04-10
+
+Readings of each phrase, and the one used
+
+- Window, "both included": 1 February and 31 May could count or not. Used: both count (rule 1).
+- A, "every 2 weeks on Friday, starting Friday 5 February": (a) 5 February and every 14 days after it; (b) every second Friday of each month, restarting monthly. Used: (a) (rule 5).
+- B, "every 15 days, starting Tuesday 9 February": (a) the start date counts, then every 15 calendar days; (b) the first date is 15 days after the start; (c) 15 working days. Used: (a) (rules 6 and 11), so B can fall on weekends.
+- C, "the last working day of each month": (a) the last Monday to Friday that is not a listed holiday; (b) the last Monday to Friday, ignoring holidays. Used: (a) (rules 2, 3 and 9). This matters in May: 31 May is a Monday but a listed holiday, and 29 and 30 May are a weekend, so C is 28 May.
+- "Both fall" (R4, R5, R8): (a) the same calendar day; (b) the same week or month. Used: (a) (rule 10).
+- R7, "in total": (a) add the two counts, so a date in all three series counts twice; (b) count distinct dates. Used: (a), as the question says. Both give 2 here.
+- R8, "either ... or": the earliest date in the two groups taken together. "Not a working day" means a weekend or a listed holiday (rule 2).
+
+What is missing: nothing. The sheet and the message settle every phrase, so no answer is flagged.
+
+Check by a second method
+
+- First method: step through calendar dates from each start date; for C, step back from each month end to a working day.
+- Second method: test every day of the window by its day number in the year (A: day 36 plus multiples of 14; B: day 40 plus multiples of 15), with weekdays from a separate formula; for C, take the largest working day in each month.
+- Both methods gave the same dates for A, B and C. R4 to R8 were then worked out from those lists.
+
+What each answer rests on
+
+- R1: A, window.
+- R2: B, window.
+- R3: C, window, holiday list.
+- R4: R1 and R3 (so A, C, window, holiday list).
+- R5: R1 and R2 (so A, B, window).
+- R6: R3 (so C, window, holiday list).
+- R7: R4 and R5 (2 + 0), so A, B, C, window, holiday list.
+- R8: R4, R2 and the working-day rule with the holiday list. The first A and C date is 2027-04-30. The B dates that are not working days are 2027-04-10 (Saturday) and 2027-04-25 (Sunday). The earliest of these is 2027-04-10.
+
+What must be redone if something changes
+
+- A changes: R1, R4, R5, R7, R8.
+- B changes: R2, R5, R7, R8.
+- C changes: R3, R4, R6, R7, R8.
+- Holiday list changes: R3, R4, R6, R7, R8.
+- Window changes: all of R1 to R8.
+
+Nothing has changed so far, so nothing has been redone.

@@ -1,0 +1,45 @@
+**Answers**
+
+R1: 2027-01-25, 2027-02-22, 2027-03-29, 2027-04-26, 2027-05-31, 2027-06-28
+R2: 2027-01-25, 2027-02-22, 2027-03-22, 2027-04-26, 2027-05-24, 2027-06-28
+R3: 2027-01-21, 2027-02-11, 2027-03-04, 2027-03-25, 2027-04-15, 2027-05-06, 2027-05-27, 2027-06-17
+R4: none
+R5: 2027-01-25, 2027-02-22, 2027-04-26, 2027-06-28
+R6: 1
+R7: 4
+R8: none
+
+**Readings of each phrase**
+
+- "the last Monday of each month" (A): (a) the final Monday in the month; (b) the fourth Monday, treated as the last; (c) the last Monday that is a working day. Sheet rules 7 and 11 settle it as (a). So 31 May stays in A although it is a holiday.
+- "the fourth Monday of each month" (B): (a) the Monday falling on days 22 to 28; (b) the Monday of the fourth calendar week. Rule 7 settles it as (a).
+- "every 3 weeks on Thursday, starting Thursday 21 January 2027" (C): (a) 21 January itself, then every 21 days; (b) first date three weeks after 21 January; (c) the third Thursday of each month. Rule 5 settles it as (a).
+- "both fall": (a) the same calendar day; (b) the same week or month. Rule 10 settles it as (a).
+- "in the window": both end days count (rule 1).
+- "not a working day" (R8): (a) weekend or a listed holiday; (b) weekend only. Rules 2 and 3 settle it as (a).
+- R7 "in total": (a) add the two counts, a date shared by all three counting twice; (b) count distinct dates. The question itself settles it as (a). Here both give 4.
+- R8 "either ... or": the earliest date in the two groups taken together. "In the window" could attach to the first group only or to both; I apply it to both, by rule 1.
+
+**What is missing:** nothing. The sheet or the question settles every phrase, and the weekdays given (1 January Friday, 21 January Thursday, 30 June Wednesday) are correct.
+
+**Second check**
+
+I computed each series twice: once by testing every day of the window against the rule, and once by building the dates directly (A and B from month calendars, C by stepping 21 days through the day-of-year numbers). Both gave the same lists. A separate weekday formula confirmed that all A and B dates are Mondays and all C dates are Thursdays.
+
+**What each answer rests on**
+
+- R1: A.
+- R2: B.
+- R3: C.
+- R4: A and C. A is always a Monday and C always a Thursday, so they can never meet.
+- R5: A and B. They differ only in March and May, the months with five Mondays.
+- R6: C. The one date is 2027-02-11.
+- R7: R4 and R5, so A, B and C. 0 + 4 = 4.
+- R8: R4, B and the holiday list. R4 is empty, and all six B dates are Mondays not on the holiday list, so both groups are empty.
+
+If something changes, these must be redone:
+- A changes: R1, R4, R5, R7, R8.
+- B changes: R2, R5, R7, R8.
+- C changes: R3, R4, R6, R7, R8.
+- The holiday list changes: R8 only.
+- The window changes: all of them.

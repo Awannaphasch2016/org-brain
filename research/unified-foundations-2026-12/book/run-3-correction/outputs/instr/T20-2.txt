@@ -1,0 +1,21 @@
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-04-13, 2027-05-13, 2027-06-13, 2027-07-13, 2027-08-13, 2027-09-13
+R4: STANDS
+R5: WITHDRAWN: none
+R6: STANDS
+
+**Why these two change**
+
+The correction replaces series C from the beginning (rule 12 of the convention sheet). Only R3 and R5 rest on series C, so I redid those two.
+
+- R3: day 13 of each month from April to September. All six dates are inside the window.
+- R5: a fourth Monday always falls on days 22 to 28, so it can never be a 13th. The earlier answer, 2027-05-24, no longer holds.
+
+R1, R2, R4 and R6 rest only on series A, series B, the window and the holiday list, and none of those changed.
+
+I reran both date methods with the new series C. They agree with each other, and the four standing answers came out the same as before.
+
+**What series C now affects**
+
+Series C still feeds only R3 and R5. The new C does share 2027-07-13 with series B, but no question asks about B and C together.

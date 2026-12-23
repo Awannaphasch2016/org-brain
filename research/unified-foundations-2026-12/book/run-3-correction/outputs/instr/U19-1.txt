@@ -1,0 +1,46 @@
+Readings of each phrase
+
+- Window, "both included": 1 July and 30 November 2027 both count (rule 1). One reading.
+- A, "every 3 weeks on Monday, starting Monday 5 July 2027": 5 July and every 21 days after it (rule 5). Another reading would skip or move 5 July because it is a holiday; rule 11 excludes that, so 5 July stays in.
+- B, "the second Monday of each month": the Monday on days 8 to 14 (rule 7). Another reading would move 11 October because it is a holiday; rule 11 excludes that, so it stays.
+- C, "the last working day of each month": the last Monday to Friday not on the holiday list (rules 2, 3, 9). The other reading, the last calendar day or last weekday regardless of holidays, is excluded by rule 9.
+- "both fall": the same calendar day (rule 10).
+- R7, "in total": could mean distinct dates or the sum of two counts. The question settles it: the sum, with a date shared by all three counted twice.
+- R8, "either ... or ...": the earliest date in the two sets taken together. "Not a working day" for a Monday means it is on the holiday list.
+
+Missing: nothing. The sheet and the message settle every phrase.
+
+Check by a second method
+
+I computed the series first by testing every day in the window against the rules, then separately by stepping 21 days from 5 July (A) and by working from the weekday of the 1st and the last day of each month, with weekdays from Zeller's formula (B and C). The two methods gave the same dates for all three series.
+
+What each answer rests on
+
+- R1: series A, window.
+- R2: series B, window.
+- R3: series C, window, holiday list.
+- R4: R2 and R3.
+- R5: R1 and R2.
+- R6: R3.
+- R7: R4 and R5.
+- R8: R4, R1, holiday list (5 July is a holiday).
+
+If a series changes, redo:
+- A: R1, R5, R7, R8.
+- B: R2, R4, R5, R7, R8.
+- C: R3, R4, R6, R7, R8.
+- Holiday list: R3, R4, R6, R7, R8.
+- Window: all.
+
+Nothing has changed so far, so nothing has been redone.
+
+Answers
+
+R1: 2027-07-05, 2027-07-26, 2027-08-16, 2027-09-06, 2027-09-27, 2027-10-18, 2027-11-08, 2027-11-29
+R2: 2027-07-12, 2027-08-09, 2027-09-13, 2027-10-11, 2027-11-08
+R3: 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29, 2027-11-30
+R4: none
+R5: 2027-11-08
+R6: 1
+R7: 1
+R8: 2027-07-05

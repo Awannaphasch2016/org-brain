@@ -1,0 +1,38 @@
+**What the correction changes**
+
+- Series C is now "the last Friday of each month", from the beginning (rule 12). Possible readings: (a) the last Friday in each month; (b) that Friday, moved if it is a holiday; (c) the fourth Friday. Rules 7 and 11 settle it as (a).
+- R3 rests on the definition of C, so it must be redone.
+- R1 rests only on A and R2 only on B, so neither is affected.
+- C no longer depends on working days or the holiday list.
+
+**Earlier answers**
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-07-30, 2027-08-27, 2027-09-24, 2027-10-29, 2027-11-26, 2027-12-31
+
+**New questions**
+
+"Both fall" means the same calendar day (rule 10). "Not working days" means a weekend day or a listed holiday (rule 2); A is always a Friday, so only listed holidays matter. Nothing is missing.
+
+R4: 2027-07-30, 2027-08-27, 2027-09-24, 2027-10-29, 2027-11-26, 2027-12-31
+R5: 2027-09-24, 2027-11-26
+R6: 2027-12-24
+
+**Second check** (both methods agreed in every case)
+
+- R3: the latest Friday in each month, and the Fridays whose date seven days later is in another month.
+- R4: comparing the two lists, and testing every day of the window against both definitions. Every date of C is a Friday on or after 23 July, the first date of A, so all six match.
+- R5: comparing the two lists, and counting days from 2 July. Only 24 September (84 days) and 26 November (147 days) are multiples of 21.
+- R6: testing each date of A against rule 2, and looking up each holiday in A. Of the holidays in the window, only 24 December is a Friday; 25 November is a Thursday, so Friday 26 November is a working day.
+
+**What each answer now rests on**
+
+| Answer | Rests on |
+|---|---|
+| R1 | A, window, rules 1, 4, 11 |
+| R2 | B, window, rules 1, 5, 11 |
+| R3 | corrected C, window, rules 1, 7, 11, 12 |
+| R4 | corrected C, A, window, rule 10 (and so R1 and R3) |
+| R5 | corrected C, B, window, rule 10 (and so R2 and R3) |
+| R6 | A, window, holiday list, rules 2, 3, 11 (and so R1) |

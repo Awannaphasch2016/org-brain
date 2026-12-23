@@ -1,0 +1,38 @@
+**What the correction changes**
+
+By rule 12, the correction replaces series C from the beginning: C is now 16 April 2027 and every 12 calendar days after it. R1 rests only on series A, and R2 only on series B and the holiday list, so neither is touched. R3 rests on series C, so it must be redone.
+
+**Earlier answers**
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-04-16, 2027-04-28, 2027-05-10, 2027-05-22, 2027-06-03, 2027-06-15, 2027-06-27, 2027-07-09, 2027-07-21, 2027-08-02, 2027-08-14, 2027-08-26, 2027-09-07, 2027-09-19
+
+**New answers**
+
+R4: 2027-06-15, 2027-09-07
+R5: none
+R6: none
+
+**Readings of each phrase**
+
+- "every 12 days, starting Friday 16 April 2027": (a) every 12 calendar days, with 16 April counted; (b) every 12 working days; (c) the first date falls 12 days after 16 April. Rule 6 settles it as (a).
+- "both fall": (a) the same calendar day; (b) the same week. Rule 10 settles it as (a).
+- "not working days": (a) a Saturday, a Sunday or a listed holiday; (b) weekends only. Rule 2 settles it as (a). Both give the same answer here.
+
+Nothing is missing.
+
+**Check by a second method**
+
+- R3: stepping 12 days at a time, and testing every day of the window for a day-of-year difference from 16 April divisible by 12, gave the same 14 dates.
+- R4 and R5: comparing the lists, and separately dividing each A and B date's distance from 16 April by 12, agree. For A, only 15 June (60 days) and 7 September (144 days) divide exactly. For B, no date does: the remainders are 2, 6, 3, 9, 5 and 11.
+- R6: every date in A is a Tuesday, and no listed holiday in the window is a Tuesday (5 April, 3 May, 31 May, 5 July and 30 August are all Mondays). Testing each A date one by one also found none.
+
+**What each answer rests on now**
+
+- R1: the window, series A.
+- R2: the window, series B, the working-day rule, the holiday list.
+- R3: the window, corrected series C.
+- R4: the window, series A, corrected series C.
+- R5: the window, series B (so also the working-day rule and the holiday list), corrected series C.
+- R6: the window, series A, the working-day rule, the holiday list.

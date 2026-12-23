@@ -1,0 +1,10 @@
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-01-28, 2027-02-28, 2027-03-28, 2027-04-28, 2027-05-28
+R4: 2027-05-28
+R5: 2027-05-28
+R6: none
+R7: 2
+R8: 2027-06-01
+
+Note on R8: the A event of 2027-05-28 moves past the weekend and the 31 May holiday, so its new date falls one day after the window ends. I give the actual new date; if only dates inside the window should be listed, R8 would be `none`.

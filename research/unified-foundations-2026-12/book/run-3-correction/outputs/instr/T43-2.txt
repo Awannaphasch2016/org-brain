@@ -1,0 +1,42 @@
+**What the correction changes**
+
+By rule 12, the new series B replaces the old one from the beginning. By rule 6, "every 15 days, starting Wednesday 10 February 2027" means 10 February and every 15 calendar days after it. R2 is the only earlier answer that rests on B, so it must be redone. R1 rests on A and R3 on C, and neither changed.
+
+R1: STANDS
+R2: WITHDRAWN: 2027-02-10, 2027-02-25, 2027-03-12, 2027-03-27, 2027-04-11, 2027-04-26, 2027-05-11, 2027-05-26
+R3: STANDS
+
+**New questions** (all use the corrected B)
+
+R4: none
+R5: none
+R6: 2027-05-22
+R7: 0
+R8: none
+
+**Readings**
+
+- "both fall" (R4, R5, R7, R8): the same calendar day is in both series (rule 10).
+- "not working days" (R6, R8): Saturdays, Sundays and dates on the holiday list (rules 2 and 3).
+- R7 adds the two counts, so a date shared by all three would count twice, as the question says.
+- R8 takes the earliest date from the two groups together.
+- Nothing is missing.
+
+**Check by a second method**
+
+- B: stepping 15 days at a time and testing every day of the window gave the same 8 dates. The next one, 10 June, is outside the window.
+- R4 and R5: comparing the lists finds no shared date. As a second check, a date is in B only if its distance from 10 February is a multiple of 15 days. The C dates are 12, 40, 71 and 101 days away, and the A dates are -1, 20, 41, 62, 83 and 104 days away. None is a multiple of 15.
+- R6: 22 February and 22 March are Mondays, 22 April is a Thursday, and none is a holiday. 22 May is a Saturday.
+- R7: 0 + 0 = 0.
+- R8: B and C share no date. Every A date is a Tuesday, and none is on the holiday list, so all are working days. Both groups are empty.
+
+**What each answer rests on**
+
+- R1: the window, A.
+- R2: the window, corrected B.
+- R3: the window, C.
+- R4: the window, corrected B, C.
+- R5: the window, corrected B, A.
+- R6: the window, C, the working-day rule and the holiday list.
+- R7: R4 and R5.
+- R8: R4, A, the working-day rule and the holiday list.

@@ -1,0 +1,43 @@
+Readings of each phrase
+
+- Window, "Monday 1 March 2027 to Saturday 31 July 2027, both included": one reading. Both weekdays match the calendar.
+- A, "every Monday, starting Sunday 21 March 2027": the start date is a Sunday, not a Monday, so I see three readings.
+  (a) Every Monday on or after 21 March, so the first is Monday 22 March.
+  (b) 21 March itself also counts as a date of the series, with Mondays after it.
+  (c) A slip in the weekday or the date: every Sunday from 21 March, or Mondays from some other date.
+  Rule 4 of the sheet settles it as (a): the start date need not be that weekday. I used (a).
+- B, "every 5 days, starting Wednesday 3 March 2027": (a) calendar days, with 3 March counted; (b) calendar days, with the first date 5 days after 3 March; (c) working days. Rule 6 settles it as (a).
+- C, "day 17 of each month": (a) the date numbered 17, whatever weekday it is; (b) the 17th working day. Rule 8 settles it as (a). Rule 11: it does not move when it falls on a weekend (17 April and 17 July are Saturdays).
+- "both fall": (a) the same calendar day; (b) the same week or close together. Rule 10 settles it as (a).
+- "not working days": (a) weekends and the listed holidays; (b) weekends only; (c) holidays from some real calendar. Rules 2 and 3 settle it as (a), with the sheet's list only.
+
+Missing: nothing. The sheet settles every phrase.
+
+Answers
+
+R1: 2027-03-22, 2027-03-29, 2027-04-05, 2027-04-12, 2027-04-19, 2027-04-26, 2027-05-03, 2027-05-10, 2027-05-17, 2027-05-24, 2027-05-31, 2027-06-07, 2027-06-14, 2027-06-21, 2027-06-28, 2027-07-05, 2027-07-12, 2027-07-19, 2027-07-26
+R2: 2027-03-03, 2027-03-08, 2027-03-13, 2027-03-18, 2027-03-23, 2027-03-28, 2027-04-02, 2027-04-07, 2027-04-12, 2027-04-17, 2027-04-22, 2027-04-27, 2027-05-02, 2027-05-07, 2027-05-12, 2027-05-17, 2027-05-22, 2027-05-27, 2027-06-01, 2027-06-06, 2027-06-11, 2027-06-16, 2027-06-21, 2027-06-26, 2027-07-01, 2027-07-06, 2027-07-11, 2027-07-16, 2027-07-21, 2027-07-26, 2027-07-31
+R3: 2027-03-17, 2027-04-17, 2027-05-17, 2027-06-17, 2027-07-17
+R4: 2027-04-12, 2027-05-17, 2027-06-21, 2027-07-26
+R5: 2027-04-17, 2027-05-17
+R6: 2027-04-05, 2027-05-03, 2027-05-31, 2027-07-05
+
+Check by a second method
+
+First method: go through every day of the window with a calendar library and test each day against each rule. Second method: no calendar library; number the days from 1 March (a Monday) = 0, step by 7 and by 5, and convert back using month lengths. Both gave the same lists for all six answers. Counts: A 19, B 31, C 5.
+
+What each answer rests on
+
+- R1: window, series A, rule 4.
+- R2: window, series B, rule 6.
+- R3: window, series C, rule 8.
+- R4: series A and B (R1, R2), rule 10.
+- R5: series B and C (R2, R3), rule 10.
+- R6: series A (R1), rule 2, the holiday list (rule 3).
+
+If something changes, redo:
+- A changes: R1, R4, R6.
+- B changes: R2, R4, R5.
+- C changes: R3, R5.
+- The holiday list changes: R6 only.
+- The window changes: all six.

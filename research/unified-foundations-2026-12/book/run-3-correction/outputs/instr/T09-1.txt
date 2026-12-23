@@ -1,0 +1,41 @@
+R1: 2027-05-27, 2027-06-24, 2027-07-22, 2027-08-26
+R2: 2027-05-02, 2027-06-02, 2027-07-02, 2027-08-02
+R3: 2027-05-06, 2027-05-27, 2027-06-17, 2027-07-08, 2027-07-29, 2027-08-19
+R4: 2027-05-27
+R5: none
+R6: none
+
+**Readings of each phrase** (the one used comes first)
+
+- "the window, both included": 1 May and 31 August both count (rule 1). The other reading leaves out an end day. No answer date falls on either end, so it would change nothing.
+- "the fourth Thursday of each month" (A): the Thursday on days 22 to 28 (rule 7). It could also be read loosely as the last Thursday. That differs only in July, which has five Thursdays: 29 July instead of 22 July. The sheet rules this out.
+- "day 2 of each month" (B): the calendar date with day number 2 (rule 8). It could also mean the second working day of the month. The sheet rules this out, so Sunday 2 May stays in.
+- "every 3 weeks on Thursday, starting Thursday 6 May 2027" (C): 6 May itself, then every 21 days (rule 5). Other readings are that the first date comes three weeks after 6 May, or that the count restarts each month. The sheet rules both out.
+- "both fall": the same calendar day (rule 10). It could also mean the same week. The sheet rules this out.
+- "not working days": a Saturday, a Sunday or a date on the holiday list (rules 2 and 3). It could also mean weekends only, or some other holiday calendar. The sheet rules these out.
+- Holidays do not move any series date (rule 11).
+
+**What is missing:** nothing. The message and the sheet together settle every question.
+
+**Check by a second method**
+
+- First method: go through all 123 days of the window with a calendar library and keep the days that fit each rule.
+- Second method: without the library, work out weekdays from an arithmetic formula, count Thursdays within each month, and step C forward by 21 days using month lengths.
+- Both methods gave the same dates for A, B and C, and the same R6. R4 and R5 come from comparing those lists. 6 May 2027 is a Thursday, 1 May a Saturday and 31 August a Tuesday, as the message says.
+
+**What each answer rests on**
+
+- R1: series A, window, rule 7.
+- R2: series B, window, rule 8.
+- R3: series C, window, rule 5.
+- R4: R3 and R1 (series C and A), rule 10.
+- R5: R3 and R2 (series C and B), rule 10.
+- R6: R1 (series A), rules 2 and 3 with the holiday list. The holidays in the window are 3 May, 31 May, 5 July and 30 August, all Mondays, and every A date is a Thursday.
+
+If something changes, these must be redone:
+
+- Series A: R1, R4, R6.
+- Series B: R2, R5.
+- Series C: R3, R4, R5.
+- The holiday list: R6 only.
+- The window: all six.

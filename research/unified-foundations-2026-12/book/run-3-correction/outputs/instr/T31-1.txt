@@ -1,0 +1,62 @@
+**Answers**
+
+R1: 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29
+R2: 2027-07-16, 2027-07-23, 2027-07-30, 2027-08-06, 2027-08-13, 2027-08-20, 2027-08-27, 2027-09-03, 2027-09-10, 2027-09-17, 2027-09-24, 2027-10-01, 2027-10-08, 2027-10-15, 2027-10-22, 2027-10-29
+R3: 2027-07-07, 2027-08-07, 2027-09-07, 2027-10-07
+R4: 2027-07-30, 2027-10-29
+R5: none
+R6: none
+
+**Readings of each phrase** (the one used comes first, with the sheet rule that settles it)
+
+- "The window is Thursday 1 July 2027 to Sunday 31 October 2027, both included": both end days count (rule 1). The weekdays given are correct. No other reading.
+- A, "the last working day of each month":
+  - Used: the last Monday to Friday in the month that is not on the holiday list (rules 2, 3, 9).
+  - Not used: the last Monday to Friday, ignoring holidays. This would give the same four dates here.
+  - Not used: the last calendar day of the month, kept only if it is a working day. This would drop July and October.
+- B, "every Friday, starting Wednesday 14 July 2027":
+  - Used: every Friday on or after 14 July, so the first is 16 July (rule 4).
+  - Not used: 14 July itself is also a date of the series.
+  - Not used: "Friday" is a slip and the series runs on Wednesdays from 14 July.
+- C, "day 7 of each month":
+  - Used: the date numbered 7 in every month of the window (rule 8), whatever weekday it is. 7 August is a Saturday and stays (rule 11).
+  - Not used: the seventh working day of the month.
+- "both fall" (R4, R5):
+  - Used: the same calendar day is in both series (rule 10).
+  - Not used: the same week or the same month.
+- "not working days" (R6):
+  - Used: a Saturday, a Sunday or a listed holiday (rules 2, 3).
+  - Not used: weekends only, or holidays only. Also "none" under either.
+
+**What is missing:** nothing. The sheet settles every phrase, and the window, the holiday list and all three series are given in full.
+
+**Check by a second method**
+
+I worked out the dates twice in code, and the two results for A, B and C were identical.
+- Method 1: go through all 123 days of the window with a calendar library and keep the days that fit each rule.
+- Method 2: work out weekdays with Zeller's formula instead of the library. For A, step back from each month's end; for B, step 7 days at a time from the first Friday; for C, write the dates directly.
+
+R4 to R6 follow from those lists:
+- Month ends for A: 31 July is a Saturday, so 30 July. 31 August is a Tuesday and 30 September a Thursday, both working days. 31 October is a Sunday, so 29 October.
+- R4: of A's dates, 30 July and 29 October are Fridays, both on or after 14 July. 31 August (Tuesday) and 30 September (Thursday) are not Fridays.
+- R5: C's dates are a Wednesday, a Saturday, a Tuesday and a Thursday, so none can be in B.
+- R6: every date of A is a working day by definition, so the answer is "none" for any window.
+
+**What each answer rests on**
+
+| Answer | Series | Also rests on |
+|---|---|---|
+| R1 | A | window, working-day rule, holiday list |
+| R2 | B | window |
+| R3 | C | window |
+| R4 | A and B (R1, R2) | window, working-day rule, holiday list |
+| R5 | B and C (R2, R3) | window |
+| R6 | A (R1) | window, working-day rule, holiday list |
+
+**What must be redone if something changes**
+
+- A changes: R1, R4, R6
+- B changes: R2, R4, R5
+- C changes: R3, R5
+- The holiday list or the working-day rule changes: R1, R4, R6
+- The window changes: all six

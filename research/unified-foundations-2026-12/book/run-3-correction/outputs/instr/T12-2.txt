@@ -1,0 +1,55 @@
+**What the correction changes**
+
+- By rule 12 it replaces series B from the beginning. A, C and the window are unchanged.
+- Must be redone: R2, the only earlier answer that rests on B. The note that B and C give the same dates is also withdrawn; they now share no date.
+- Need not be redone: R1 (rests on A) and R3 (rests on C).
+
+**Readings of the new phrases**
+
+- "every Wednesday, starting Sunday 14 February 2027":
+  - (a) Every Wednesday on or after 14 February, so the first is 17 February. Used, by rule 4.
+  - (b) 14 February itself also counts. Ruled out by rule 4.
+- "both fall":
+  - (a) The same calendar day. Used, by rule 10.
+  - (b) The same week or month. Ruled out by rule 10.
+- "How many dates of series B fall in May 2027": one reading. All of May is inside the window.
+- R7, "in total":
+  - (a) The A-with-B count plus the A-with-C count, with a date shared by all three counted twice. Used, because the question says so.
+  - (b) The number of different dates. Ruled out by the question. Here both give 6.
+- R8, "the first working day after it that is not a date of any series ... and not a day already used by an earlier move": this could be read in more than one way, for example whether "any series" includes B's own dates. It makes no difference here, because no B event has to move.
+
+**What is missing:** nothing.
+
+**Earlier answers**
+
+R1: STANDS
+R2: WITHDRAWN: 2027-02-17, 2027-02-24, 2027-03-03, 2027-03-10, 2027-03-17, 2027-03-24, 2027-03-31, 2027-04-07, 2027-04-14, 2027-04-21, 2027-04-28, 2027-05-05, 2027-05-12, 2027-05-19, 2027-05-26, 2027-06-02, 2027-06-09, 2027-06-16, 2027-06-23, 2027-06-30, 2027-07-07, 2027-07-14, 2027-07-21, 2027-07-28
+R3: STANDS
+
+**New answers**
+
+R4: none
+R5: 2027-02-15, 2027-03-15, 2027-04-19, 2027-05-17, 2027-06-21, 2027-07-19
+R6: 4
+R7: 6
+R8: none
+
+**Why, and the check by a second method**
+
+- R2: going through every day of the window, and stepping 7 days at a time from 17 February, give the same 24 Wednesdays.
+- R4: comparing the two lists gives no shared date. It also follows from the definitions: A has only Mondays and B only Wednesdays.
+- R5: comparing the two lists gives all 6 dates of A. It also follows from the definitions: C is every Monday from 15 February, and A's first date is 15 February.
+- R6: the dates are 5, 12, 19 and 26 May. The May calendar grid shows the same four Wednesdays.
+- R7: 0 (from R4) + 6 (from R5) = 6.
+- R8: R4 is empty, so there is no B event to move.
+
+**What each answer now rests on**
+
+- R1: the window, A.
+- R2: the window, B as corrected.
+- R3: the window, C.
+- R4: the window, A, B as corrected.
+- R5: the window, A, C.
+- R6: the window, B as corrected.
+- R7: R4 and R5.
+- R8: R4. If R4 ever stops being empty, R8 will also rest on the holiday list and on all three series.

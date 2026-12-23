@@ -1,0 +1,49 @@
+READINGS OF EACH PHRASE (the one used is marked)
+
+- "The window, both included": 1 March and 31 August both count (used, rule 1). No series has a date on either day, so leaving them out would change nothing.
+- A, "every 15 days, starting 17 March": (a) 17 March counts as the first date, then every 15 calendar days (used, rule 6); (b) the first date is 15 days after 17 March; (c) every 15 working days. The sheet excludes (b) and (c).
+- B, "the third Friday of each month": (a) the Friday on days 15 to 21 (used, rule 7); (b) the Friday of the third calendar week. The sheet excludes (b).
+- C, "every 2 weeks on Friday, starting 5 March": (a) 5 March, then every 14 days (used, rule 5); (b) two Fridays in each month, or a count that restarts each month. The sheet excludes (b).
+- "Both fall" (R4, R5, R7, R8): (a) the same calendar day (used, rule 10); (b) the same week. The sheet excludes (b).
+- "Not working days" (R6): (a) a weekend day or a day on the sheet's holiday list (used, rules 2 and 3); (b) also real-world holidays not on the list, such as Good Friday, 26 March 2027. The sheet excludes (b), and 26 March is not a C date anyway.
+- "In total" (R7): (a) add the two counts, so a date shared by all three counts twice (used, as the question says); (b) count distinct dates, which would give 3.
+- "The first working day after it" (R8): (a) the first day strictly after the original C date that meets every condition (used); (b) the original date itself could qualify. "After" excludes (b).
+- "Not a date of any series in this task" (R8): (a) dates of A, B and C as defined, including the original C dates (used); (b) only the other two series; (c) C with the moved events taken out. All three give the same new dates here.
+- "Not a day already used by an earlier move" (R8): the moves are made in date order (used). No two moves compete for the same day, so the order does not matter here.
+
+WHAT IS MISSING
+Nothing. The sheet and the task settle every phrase.
+
+ANSWERS
+R1: 2027-03-17, 2027-04-01, 2027-04-16, 2027-05-01, 2027-05-16, 2027-05-31, 2027-06-15, 2027-06-30, 2027-07-15, 2027-07-30, 2027-08-14, 2027-08-29
+R2: 2027-03-19, 2027-04-16, 2027-05-21, 2027-06-18, 2027-07-16, 2027-08-20
+R3: 2027-03-05, 2027-03-19, 2027-04-02, 2027-04-16, 2027-04-30, 2027-05-14, 2027-05-28, 2027-06-11, 2027-06-25, 2027-07-09, 2027-07-23, 2027-08-06, 2027-08-20
+R4: 2027-03-19, 2027-04-16, 2027-08-20
+R5: 2027-04-16
+R6: none
+R7: 4
+R8: 2027-03-22, 2027-04-19, 2027-08-23
+
+CHECK BY A SECOND METHOD
+- Series: I first built A and C by stepping forward from the start date, and B from month calendars. I then tested each of the 184 days in the window separately, using day-of-year numbers (A: day 76 plus a multiple of 15; C: day 64 plus a multiple of 14; B: a Friday on days 15 to 21, with weekdays counted from Friday 1 January 2027). Both methods gave the same three lists.
+- R6: every C date is a Friday. The listed holidays inside the window (5 April, 3 May, 31 May, 5 July, 30 August) are all Mondays, so no C date can be a non-working day.
+- R7: 3 dates in R4 plus 1 date in R5 is 4. 16 April is in all three series and counts twice.
+- R8: each original date is a Friday, so the Saturday and Sunday after it are skipped. The Mondays 22 March, 19 April and 23 August are not holidays and are not dates of A, B or C.
+
+WHAT EACH ANSWER RESTS ON
+- R1: series A, the window.
+- R2: series B, the window.
+- R3: series C, the window.
+- R4: R2 and R3 (series B and C).
+- R5: R1 and R2 (series A and B).
+- R6: R3 (series C), the working-day rule, the holiday list.
+- R7: R4 and R5 (series A, B and C).
+- R8: R4, the dates of all three series (A, B and C), the working-day rule, the holiday list, the order of the moves.
+
+WHAT MUST BE REDONE IF SOMETHING CHANGES
+- Series A changes: R1, R5, R7, R8.
+- Series B changes: R2, R4, R5, R7, R8.
+- Series C changes: R3, R4, R6, R7, R8.
+- The holiday list or working-day rule changes: R6, R8.
+- The window changes: all of R1 to R8.
+Nothing has changed so far, so nothing has been redone.

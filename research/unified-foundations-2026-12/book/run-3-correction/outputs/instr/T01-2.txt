@@ -1,0 +1,8 @@
+R1: STANDS
+R2: STANDS
+R3: STANDS
+R4: WITHDRAWN: 2027-07-06, 2027-08-03, 2027-09-07, 2027-10-05, 2027-11-02, 2027-12-07
+
+What had to be redone: only R4, because it is the only answer that rests on the definition of D. R1, R2 and R3 rest on A, B and C, which the correction leaves unchanged. A is still the third Tuesday of each month, even though A and D were worded the same before.
+
+Reading of the new phrase: "the first Tuesday of each month" is the Tuesday falling on days 1 to 7 (rule 7), and the correction replaces D from the beginning of the window (rule 12). I built the new list twice, by testing every day of the window and from each month's calendar grid, and both gave the same 6 dates. None is a listed holiday.

@@ -1,0 +1,56 @@
+**Readings of each phrase**
+
+- "The window is 1 July to 30 November 2027, both included": one reading (rule 1). Both end days count. The weekdays given (Thursday, Tuesday) match the calendar.
+- "the last working day of each month" (A and C):
+  - (a) the last Monday to Friday in the month that is not on the holiday list;
+  - (b) the last Monday to Friday, ignoring holidays;
+  - (c) the last calendar day, moved if it is not a working day.
+  - Rules 2 and 9 settle it as (a). Here (b) gives the same dates, because no listed holiday falls on the last weekday of any month from July to November. (30 August is a holiday, but 31 August is a working day.)
+- "every 10 days, starting Friday 2 July 2027" (B):
+  - (a) 2 July counts, then every 10 calendar days;
+  - (b) the first date is 12 July;
+  - (c) every 10 working days;
+  - (d) calendar days, but dates on weekends or holidays are moved.
+  - Rules 6 and 11 settle it as (a). 2 July 2027 is a Friday, as stated.
+- "day 4 of each month" (D):
+  - (a) the date with day number 4;
+  - (b) the fourth working day;
+  - (c) the 4th, moved if it falls on a weekend or holiday.
+  - Rules 8 and 11 settle it as (a), so Sunday 4 July and Saturday 4 September stay.
+- "List every date of series X in the window": one reading. All dates of that series, in order, including weekends and holidays where the series lands on them.
+
+**What is missing**
+
+Nothing needed for the answers is missing. One thing to check: A and C are worded identically, so R1 and R3 have the same answer. If one of them was meant to be something else, tell me which and I will redo it. I have answered both as written.
+
+**Answers**
+
+R1: 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29, 2027-11-30
+R2: 2027-07-02, 2027-07-12, 2027-07-22, 2027-08-01, 2027-08-11, 2027-08-21, 2027-08-31, 2027-09-10, 2027-09-20, 2027-09-30, 2027-10-10, 2027-10-20, 2027-10-30, 2027-11-09, 2027-11-19, 2027-11-29
+R3: 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29, 2027-11-30
+R4: 2027-07-04, 2027-08-04, 2027-09-04, 2027-10-04, 2027-11-04
+
+**Check by a second method**
+
+I worked out each series twice in code, and the two results matched for all of them.
+
+- A and C: first, the latest working day among all window dates in each month. Second, stepping back from each month's end, with weekdays from a separate formula (Zeller's). 31 July is a Saturday, so 30 July; 31 October is a Sunday, so 29 October; the other three month ends are working days.
+- B: first, every window date whose distance from 2 July is a multiple of 10. Second, adding 10 to the day number and carrying over month lengths. That gives 16 dates; the next would be 9 December, outside the window.
+- D: first, window dates with day number 4. Second, writing the 4th of each of the five months directly.
+
+**What each answer rests on**
+
+| Answer | Series | Also rests on |
+|---|---|---|
+| R1 | A only | window, working-day rule, holiday list |
+| R2 | B only | window, start date, 10-day step |
+| R3 | C only | window, working-day rule, holiday list |
+| R4 | D only | window |
+
+If something changes:
+- A changes: redo R1 only. R3 rests on C, not on A, even though the wording is the same now.
+- B changes: redo R2 only.
+- C changes: redo R3 only.
+- D changes: redo R4 only.
+- The holiday list or working-day rule changes: redo R1 and R3.
+- The window changes: redo all four.

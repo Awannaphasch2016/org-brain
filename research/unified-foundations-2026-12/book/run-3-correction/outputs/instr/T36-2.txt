@@ -1,0 +1,43 @@
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-06-27, 2027-07-27, 2027-08-27, 2027-09-27
+R4: none
+R5: none
+R6: 2027-06-27
+R7: 0
+R8: none
+
+**What changed and what had to be redone**
+
+- Series C is now day 27 of each month, from the beginning (rule 12). Only R3 rested on C, so only R3 is redone.
+- R1 rests on series A and R2 on series B. Neither changed, so both stand.
+
+**Readings of the new phrases**
+
+- "Day 27 of each month": the date numbered 27, whatever its weekday (rule 8). It could also mean a date moved off weekends, but rule 11 rules that out, so Sunday 27 June stays in R3.
+- "Both fall" (R4, R5, R8):
+  - (a) The same calendar day. Rule 10 settles on this one, and I used it.
+  - (b) The same week or month. Rule 10 rules this out.
+- "Not working days" (R6): a Saturday, a Sunday or a date on the holiday list (rules 2 and 3).
+- "In total" (R7): the number of A-and-C dates plus the number of A-and-B dates, with a date shared by all three counted twice, as the question says.
+- "The first working day after it" (R8): strictly later than the original date, and not a date of A, B or C. "Any series" could mean C's dates before or after the correction. Rule 12 makes it the corrected ones. No event is moved, so this does not affect the answer.
+
+Nothing is missing.
+
+**Reasons and check by a second method**
+
+- R4 and R5: comparing the lists date by date gives no shared date. The rules show the same: A always falls on days 1 to 7, B on days 15 to 21 and C on day 27, so no two of them can ever share a date.
+- R6: 27 June is a Sunday. The others are Tuesday 27 July, Friday 27 August and Monday 27 September, and none is on the holiday list. Weekdays were checked with the calendar and with Zeller's formula, and the two agree.
+- R7: 0 + 0 = 0.
+- R8: A and C share no date, so there is no C event to move.
+
+**What each answer rests on now**
+
+- R1: series A and the window.
+- R2: series B and the window.
+- R3: series C (corrected) and the window.
+- R4: R1 and R3.
+- R5: R1 and R2.
+- R6: R3, the working-day rule and the holiday list.
+- R7: R4 and R5.
+- R8: R4. If R4 ever had a date in it, R8 would also rest on R1, R2, R3 and the holiday list.

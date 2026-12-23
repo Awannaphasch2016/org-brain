@@ -1,0 +1,59 @@
+**Readings of each phrase**
+
+- "every Tuesday, starting Wednesday 7 July 2027" (A). There are three possible readings:
+  - (a) Every Tuesday on or after 7 July, so the first is 13 July.
+  - (b) The start date itself counts as the first date, then Tuesdays.
+  - (c) The weekday or the date is a slip, for example "every Wednesday" or "starting Tuesday 6 July".
+  - Sheet rule 4 settles it as (a). 7 July 2027 is indeed a Wednesday, so the date and weekday agree.
+- "every 3 weeks on Tuesday, starting Tuesday 13 July 2027" (B). There are two possible readings:
+  - (a) 13 July and every 21 days after it.
+  - (b) The Tuesday of every third calendar week, which gives the same dates here.
+  - Rule 5 settles it as (a). 13 July 2027 is a Tuesday.
+- "the last Thursday of each month" (C). It could mean the last Thursday in the month, or the fourth Thursday. Rule 7 settles it as the last one. The two differ only in September (30, not 23).
+- "both fall" (R4, R5, R7, R8). It could mean the same calendar day, or the same week. Rule 10 settles it as the same calendar day.
+- "in total" (R7). It could mean distinct dates, or the two counts added together. The question settles it: a date shared by all three counts twice, so the counts are added.
+- "not a working day" (R8). It could mean weekends only, or weekends and holidays. Rule 2 settles it as a Saturday, a Sunday or a listed holiday.
+- "either ... or" (R8). It means the earliest date in the two sets combined.
+- "in the window". 1 July and 31 October both count (rule 1). No series is moved by a holiday (rule 11).
+
+**What is missing:** nothing. The sheet or the question settles every phrase.
+
+**Answers**
+
+R1: 2027-07-13, 2027-07-20, 2027-07-27, 2027-08-03, 2027-08-10, 2027-08-17, 2027-08-24, 2027-08-31, 2027-09-07, 2027-09-14, 2027-09-21, 2027-09-28, 2027-10-05, 2027-10-12, 2027-10-19, 2027-10-26
+R2: 2027-07-13, 2027-08-03, 2027-08-24, 2027-09-14, 2027-10-05, 2027-10-26
+R3: 2027-07-29, 2027-08-26, 2027-09-30, 2027-10-28
+R4: none
+R5: 2027-07-13, 2027-08-03, 2027-08-24, 2027-09-14, 2027-10-05, 2027-10-26
+R6: 1
+R7: 6
+R8: none
+
+**Check by a second method**
+
+- Method 1: code went through every day of the window and tested it against each series' rule.
+- Method 2: weekdays for A came from Zeller's formula, B from adding 21 days by hand-coded month lengths, and C from a month calendar grid.
+- Both methods gave the same dates for A, B and C.
+- By reasoning: B is always a Tuesday and C always a Thursday, so R4 must be empty. Every B date is a Tuesday after 7 July, so all of B is in A.
+- For R8, the listed holidays in the window are 5 July, 30 August and 11 October, all Mondays. No date of A is one of them or a weekend day.
+
+**What each answer rests on**
+
+| Answer | Rests on |
+|---|---|
+| R1 | A, window |
+| R2 | B, window |
+| R3 | C, window |
+| R4 | B, C (R2, R3) |
+| R5 | A, B (R1, R2) |
+| R6 | C (R3) |
+| R7 | A, B, C (R4, R5) |
+| R8 | A, B, C, holiday list (R1, R4) |
+
+If something changes, these must be redone:
+
+- A changes: R1, R5, R7, R8.
+- B changes: R2, R4, R5, R7, R8.
+- C changes: R3, R4, R6, R7, R8.
+- The holiday list changes: R8 only.
+- The window changes: all of them.

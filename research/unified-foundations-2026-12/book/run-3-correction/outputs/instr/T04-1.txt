@@ -1,0 +1,31 @@
+Readings (the convention sheet settles which one is used)
+- Window "1 March to 31 August 2027, both included": one reading; both end days count (rule 1). 1 March is a Monday and 31 August a Tuesday, as stated.
+- A "every 5 days, starting Thursday 4 March 2027": (a) 4 March itself counts, then every 5 calendar days; (b) the first date is 5 days after 4 March; (c) every 5 working days. Used: (a), rule 6. 4 March is a Thursday, as stated.
+- B "every 3 weeks on Friday, starting Friday 19 March 2027": (a) 19 March, then every 21 days; (b) the first date is 3 weeks after 19 March. Used: (a), rule 5. 19 March is a Friday, as stated.
+- C "every Tuesday, starting Sunday 14 March 2027": the start date is not a Tuesday. (a) The first date is the first Tuesday on or after it, 16 March; (b) 14 March itself also counts as a date; (c) the start date or the weekday is a slip. Used: (a), rule 4, which allows a start date on another weekday. 14 March is a Sunday, as stated.
+- "both fall": (a) the same calendar day; (b) the same week. Used: (a), rule 10.
+- "not working days": (a) Saturdays, Sundays and the listed holidays; (b) weekends only; (c) some other holiday calendar. Used: (a), rules 2 and 3. No series is moved by a holiday (rule 11).
+
+Missing: nothing. The sheet settles every phrase and supplies the holiday list.
+
+Answers
+R1: 2027-03-04, 2027-03-09, 2027-03-14, 2027-03-19, 2027-03-24, 2027-03-29, 2027-04-03, 2027-04-08, 2027-04-13, 2027-04-18, 2027-04-23, 2027-04-28, 2027-05-03, 2027-05-08, 2027-05-13, 2027-05-18, 2027-05-23, 2027-05-28, 2027-06-02, 2027-06-07, 2027-06-12, 2027-06-17, 2027-06-22, 2027-06-27, 2027-07-02, 2027-07-07, 2027-07-12, 2027-07-17, 2027-07-22, 2027-07-27, 2027-08-01, 2027-08-06, 2027-08-11, 2027-08-16, 2027-08-21, 2027-08-26, 2027-08-31
+R2: 2027-03-19, 2027-04-09, 2027-04-30, 2027-05-21, 2027-06-11, 2027-07-02, 2027-07-23, 2027-08-13
+R3: 2027-03-16, 2027-03-23, 2027-03-30, 2027-04-06, 2027-04-13, 2027-04-20, 2027-04-27, 2027-05-04, 2027-05-11, 2027-05-18, 2027-05-25, 2027-06-01, 2027-06-08, 2027-06-15, 2027-06-22, 2027-06-29, 2027-07-06, 2027-07-13, 2027-07-20, 2027-07-27, 2027-08-03, 2027-08-10, 2027-08-17, 2027-08-24, 2027-08-31
+R4: 2027-04-13, 2027-05-18, 2027-06-22, 2027-07-27, 2027-08-31
+R5: 2027-03-19, 2027-07-02
+R6: none
+
+Check by a second method
+- First method: step forward from each start date with a date library. Second method: go through every day of the window and test it by day-of-year remainder and a separate weekday formula. Both gave the same lists for A, B and C (37, 8 and 25 dates).
+- R4: dates common to a 5-day and a 7-day cycle must be 35 days apart; they are. R5: dates common to a 5-day and a 21-day cycle must be 105 days apart; they are.
+- R6: all listed holidays inside the window (5 April, 3 May, 31 May, 5 July, 30 August) are Mondays, so no Tuesday is a holiday.
+
+What each answer rests on
+- R1: series A, window.
+- R2: series B, window.
+- R3: series C, window.
+- R4: series A, series C, window.
+- R5: series A, series B, window.
+- R6: series C, window, the working-day rule and the holiday list.
+So a change to A means redoing R1, R4, R5; to B: R2, R5; to C: R3, R4, R6; to the holiday list: R6; to the window: all six.

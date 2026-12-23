@@ -1,0 +1,21 @@
+Readings of each phrase
+- "the fourth Friday of each month" (A): (a) the Friday falling on days 22 to 28; (b) the last Friday of the month, which differs when a month has five Fridays; (c) the Friday of the fourth calendar week. Rule 7 settles it as (a). In this window (b) would differ in July (30 July) and October (29 October).
+- "day 27 of each month" (B): (a) the date numbered 27, whatever weekday it is; (b) that date moved to a working day when it falls on a weekend or holiday; (c) the 27th working day, which no month has. Rules 8 and 11 settle it as (a). 27 June is a Sunday and stays.
+- "the last working day of each month" (C): (a) the last Monday to Friday that is not on the holiday list; (b) the last Monday to Friday, ignoring holidays; (c) the last calendar day. Rules 2, 3 and 9 settle it as (a). In this window (a) and (b) give the same dates.
+- "in the window": both end days count (rule 1). All five months, June to October, lie wholly inside it.
+- Missing: nothing. The sheet settles every phrase used here.
+
+Check by a second method
+- First method: a scan of every day in the window against the rules. Second method: the weekdays of A and C worked out by a separate weekday formula (Zeller), then counting forward to the fourth Friday and back from the month end. Both gave the same dates. B needs no weekday; it is read straight off the day number.
+- Month ends for C: 30 June is a Wednesday; 31 July is a Saturday, so Friday 30 July; 31 August is a Tuesday (the holiday on Monday 30 August does not affect it); 30 September is a Thursday; 31 October is a Sunday, so Friday 29 October.
+
+What each answer rests on
+- R1: the definition of A, the window, rules 1, 7 and 11. Not the holiday list.
+- R2: the definition of B, the window, rules 1, 8 and 11. Not the holiday list.
+- R3: the definition of C, the window, rules 1, 2, 3 and 9, including the holiday list.
+- No answer rests on another answer. A change to one series means redoing only its own answer; a change to the window means redoing all three; a change to the holiday list means redoing R3 only.
+
+Answers
+R1: 2027-06-25, 2027-07-23, 2027-08-27, 2027-09-24, 2027-10-22
+R2: 2027-06-27, 2027-07-27, 2027-08-27, 2027-09-27, 2027-10-27
+R3: 2027-06-30, 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29

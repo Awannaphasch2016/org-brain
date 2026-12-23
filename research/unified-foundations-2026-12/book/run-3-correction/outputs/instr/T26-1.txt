@@ -1,0 +1,34 @@
+R1: 2027-05-28, 2027-06-30, 2027-07-30, 2027-08-31
+R2: 2027-05-14, 2027-05-28, 2027-06-11, 2027-06-25, 2027-07-09, 2027-07-23, 2027-08-06, 2027-08-20
+R3: 2027-05-07, 2027-06-07, 2027-07-07, 2027-08-07
+
+**Readings of each phrase**
+
+Window, "1 May 2027 to 31 August 2027, both included"
+- Only one reading: both end days count (rule 1). The weekdays given are right: 1 May is a Saturday and 31 August is a Tuesday.
+
+A, "the last working day of each month"
+- (a) The last Monday to Friday that is not on the sheet's holiday list. Used (rules 2, 3 and 9).
+- (b) The last Monday to Friday, ignoring holidays. This would give 31 May instead of 28 May; the other months are the same.
+- (c) The last working day under some other holiday calendar. Ruled out by rule 3.
+
+B, "every 2 weeks on Friday, starting Friday 14 May 2027"
+- (a) 14 May itself, then every 14 days. Used (rule 5).
+- (b) The first date falls two weeks after 14 May, so 14 May is not in the series. Ruled out by rule 5.
+- (c) Dates that land on a holiday are moved. Ruled out by rule 11; no B date is a holiday anyway.
+
+C, "day 7 of each month"
+- (a) The date numbered 7 in every month. Used (rule 8).
+- (b) The seventh working day of each month. Ruled out by rule 8.
+- (c) The 7th, moved when it is not a working day. Ruled out by rule 11, so Saturday 7 August stays.
+
+**What is missing:** nothing. The sheet settles every point where the readings differ.
+
+**Check by a second method:** I first tested every day of the window against each rule. I then rebuilt A and C from month calendars and B from ISO week numbers (the Friday of every second week from week 19). All three lists matched.
+
+**What each answer rests on**
+- R1: the definition of A, the window, the working-day rule and the holiday list. Only the 31 May holiday affects it: 31 May is a Monday, so May's date moves back to Friday 28 May. July's is the 30th because 31 July is a Saturday.
+- R2: the definition of B (start date, 2-week step) and the window. No holidays.
+- R3: the definition of C and the window. No holidays.
+
+So a change to A affects only R1, a change to B only R2, and a change to C only R3. A change to the holiday list could affect only R1. A change to the window could affect all three.

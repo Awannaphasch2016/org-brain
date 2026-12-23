@@ -1,0 +1,24 @@
+Readings of each phrase
+- Window, "1 July 2027 to 30 November 2027, both included": one reading; both end days count (rule 1). 1 July 2027 is a Thursday and 30 November 2027 is a Tuesday, as the task says.
+- A, "the last Friday of each month": (a) the last Friday that falls in the month; (b) the fourth Friday; (c) the last Friday that is a working day. Rule 7 settles it as (a), and rule 11 excludes (c). (a) and (b) differ in July and October 2027, which have five Fridays.
+- B, "every 2 weeks on Friday, starting Friday 16 July 2027": (a) 16 July and every 14 days after it; (b) first date two weeks after 16 July; (c) twice a week. Rule 5 settles it as (a). 16 July 2027 is a Friday.
+- C, "every 3 weeks on Thursday, starting Thursday 22 July 2027": the same choices, with 21 days. Rule 5 settles it as 22 July and every 21 days after it. 22 July 2027 is a Thursday.
+- "List every date": (a) every date of the series; (b) only those that are working days. Rule 11 settles it as (a), since no question asks about working days. This matters once: 25 November 2027 is on the holiday list and is a date of C, so it stays.
+
+What is missing: nothing. The sheet settles every phrase.
+
+Answers
+R1: 2027-07-30, 2027-08-27, 2027-09-24, 2027-10-29, 2027-11-26
+R2: 2027-07-16, 2027-07-30, 2027-08-13, 2027-08-27, 2027-09-10, 2027-09-24, 2027-10-08, 2027-10-22, 2027-11-05, 2027-11-19
+R3: 2027-07-22, 2027-08-12, 2027-09-02, 2027-09-23, 2027-10-14, 2027-11-04, 2027-11-25
+
+Check by a second method
+- First method: A as the latest Friday among the window's days in each month; B and C by stepping 14 and 21 days from the start date.
+- Second method: A from the Friday column of each month's calendar; B and C by testing every day of the window for a day-of-year distance from the start that divides by 14 or 21, with the weekday worked out by a separate formula.
+- The two methods gave the same dates for all three series (5, 10 and 7 dates).
+
+What each answer rests on
+- R1: the window, the definition of A, rules 1, 7 and 11.
+- R2: the window, the definition of B (start date and 2-week step), rules 1, 5 and 11.
+- R3: the window, the definition of C (start date and 3-week step), rules 1, 5 and 11.
+- No answer rests on another answer. A change to one series means redoing only its own answer; a change to the window means redoing all three; a change to the holiday list changes none of them.

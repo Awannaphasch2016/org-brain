@@ -1,0 +1,46 @@
+**What the correction changes**
+
+By rule 12, series C is now day 28 of each month, from the beginning and everywhere. From my earlier note: R1 rests on A and R2 rests on B, so neither is touched. R3 rests on C, so it must be redone. Nothing else has to be redone.
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-01-28, 2027-02-28, 2027-03-28, 2027-04-28, 2027-05-28
+
+**Readings of the new phrases**
+
+- "day 28 of each month": the date numbered 28, whatever its weekday (rules 8 and 11). 28 February and 28 March are Sundays and stay in.
+- "both fall": the same calendar day (rule 10), not merely the same week or month.
+- "not working days" (R6): a Friday in A that is on the holiday list, since a Friday is never a weekend day (rule 2).
+- R7, "in total": could mean distinct dates or pairs. The question settles it: a date shared by all three counts twice.
+- R8, "first working day after it": strictly after the date, skipping weekends, holidays, dates of any series, and days already used by an earlier move.
+- **What is missing (R8 only):** the sheet does not say what happens when a move lands after the window ends. Two readings:
+  - (a) the window limits which events are looked at, and the moved event keeps its real new date, 2027-06-01;
+  - (b) rule 1 also limits the new date, and then no day is available and the answer would be `none`.
+  - I answer by (a): R8 asks for the new dates without saying "in the window", as R4 and R5 do, and the move rule itself gives a definite day. If you meant (b), only R8 changes.
+
+**Answers**
+
+R4: 2027-05-28
+R5: 2027-05-28
+R6: none
+R7: 2
+R8: 2027-06-01
+
+**How they come out**
+
+- The 28ths are a Thursday, Sunday, Sunday, Wednesday and Friday (January to May). Only 28 May is a Friday, and it is also the last Friday of May, so it is in A, B and C.
+- R6: the listed holidays in the window are 1 January, 15 February, 5 April, 3 May and 31 May. The only Friday among them is 1 January, which is before A starts.
+- R7: 1 date for C with A, plus 1 date for C with B; 28 May counts twice.
+- R8: after Friday 28 May come Saturday 29 and Sunday 30 May, then Monday 31 May, which is a holiday. Tuesday 1 June is a working day, is not in any series, and is not used by an earlier move. It is one day after the window ends.
+
+**Check by a second method**
+
+I computed the answers by code from the series rules, then checked them against the weekday of each 28th and of each holiday, read from the calendar. The two agree.
+
+**What each answer rests on**
+
+- R1: window, A. R2: window, B. R3: window, C (corrected).
+- R4: window, C and A. R5: window, C and B.
+- R6: window, A and the holiday list; not C.
+- R7: R4 and R5.
+- R8: R4, all three series, the holiday list, and reading (a) above.

@@ -1,0 +1,31 @@
+R1: 2027-01-08, 2027-01-20, 2027-02-01, 2027-02-13, 2027-02-25, 2027-03-09, 2027-03-21, 2027-04-02, 2027-04-14, 2027-04-26
+R2: 2027-01-28, 2027-02-25, 2027-03-25, 2027-04-22
+R3: 2027-01-15, 2027-02-05, 2027-02-26, 2027-03-19, 2027-04-09, 2027-04-30
+
+Readings of each phrase
+- Window, "both included": 1 January and 30 April both count (rule 1). The other reading, leaving out an end day, would drop 2027-04-30 from R3.
+- A, "every 12 days, starting Friday 8 January 2027":
+  (a) 8 January is the first date, then every 12 calendar days. Used (rule 6).
+  (b) The first date is 12 days after the start, 20 January. Ruled out by rule 6.
+  (c) Every 12 working days. Ruled out: rule 6 counts days, and rule 11 keeps holidays out.
+- B, "the fourth Thursday of each month":
+  (a) The Thursday on days 22 to 28. Used (rule 7).
+  (b) The last Thursday. This differs only in April, where it would be 29 April, the fifth Thursday. Ruled out by rule 7.
+  (c) The Thursday of the month's fourth calendar week. Ruled out by rule 7.
+- C, "every 3 weeks on Friday, starting Friday 15 January 2027":
+  (a) 15 January, then every 21 days. Used (rule 5).
+  (b) The first date is three weeks after the start, 5 February. Ruled out by rule 5.
+- "List every date": weekends and holidays stay in, because no question asks about working days (rule 11). A therefore keeps Saturday 13 February and Sunday 21 March.
+
+What is missing: nothing. The sheet settles every phrase, and the weekdays given in the message match the 2027 calendar.
+
+Check by a second method
+- A: made by adding 12 days at a time; checked by testing every day of the window for a whole multiple of 12 days since 8 January. Same 10 dates.
+- B: made by taking Thursdays on days 22 to 28; checked by counting to the fourth Thursday in each month's calendar. Same 4 dates.
+- C: made by adding 21 days at a time; checked by testing every Friday of the window for a multiple of 3 weeks since 15 January. Same 6 dates.
+
+What each answer rests on
+- R1: series A (start 8 January, step 12 days), the window, rules 1, 6 and 11.
+- R2: series B (fourth Thursday), the window, rules 1, 7 and 11.
+- R3: series C (start 15 January, step 3 weeks), the window, rules 1, 5 and 11.
+No answer rests on another answer. A change to one series means redoing only its own answer; a change to the window means redoing all three. The holiday list affects none of them.

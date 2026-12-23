@@ -1,0 +1,14 @@
+R1: STANDS
+R2: WITHDRAWN: 2027-03-09, 2027-03-16, 2027-03-23, 2027-03-30, 2027-04-06, 2027-04-13, 2027-04-20, 2027-04-27, 2027-05-04, 2027-05-11, 2027-05-18, 2027-05-25, 2027-06-01, 2027-06-08, 2027-06-15, 2027-06-22, 2027-06-29, 2027-07-06, 2027-07-13, 2027-07-20, 2027-07-27
+R3: STANDS
+R4: STANDS
+R5: WITHDRAWN: none
+R6: STANDS
+
+**What had to be redone:** R2 and R5, the only answers that rest on series B.
+
+- R2: B is now every Tuesday on or after Wednesday 3 March 2027 (sheet rule 4), so the first date is 9 March and the last is 27 July, 21 dates in all. Tuesday 2 March is in the window but before the start date, so it does not count.
+- R5: A has only Mondays and B now has only Tuesdays, so they share no date.
+- R1, R3, R4 and R6 rest only on series A, series C, the window and the holiday list, none of which changed.
+
+**Second check:** I rebuilt B day by day through the window and again from month calendar grids. The two agree, and a separate weekday formula confirms that every date is a Tuesday.

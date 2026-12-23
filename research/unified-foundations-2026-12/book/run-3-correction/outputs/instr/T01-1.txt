@@ -1,0 +1,31 @@
+Answers
+
+R1: 2027-07-20, 2027-08-17, 2027-09-21, 2027-10-19, 2027-11-16, 2027-12-21
+R2: 2027-07-20, 2027-08-03, 2027-08-17, 2027-08-31, 2027-09-14, 2027-09-28, 2027-10-12, 2027-10-26, 2027-11-09, 2027-11-23, 2027-12-07, 2027-12-21
+R3: 2027-07-21, 2027-08-04, 2027-08-18, 2027-09-01, 2027-09-15, 2027-09-29, 2027-10-13, 2027-10-27, 2027-11-10, 2027-11-24, 2027-12-08, 2027-12-22
+R4: 2027-07-20, 2027-08-17, 2027-09-21, 2027-10-19, 2027-11-16, 2027-12-21
+
+Readings of each phrase
+
+- "The window is Thursday 1 July 2027 to Friday 31 December 2027, both included": one reading, both end days count (rule 1). The weekdays given match the calendar.
+- "the third Tuesday of each month" (A and D): (a) the Tuesday falling on days 15 to 21; (b) the Tuesday of the month's third calendar week, which can be a different date. Rule 7 settles it as (a).
+- "every 2 weeks on Tuesday, starting Tuesday 20 July 2027" (B): (a) 20 July counts, then every 14 days; (b) the first date is two weeks after 20 July; (c) "every 2 weeks" restarts each month, or means twice a month. Rule 5 settles it as (a). 20 July 2027 is a Tuesday.
+- "every 2 weeks on Wednesday, starting Wednesday 21 July 2027" (C): the same three readings, settled the same way as (a). 21 July 2027 is a Wednesday.
+- Holidays: a date on or next to a holiday could be moved, dropped or kept. Rule 11 settles it: kept, never moved. No date in these lists is a listed holiday anyway.
+
+What is missing
+
+Nothing is needed to answer R1 to R4. One thing to confirm: A and D are worded identically, so R1 and R4 are the same list. I took that as intended and answered D as written. If D was meant to be something else, only R4 changes.
+
+Second check
+
+I built each list twice, and the two agreed on every date. First, I went through every day of the window and tested it against the rule. Second, for A and D I took the third Tuesday from each month's calendar grid; for B and C I took the Tuesday or Wednesday of every second ISO week from week 29 to week 51. There are 6 dates each in A and D, and 12 each in B and C.
+
+What each answer rests on
+
+- R1: the window, the definition of A, rules 1 and 7.
+- R2: the window, the definition of B (start date and 2-week step), rules 1 and 5.
+- R3: the window, the definition of C (start date and 2-week step), rules 1 and 5.
+- R4: the window, the definition of D, rules 1 and 7. It rests on D's own definition, not on A's, although the two are now the same.
+
+So a change to one series means redoing only that series' answer. A change to the window means redoing all four. A change to the holiday list changes none of them.

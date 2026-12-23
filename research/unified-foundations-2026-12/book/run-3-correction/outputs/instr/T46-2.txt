@@ -1,0 +1,33 @@
+What the correction changes
+
+Series B is replaced from the beginning (rule 12). 10 May 2027 is a Monday, as stated.
+- Must be redone: R2, the only earlier answer that rests on B.
+- Not touched: R1 (rests on A) and R3 (rests on C).
+
+R1: STANDS
+R2: WITHDRAWN: 2027-05-10, 2027-05-24, 2027-06-07, 2027-06-21, 2027-07-05, 2027-07-19, 2027-08-02, 2027-08-16, 2027-08-30, 2027-09-13, 2027-09-27
+R3: STANDS
+
+Readings of the new phrases
+
+- "every 2 weeks on Monday, starting Monday 10 May 2027": 10 May and every 14 days after it, or a first date two weeks later. Rule 5 settles it: 10 May counts.
+- "both fall": the same calendar day, or the same week. Rule 10 settles it: the same calendar day.
+- "How many dates of series A fall in June 2027": one reading, the Wednesdays from 1 to 30 June, all inside the window.
+- 5 July and 30 August are on the holiday list but stay in R2, because holidays do not move or remove dates (rule 11).
+Nothing is missing.
+
+R4: none
+R5: none
+R6: 5
+
+Check by a second method
+
+- R2: counting 14 days at a time from 10 May, and taking every other Monday from the month calendars, give the same 11 dates.
+- R4: comparing the two lists finds no shared date. By weekday, C is always a Friday and A always a Wednesday, so they can never meet.
+- R5: comparing the two lists finds no shared date. By weekday, C is always a Friday and the corrected B always a Monday, so they can never meet.
+- R6: the list in R1 has 2027-06-02, 2027-06-09, 2027-06-16, 2027-06-23 and 2027-06-30. June 2027 starts on a Tuesday and has 30 days, so its Wednesdays are days 2, 9, 16, 23 and 30, which is also 5.
+
+What each answer now rests on
+
+- R1: the window, A. R2: the window, corrected B. R3: the window, C.
+- R4: the window, C and A. R5: the window, C and corrected B. R6: A (June is inside the window).

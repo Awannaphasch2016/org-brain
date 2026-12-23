@@ -1,0 +1,38 @@
+What the correction changes
+
+Series C is replaced from the beginning, everywhere (rule 12): it is now 13 April 2027 and every 14 days after it (rule 5). 13 April 2027 is a Tuesday, as stated. Series A, series B and the window are unchanged.
+
+- R1 rests on the window and series A: nothing to redo.
+- R2 rests on the window and series B: nothing to redo.
+- R3 rests on series C: must be redone, and is redone below.
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-04-13, 2027-04-27, 2027-05-11, 2027-05-25, 2027-06-08, 2027-06-22, 2027-07-06, 2027-07-20
+
+Readings for the new questions
+
+- "both fall" (R4, R5): (a) the same calendar day, used (rule 10); (b) the same week or month, ruled out by rule 10.
+- "series C" in R5: the corrected series, not the Monday one (rule 12).
+- "How many dates of series B fall in June 2027" (R6): one reading, a count of B's dates from 1 to 30 June, all inside the window.
+- What is missing: nothing.
+
+R4: 2027-06-22, 2027-07-27
+R5: 2027-06-22
+R6: 1
+
+Second check (by code; both methods agreed on every answer)
+
+- R3: stepping 14 days at a time from 13 April, against taking every second Tuesday of the window from 13 April. 8 dates.
+- R4: comparing the two date lists, against testing whether each B date is a multiple of 5 days after 18 April. 22 June is 65 days after and 27 July is 100 days after; 27 April (9 days) and 25 May (37 days) are not multiples.
+- R5: comparing the two date lists, against testing every day of the window for both conditions. 22 June is 65 days after 18 April (13 x 5) and 70 days after 13 April (5 x 14). The two series meet every 70 days, so the next meeting is 31 August, outside the window.
+- R6: the only fourth Tuesday in June is 22 June.
+
+What each answer now rests on
+
+- R1: the window, series A.
+- R2: the window, series B.
+- R3: the window, corrected series C.
+- R4: the window, series A, series B. Not touched by the correction.
+- R5: the window, series A, corrected series C.
+- R6: series B, the window.

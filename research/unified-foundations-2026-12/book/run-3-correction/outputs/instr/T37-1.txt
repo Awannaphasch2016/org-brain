@@ -1,0 +1,54 @@
+**Readings of each phrase**
+
+- "The window is Monday 1 February 2027 to Saturday 31 July 2027, both included". One reading: 1 February and 31 July both count (rule 1). The weekdays named are correct.
+- "day 22 of each month" (A) and "day 2 of each month" (C).
+  - (a) The date with that day number in every month of the window. Used (rule 8).
+  - (b) The same, but moved to a working day when it falls on a weekend or holiday. Ruled out by rule 11.
+- "every 15 days, starting Tuesday 2 February 2027" (B).
+  - (a) 2 February counts, then every 15 calendar days. Used (rule 6).
+  - (b) The first date is 15 days after 2 February. Ruled out by rule 6.
+  - (c) 15 working days apart. Ruled out: rule 6 says days, and rule 11 keeps holidays out of a series.
+  - (d) "Every 15 days" as every 14 days or twice a month. Ruled out by rule 6.
+- "both fall" (R4, R5).
+  - (a) The same calendar day. Used (rule 10).
+  - (b) The same week or month, or close together. Ruled out by rule 10.
+- "not working days" (R6).
+  - (a) A Saturday, a Sunday or a date on the holiday list. Used (rules 2 and 3).
+  - (b) Weekends only, or a real public holiday calendar. Ruled out by rules 2 and 3.
+
+**What is missing:** nothing. The sheet settles every phrase, and every series has what it needs.
+
+**Answers**
+
+R1: 2027-02-22, 2027-03-22, 2027-04-22, 2027-05-22, 2027-06-22, 2027-07-22
+R2: 2027-02-02, 2027-02-17, 2027-03-04, 2027-03-19, 2027-04-03, 2027-04-18, 2027-05-03, 2027-05-18, 2027-06-02, 2027-06-17, 2027-07-02, 2027-07-17
+R3: 2027-02-02, 2027-03-02, 2027-04-02, 2027-05-02, 2027-06-02, 2027-07-02
+R4: 2027-02-02, 2027-06-02, 2027-07-02
+R5: none
+R6: 2027-05-02
+
+**Check by a second method**
+
+- Method 1 went through every day of the window and kept the days that fit each series.
+- Method 2 built each series directly: A and C by writing the day number into each month, B by adding 15 to the day of the year (33, 48, ... 198). It worked out weekdays by counting from Friday 1 January 2027.
+- Both methods gave the same dates for A, B, C and R6. The next B date would be 1 August, outside the window.
+- For R6, the C dates fall on Tue, Tue, Fri, Sun, Wed, Fri. Only Sunday 2 May is not a working day, and no C date is on the holiday list.
+
+**What each answer rests on**
+
+| Answer | Rests on |
+|---|---|
+| R1 | series A, window |
+| R2 | series B, window |
+| R3 | series C, window |
+| R4 | series B, series C, window |
+| R5 | series A, series B, window |
+| R6 | series C, window, working-day rule, holiday list |
+
+If something changes, these must be redone:
+
+- A: R1, R5
+- B: R2, R4, R5
+- C: R3, R4, R6
+- Holiday list or working-day rule: R6
+- Window: all six

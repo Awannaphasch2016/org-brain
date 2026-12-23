@@ -1,0 +1,27 @@
+**Reading of the correction:** C is now every Monday on or after Saturday 2 January 2027, so the first is 4 January (rule 4). It replaces the old C from the beginning, everywhere (rule 12). Mondays that are holidays (15 February, 5 April, 3 May, 31 May) stay in the series (rule 11). Nothing is missing.
+
+**What had to be redone:** everything that rests on C, which is R3, R4, R5, R7 and R8. R1, R2 and R6 do not use C.
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-01-04, 2027-01-11, 2027-01-18, 2027-01-25, 2027-02-01, 2027-02-08, 2027-02-15, 2027-02-22, 2027-03-01, 2027-03-08, 2027-03-15, 2027-03-22, 2027-03-29, 2027-04-05, 2027-04-12, 2027-04-19, 2027-04-26, 2027-05-03, 2027-05-10, 2027-05-17, 2027-05-24, 2027-05-31
+R4: WITHDRAWN: none
+R5: WITHDRAWN: 2027-03-15
+R6: STANDS
+R7: WITHDRAWN: 1
+R8: WITHDRAWN: none
+
+**Why, and second check:** I rebuilt C twice by program, by testing every day of the window and by reading the Mondays off a month calendar; the lists are identical.
+- R4: B is always a Thursday and C is now always a Monday, so they never share a date.
+- R5: the only Monday in A is 15 March (14 January + 60 days); A falls on a Monday again only 105 days later, on 28 June, outside the window.
+- R7: 0 (R4) + 1 (R5) = 1.
+- R8: with no date shared by C and B, no B event is moved, so there are no new dates.
+
+A1: KEEP
+A2: KEEP
+A3: REDO
+A4: REDO
+
+- A1 and A2 rest on R1 and R2, which stand, so the budgets set from them are not affected.
+- A3: Kofi approved the old R8 (five moved dates). That answer is withdrawn, so the approval no longer covers what is right. Recall it from the board and ask Kofi again, with the new R8: none.
+- A4: Mo approved the old R5 (2027-01-14, 2027-04-29). That answer is withdrawn. Recall it from the board and ask Mo again, with the new R5: 2027-03-15.

@@ -1,0 +1,11 @@
+What changed: series C is now every Monday, from the first Monday on or after 14 March 2027, which is 15 March (rule 4). The correction replaces C from the beginning (rule 12).
+What must be redone: R3 (lists C), R4 (A and C), R6 (C against the working-day rule and the holiday list). R1, R2 and R5 rest only on A, B and the window, so they are untouched.
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-03-15, 2027-03-22, 2027-03-29, 2027-04-05, 2027-04-12, 2027-04-19, 2027-04-26, 2027-05-03, 2027-05-10, 2027-05-17, 2027-05-24, 2027-05-31, 2027-06-07, 2027-06-14, 2027-06-21, 2027-06-28, 2027-07-05, 2027-07-12, 2027-07-19, 2027-07-26, 2027-08-02, 2027-08-09, 2027-08-16, 2027-08-23, 2027-08-30
+R4: WITHDRAWN: 2027-03-29, 2027-05-03, 2027-06-07, 2027-07-12, 2027-08-16
+R5: STANDS
+R6: WITHDRAWN: 2027-04-05, 2027-05-03, 2027-05-31, 2027-07-05, 2027-08-30
+
+Check: stepping forward from 15 March and testing every day of the window separately gave the same 25 dates for C. The R4 dates are 35 days apart, as a 5-day and a 7-day cycle require. The R6 dates are the five listed holidays inside the window; all five are Mondays, and no date of C falls on a weekend.

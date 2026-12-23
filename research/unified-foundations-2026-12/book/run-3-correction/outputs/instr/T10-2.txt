@@ -1,0 +1,33 @@
+What changed, and what must be redone
+- The correction replaces series C from the beginning (rule 12). C now starts Monday 15 March 2027 and repeats every 14 days.
+- R3 rests on series C, so it must be redone, and it is redone below.
+- R1 rests on series A and R2 on series B, with the window. None of these changed, so both stand.
+- R5 is new and uses the corrected C. R4 and R6 do not use C.
+
+Readings of each new phrase
+- The corrected C, "every 2 weeks on Monday, starting Monday 15 March 2027": (a) 15 March and every 14 days after it; (b) twice a week; (c) the first date 2 weeks after the start. Rule 5 settles it as (a). 15 March 2027 is a Monday.
+- "both fall": (a) the same calendar day; (b) the same week. Rule 10 settles it as (a).
+- "not working days": (a) Saturdays, Sundays and the listed holidays; (b) listed holidays only; (c) weekends only. Rule 2 settles it as (a).
+- What is missing: nothing.
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-03-15, 2027-03-29, 2027-04-12, 2027-04-26, 2027-05-10, 2027-05-24, 2027-06-07, 2027-06-21, 2027-07-05, 2027-07-19, 2027-08-02, 2027-08-16, 2027-08-30
+R4: 2027-05-24
+R5: 2027-04-12, 2027-05-24, 2027-07-05, 2027-08-16
+R6: 2027-03-20, 2027-04-04, 2027-04-24, 2027-05-09, 2027-05-29, 2027-06-13, 2027-07-03, 2027-07-18, 2027-08-07, 2027-08-22
+
+Check by a second method
+- First method: build each series by stepping forward from its start date, then compare the lists.
+- Second method: number the days of the window from 1 March = 0 and use remainders. Both methods agree on R3 to R6, and on the lists for A and B.
+- R4: A and B meet once every 105 days (5 x 21). They meet on 24 May; the next meeting is 6 September, outside the window.
+- R5: B and C meet once every 42 days, the first time on 12 April.
+- R6: all ten dates are Saturdays or Sundays. No date of A falls on a listed holiday.
+
+What each answer rests on
+- R1: series A, the window, rules 1, 6 and 11.
+- R2: series B, the window, rules 1, 5 and 11.
+- R3: corrected series C, the window, rules 1, 5, 11 and 12.
+- R4: series A and B (R1 and R2), rule 10.
+- R5: series B and corrected series C (R2 and the new R3), rules 10 and 12.
+- R6: series A (R1), the holiday list, rules 2 and 3.

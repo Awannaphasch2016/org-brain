@@ -1,0 +1,17 @@
+**Reading of the correction:** series C is now the date with day number 9 in every month of the window (rule 8). It replaces the old series C from the beginning, everywhere (rule 12). Nothing is missing.
+
+**What must be redone:** the answers that rest on series C, which are R3, R4 and R6. R1, R2 and R5 rest only on series A, series B and the window, so they are not affected.
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-02-09, 2027-03-09, 2027-04-09, 2027-05-09, 2027-06-09, 2027-07-09
+R4: WITHDRAWN: none
+R5: STANDS
+R6: WITHDRAWN: 2027-05-09
+
+**Check by a second method:** I recomputed all six answers by filtering every day of the window and by building each series directly, and the two agree.
+
+- R4: the B dates fall on days 2, 17, 4, 19, 3, 18, 3, 18, 2, 17, 2 and 17 of their months, never on day 9, so B and C share no date.
+- R6: the new C dates fall on Tue, Tue, Fri, Sun, Wed, Fri. Only Sunday 9 May is not a working day, and no C date is on the holiday list.
+
+**What each answer rests on is unchanged:** R1 on A; R2 on B; R3 on C; R4 on B and C; R5 on A and B; R6 on C, the working-day rule and the holiday list; all six on the window.

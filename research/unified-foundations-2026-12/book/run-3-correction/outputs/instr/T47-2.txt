@@ -1,0 +1,34 @@
+Readings of each phrase
+- "Series A is the third Friday of each month": the Friday falling on days 15 to 21 (rule 7). The correction replaces A from the beginning, everywhere (rule 12); B and C are unchanged.
+- "Both fall" (R4, R5): (a) the same calendar day; (b) the same week or month. Rule 10 settles it as (a).
+- "How many dates of series C fall in November 2027": (a) all dates of C from 1 to 30 November; (b) only those that are working days. Rule 11 settles it as (a), so 25 November counts although it is on the holiday list.
+
+What is missing: nothing. The sheet settles every phrase.
+
+What the correction changes
+- R1 rests on the definition of A, so it must be redone.
+- R2 rests on B and the window, and R3 on C and the window. Neither uses A, so neither needs redoing.
+
+Earlier answers
+R1: WITHDRAWN: 2027-07-16, 2027-08-20, 2027-09-17, 2027-10-15, 2027-11-19
+R2: STANDS
+R3: STANDS
+
+New answers
+R4: none
+R5: 2027-07-16, 2027-11-19
+R6: 2
+
+Check by a second method
+- R1: found as the Fridays on days 15 to 21, and again as the third Friday in each month's calendar. The dates agree.
+- R4: comparing the two lists gives no common date. This must be so: every date of B is a Friday and every date of C is a Thursday.
+- R5: comparing the two lists gives 16 July and 19 November. By day counts, the dates of A are 0, 35, 63, 91 and 126 days after 16 July, and only 0 and 126 divide by 14.
+- R6: the dates are 2027-11-04 and 2027-11-25, found from the list of C and again by testing each day of November for a multiple of 21 days after 22 July.
+
+What each answer now rests on
+- R1: the window, the corrected definition of A, rules 1, 7, 11 and 12.
+- R2: the window, the definition of B, rules 1, 5 and 11.
+- R3: the window, the definition of C, rules 1, 5 and 11.
+- R4: the dates of B (R2) and of C (R3), rule 10.
+- R5: the dates of B (R2) and of the corrected A (new R1), rule 10.
+- R6: the dates of C (R3), rule 11.

@@ -1,0 +1,40 @@
+**The earlier answers**
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-01-22, 2027-02-05, 2027-02-19, 2027-03-05, 2027-03-19, 2027-04-02, 2027-04-16, 2027-04-30, 2027-05-14, 2027-05-28, 2027-06-11, 2027-06-25
+R4: WITHDRAWN: none
+R5: STANDS
+R6: WITHDRAWN: 3
+R7: WITHDRAWN: 1
+R8: WITHDRAWN: none
+
+**What was done on them**
+
+A1: REDO
+A2: REDO
+A3: KEEP
+A4: REDO
+
+**Reading of the correction**
+
+- "Every 2 weeks on Friday, starting Friday 22 January 2027" means 22 January and every 14 days after it (rule 5). 22 January 2027 is a Friday, so nothing is missing.
+- It replaces C from the beginning, everywhere (rule 12). A, B, the window and the holiday list are unchanged.
+
+**Why each answer changes or stands**
+
+- R1, R2 and R5 rest only on A, B and the window, so they are not touched.
+- R3 is C itself. It still has 12 dates, but every one is different.
+- R4: the A dates that are Fridays are 26 February and 26 March. C falls on 19 February and 5 March, then on 19 March and 2 April, so it misses both.
+- R6: the April dates of C are now 2, 16 and 30 April.
+- R7: R4 now gives 0 dates and R5 still gives 1 (26 January), so 0 + 1 = 1.
+- R8: A and C no longer share a date, and every B date is still a working day, so nothing qualifies.
+
+I rebuilt C by both methods again (testing every day of the window, and stepping 14 days from 22 January), and the lists agree.
+
+**What to do about each action**
+
+- A1: Dana's booking was made from R7, which has changed from 2 to 1. The shared date with C, 26 May, no longer exists, so recall that booking and its deposit. The shared date with B, 26 January, is still right, so that room can be kept.
+- A2: Kofi's report to finance used R4, which has changed from 26 May to none. Send finance the corrected answer and have the budget set again.
+- A3: Kofi's approval was of R1, which has not changed. The approval holds, and Kofi does not need to be asked again.
+- A4: Tomas's report to finance used R3, where every date has changed. Send finance the new list and have the budget set again.

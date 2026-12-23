@@ -1,0 +1,63 @@
+**Answers**
+
+R1: 2027-01-26, 2027-02-26, 2027-03-26, 2027-04-26, 2027-05-26, 2027-06-26
+R2: 2027-01-12, 2027-01-19, 2027-01-26, 2027-02-02, 2027-02-09, 2027-02-16, 2027-02-23, 2027-03-02, 2027-03-09, 2027-03-16, 2027-03-23, 2027-03-30, 2027-04-06, 2027-04-13, 2027-04-20, 2027-04-27, 2027-05-04, 2027-05-11, 2027-05-18, 2027-05-25, 2027-06-01, 2027-06-08, 2027-06-15, 2027-06-22, 2027-06-29
+R3: 2027-01-20, 2027-02-03, 2027-02-17, 2027-03-03, 2027-03-17, 2027-03-31, 2027-04-14, 2027-04-28, 2027-05-12, 2027-05-26, 2027-06-09, 2027-06-23
+R4: 2027-05-26
+R5: 2027-01-26
+R6: 2
+R7: 2
+R8: 2027-05-26
+
+**Readings of each phrase**
+
+- Window, "1 January to 30 June 2027, both included": one reading (rule 1).
+- A, "day 26 of each month":
+  - The date numbered 26 in each month. Used (rule 8).
+  - The 26th working day, or the 26th moved off a weekend or holiday. Ruled out by rules 8 and 11, so Saturday 26 June stays.
+- B, "every Tuesday, starting Thursday 7 January 2027": the start date is a Thursday, not a Tuesday.
+  - The first Tuesday on or after 7 January, which is 12 January. Used (rule 4).
+  - The Tuesday of that same week, 5 January. Ruled out, because it is before the start date.
+  - 7 January itself counts as the first date. Ruled out, because it is not a Tuesday.
+  - A slip for "every Thursday". Ruled out, because rule 4 expressly allows a start date on another weekday.
+- C, "every 2 weeks on Wednesday, starting Wednesday 20 January 2027":
+  - 20 January, then every 14 days. Used (rule 5).
+  - The first date comes two weeks after the start, 3 February. Ruled out by rule 5.
+  - Twice a week, or restarting the count each month. Ruled out by rule 5.
+- "both fall" (R4, R5, R7):
+  - The same calendar day. Used (rule 10).
+  - The same week or month. Ruled out by rule 10.
+- R7, "in total":
+  - Add the two counts, so a date shared by all three counts twice. Used, as the question says.
+  - Count distinct dates. Ruled out by the question. It would also give 2 here.
+- R8, "either a date on which A and C both fall, or a date of B that is not a working day":
+  - "Not a working day" applies only to the B dates. Used, following the wording.
+  - "Not a working day" applies to both parts. Not the natural reading; it would give "none", because 26 May is a working day.
+  - "Not a working day" means a weekend or a listed holiday (rules 2 and 3).
+
+**What is missing:** nothing. The sheet and the task settle every phrase, and the weekdays given for 1 January, 7 January, 20 January and 30 June 2027 are all correct.
+
+**Check by a second method**
+
+- First method: I went through all 181 days of the window and tested each against the rule for each series.
+- Second method: I built A month by month, B from the Tuesday column of each month's calendar, and C by stepping 14 days from 20 January. I also worked out the weekday of every B and C date with a separate weekday formula (Zeller's).
+- The two methods gave identical lists: 6 dates for A, 25 for B, 12 for C.
+
+**What each answer rests on**
+
+- R1: A and the window.
+- R2: B and the window.
+- R3: C and the window.
+- R4: A and C (R1, R3). The weekdays of the A dates are Tue, Fri, Fri, Mon, Wed, Sat. Only 26 May is a Wednesday, and it is in C.
+- R5: A and B (R1, R2). Only 26 January is a Tuesday, and it is in B.
+- R6: C (R3). The April dates are 14 and 28 April.
+- R7: R4 and R5, so A, B and C. 1 + 1 = 2.
+- R8: R4, R2 and the holiday list, so A, B, C and the holidays. No B date is a listed holiday (the holidays in the window are on 1 January, 15 February, 5 April, 3 May and 31 May, none of them a Tuesday), so only 26 May from R4 qualifies.
+
+If a series changes, these must be redone:
+
+- A: R1, R4, R5, R7, R8.
+- B: R2, R5, R7, R8.
+- C: R3, R4, R6, R7, R8.
+- The holiday list: R8 only.
+- The window: all of them.

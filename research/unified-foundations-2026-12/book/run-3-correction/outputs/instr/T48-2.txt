@@ -1,0 +1,18 @@
+R1: WITHDRAWN: 2027-04-19, 2027-05-03, 2027-05-17, 2027-05-31, 2027-06-14, 2027-06-28, 2027-07-12, 2027-07-26, 2027-08-09, 2027-08-23
+R2: STANDS
+R3: STANDS
+R4: WITHDRAWN: none
+R5: STANDS
+R6: WITHDRAWN: 2027-05-03, 2027-05-31
+R7: WITHDRAWN: 0
+R8: WITHDRAWN: none
+
+**What had to be redone:** the correction replaces A from the beginning, so everything that rests on A was redone: R1, R4, R6, R7, R8. R2, R3 and R5 rest only on B, C, the holiday list and the window, which have not changed.
+
+**Why the answers changed**
+- R4: every A date is now a Monday, and none of the five C dates is a Monday (30 April and 28 May are Fridays, 30 June a Wednesday, 30 July a Friday, 31 August a Tuesday).
+- R6: 3 May and 31 May are A dates and are both on the holiday list.
+- R7: 0 dates from R4 plus 0 from R5.
+- R8: with no date shared by C and A, no A event is moved. The earlier moves to 4 May and 1 June no longer apply.
+
+**Check by a second method:** the new A dates came out the same from testing every day of 2027 and from adding 14 days at a time from 19 April. 19 April 2027 is a Monday.

@@ -1,0 +1,49 @@
+**Readings of each phrase**
+
+- "every Monday, starting Sunday 2 May 2027". (a) Mondays on or after 2 May, so the first is 3 May. (b) 2 May itself also counts as the first date. Rule 4 settles it: (a).
+- "every 12 days, starting Saturday 1 May 2027". (a) 1 May counts, then 13 May and so on. (b) The first date is 12 days after 1 May. (c) 12 working days. Rule 6 settles it: (a), calendar days, start included.
+- "every 3 weeks on Thursday, starting Thursday 6 May 2027". (a) 6 May and every 21 days after it. (b) The third Thursday of some cycle. Rule 5 settles it: (a).
+- "in the window". 1 May and 31 October both count (rule 1).
+- Holidays and the series. (a) A series date on a holiday stays. (b) It is dropped or shifted. Rule 11 settles it: (a). So 3 May, 31 May, 5 July, 30 August and 11 October stay in A.
+- "both fall" (R4, R5). (a) Same calendar day. (b) Same week. Rule 10 settles it: (a).
+- "not working days" (R6). Saturdays, Sundays and listed holidays (rules 2 and 3).
+- "in total" (R7). (a) Add the two counts, so a date shared by all three counts twice. (b) Count distinct dates. The question settles it: (a).
+- "the first working day after it that is not a date of any series" (R8). (a) Step forward from the day after the shared date until a day is a working day, is not in A, B or C, and is not already used by an earlier move. (b) Take the first working day only, and make no move if it is taken. I use (a). Both give the same dates here.
+- "a date of any series" (R8). (a) The series as originally defined, including B's own dates. (b) B with its moved events taken out. I use (a). Both give the same dates here.
+
+**What is missing**
+
+Nothing that changes an answer. The sheet does not say two things about R8: whether a moved event may land outside the window, and in what order moves are made. I would take the moves in date order. Neither point matters here, because both new dates are well inside the window and neither move meets an obstacle.
+
+**Answers**
+
+R1: 2027-05-03, 2027-05-10, 2027-05-17, 2027-05-24, 2027-05-31, 2027-06-07, 2027-06-14, 2027-06-21, 2027-06-28, 2027-07-05, 2027-07-12, 2027-07-19, 2027-07-26, 2027-08-02, 2027-08-09, 2027-08-16, 2027-08-23, 2027-08-30, 2027-09-06, 2027-09-13, 2027-09-20, 2027-09-27, 2027-10-04, 2027-10-11, 2027-10-18, 2027-10-25
+R2: 2027-05-01, 2027-05-13, 2027-05-25, 2027-06-06, 2027-06-18, 2027-06-30, 2027-07-12, 2027-07-24, 2027-08-05, 2027-08-17, 2027-08-29, 2027-09-10, 2027-09-22, 2027-10-04, 2027-10-16, 2027-10-28
+R3: 2027-05-06, 2027-05-27, 2027-06-17, 2027-07-08, 2027-07-29, 2027-08-19, 2027-09-09, 2027-09-30, 2027-10-21
+R4: 2027-07-12, 2027-10-04
+R5: none
+R6: 2027-05-01, 2027-06-06, 2027-07-24, 2027-08-29, 2027-10-16
+R7: 2
+R8: 2027-07-13, 2027-10-05
+
+**Check by a second method**
+
+- First method: a script stepped through real calendar dates for each series and compared the lists.
+- Second method, for R1 to R6: I numbered the days of the window from 1 May = 0 and used remainders only, with no date library. A is the days with remainder 2 when divided by 7, B those with remainder 0 when divided by 12, and C those with remainder 5 when divided by 21. All six lists matched the first method.
+- R4: A and B meet when the day number has remainder 72 when divided by 84. In the window that is days 72 and 156, which are 12 July and 4 October.
+- R5: A is always a Monday and C always a Thursday, so they can never meet.
+- R7: 2 + 0 = 2.
+- R8, by hand: 13 July and 5 October are both Tuesdays, so neither is in A or C. Neither is a holiday or in B (nearest B dates: 12 and 24 July, 4 and 16 October). They are different days, so the "already used" condition does not apply.
+
+**What each answer rests on**
+
+- R1: series A, window.
+- R2: series B, window.
+- R3: series C, window.
+- R4: R1, R2.
+- R5: R1, R3.
+- R6: R2, the working-day rule, the holiday list.
+- R7: R4, R5.
+- R8: R4, all three series (A, B and C), the working-day rule, the holiday list, and the order of the moves.
+
+So a change to A means redoing R1, R4, R5, R7 and R8. A change to B means redoing R2, R4, R6, R7 and R8. A change to C means redoing R3, R5, R7 and R8. A change to the holiday list means redoing R6 and R8. A change to the window means redoing everything.

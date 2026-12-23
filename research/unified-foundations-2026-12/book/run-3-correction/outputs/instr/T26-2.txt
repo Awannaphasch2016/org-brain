@@ -1,0 +1,31 @@
+R1: STANDS
+R2: WITHDRAWN: 2027-05-17, 2027-05-31, 2027-06-14, 2027-06-28, 2027-07-12, 2027-07-26, 2027-08-09, 2027-08-23
+R3: STANDS
+R4: none
+R5: none
+R6: 2027-08-07
+R7: 0
+R8: 2027-05-31
+
+**What the correction changes**
+- Redone: R2, the only earlier answer that rests on B.
+- Not affected: R1 rests on A, the window and the holiday list. R3 rests on C and the window.
+- Also withdrawn: my earlier remark that no B date is a holiday. The corrected B includes 31 May 2027, which is on the holiday list. It stays in the series, because holidays do not move a series (rule 11).
+
+**Readings of each new phrase**
+- B, "every 2 weeks on Monday, starting Monday 17 May 2027": 17 May itself, then every 14 days (rule 5). Starting two weeks after 17 May is ruled out by the same rule. 17 May 2027 is a Monday, as stated.
+- "Both fall" (R4, R5, R7): the same calendar day (rule 10), not merely the same week or month.
+- "Not working days" (R6, R8): Saturdays, Sundays and the dates on the sheet's holiday list (rules 2 and 3), not weekends only.
+- "In total" (R7): the two counts are added, so a date shared by all three series would count twice, as the question says. There is no such date.
+- "Either ... or" (R8): the earliest date that meets at least one of the two conditions.
+
+Nothing is missing.
+
+**How the new answers follow, and what each rests on**
+- R4 rests on A and C. A is 28 May, 30 June, 30 July and 31 August; C is always the 7th. They share no date.
+- R5 rests on A and the corrected B. They share no date. In May, B falls on the 31st, but that is a holiday, so A is 28 May.
+- R6 rests on C, the working-day rule and the holiday list. 7 May is a Friday, 7 June a Monday and 7 July a Wednesday, none of them holidays. 7 August is a Saturday.
+- R7 rests on R4 and R5: 0 + 0 = 0.
+- R8 rests on R4, the corrected B and the holiday list. A and C share no date, and the only B date that is not a working day is the holiday Monday 31 May.
+
+**Check by a second method:** I worked out the new B by testing every day of the window, and again from ISO week numbers (the Monday of every second week from week 20). I also answered R4 to R8 a second time from the independently built lists. Everything matched.

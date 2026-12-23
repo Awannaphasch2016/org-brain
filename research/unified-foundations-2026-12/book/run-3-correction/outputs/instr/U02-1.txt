@@ -1,0 +1,41 @@
+R1: 2027-06-28, 2027-07-26, 2027-08-30, 2027-09-27, 2027-10-25
+R2: 2027-06-28, 2027-07-26, 2027-08-30, 2027-09-27, 2027-10-25
+R3: 2027-06-21, 2027-07-05, 2027-07-19, 2027-08-02, 2027-08-16, 2027-08-30, 2027-09-13, 2027-09-27, 2027-10-11, 2027-10-25
+R4: 2027-08-30, 2027-09-27, 2027-10-25
+R5: 2027-06-28, 2027-07-26, 2027-08-30, 2027-09-27, 2027-10-25
+R6: 2
+R7: 8
+R8: 2027-08-31, 2027-09-28, 2027-10-26
+
+Readings
+- "The last Monday of each month" (A, B): the last Monday in that calendar month (sheet rule 7). It could also mean the last Monday that is a working day, which would change 30 August, a holiday. Rule 11 excludes that: a series is not moved by a holiday.
+- "Every 2 weeks on Monday, starting Monday 21 June 2027" (C): 21 June itself, then every 14 days (rule 5). Not "every second Monday of the month", and not restarted each month. The dates on 5 July, 30 August and 11 October are holidays and stay in the series (rule 11).
+- "In the window": 1 June to 31 October 2027, both ends included (rule 1).
+- "Both fall": the same calendar day (rule 10), not merely the same week.
+- "How many dates in total" (R7): could mean distinct dates (5) or the two counts added together (8). The question settles it: a date shared by all three counts twice, so they are added.
+- "First working day after it" (R8): strictly later than the shared date, Monday to Friday, not on the holiday list (rule 2).
+- "Not a date of any series in this task" (R8): a date of A, B or C as originally listed. "Not a day already used by an earlier move": moves are taken in date order.
+
+What is missing
+- Nothing needed for an answer is missing. One thing to confirm: A and B have identical definitions. I took both as written, so R5 is simply every date of A. If one of them is a copying slip, please send the correct definition; the notes below show what would change.
+
+Check by a second method
+- First method: go through every day of the window and test it against each definition. Second method: take the last Monday from each month's calendar grid for A and B, and step 14 days from 21 June for C. Both gave the same lists, and a separate weekday formula confirmed that every listed date is a Monday.
+- The three moved dates are all Tuesdays, are not on the holiday list and are not in any series. No move needed to skip a day.
+
+What each answer rests on
+- R1: definition of A, window.
+- R2: definition of B, window.
+- R3: definition of C, window.
+- R4: R1 and R3.
+- R5: R1 and R2.
+- R6: R3 (5 July and 19 July).
+- R7: R4 and R5 (3 + 5).
+- R8: R4, the dates of all three series (R1, R2, R3) and the holiday list.
+
+What must be redone if something changes
+- A changes: R1, R4, R5, R7, R8.
+- B changes: R2, R5, R7, R8 (B's dates are days a moved event may not land on).
+- C changes: R3, R4, R6, R7, R8.
+- The holiday list changes: R8 only.
+- The window changes: all of them.

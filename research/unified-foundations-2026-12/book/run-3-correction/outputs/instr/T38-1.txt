@@ -1,0 +1,38 @@
+**Readings of each phrase**
+
+- **Window, "both included".** One reading: 1 February and 31 May both count (rule 1).
+- **A, "every 3 weeks on Tuesday, starting Tuesday 16 February 2027".**
+  - (a) 16 February itself, then every 21 days. Used (rule 5).
+  - (b) The first date comes 3 weeks after the start, on 9 March. Ruled out by rule 5.
+- **B, "every Tuesday, starting Friday 5 February 2027".** The start date is a Friday, not a Tuesday.
+  - (a) The first Tuesday on or after 5 February, which is 9 February. Used (rule 4).
+  - (b) 5 February counts as the first date, with Tuesdays after it. Ruled out by rule 4.
+  - (c) The weekday or the start date is a typing error. Rule 4 allows a start on another weekday, so nothing needs correcting.
+- **C, "the third Monday of each month".**
+  - (a) The Monday falling on days 15 to 21. Used (rule 7).
+  - (b) The Monday of the third calendar week. This differs in months that do not start on a Monday, and is ruled out by rule 7.
+- **Holidays.** 15 February is on the holiday list and is also a date of series C.
+  - (a) It stays in the list. Used (rule 11: a holiday never moves a series unless a question says so, and none does).
+  - (b) It is dropped or moved. Ruled out by rule 11.
+
+**What is missing:** nothing. The sheet settles every phrase.
+
+**Answers**
+
+R1: 2027-02-16, 2027-03-09, 2027-03-30, 2027-04-20, 2027-05-11
+R2: 2027-02-09, 2027-02-16, 2027-02-23, 2027-03-02, 2027-03-09, 2027-03-16, 2027-03-23, 2027-03-30, 2027-04-06, 2027-04-13, 2027-04-20, 2027-04-27, 2027-05-04, 2027-05-11, 2027-05-18, 2027-05-25
+R3: 2027-02-15, 2027-03-15, 2027-04-19, 2027-05-17
+
+**Check by a second method**
+
+I first stepped forward from each start date (for C, I took the Mondays on days 15 to 21). I then tested every day of the window separately, with weekdays worked out by a formula for A and B, and read the third Monday off month calendars for C. Both methods gave the same dates: 5 for A, 16 for B and 4 for C. The weekdays stated in the task are also correct.
+
+**What each answer rests on**
+
+| Answer | Series | Rules | Also rests on |
+|---|---|---|---|
+| R1 | A only | 1, 5, 11 | the window |
+| R2 | B only | 1, 4, 11 | the window |
+| R3 | C only | 1, 7, 11 | the window |
+
+No answer depends on another. A change to one series means redoing only its own answer; a change to the window means redoing all three. A change to the holiday list alone changes none of them.

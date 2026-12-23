@@ -1,0 +1,53 @@
+Answers
+
+R1: 2027-01-29, 2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30
+R2: 2027-01-22, 2027-02-26, 2027-03-26, 2027-04-23, 2027-05-28, 2027-06-25
+R3: 2027-01-18, 2027-02-18, 2027-03-18, 2027-04-18, 2027-05-18, 2027-06-18
+R4: 2027-02-26, 2027-05-28
+R5: none
+R6: none
+R7: 2
+R8: 2027-03-01, 2027-06-01
+
+Readings of each phrase
+
+- "In the window": 1 January to 30 June 2027, both ends included (rule 1).
+- "The last working day of each month" (A): (a) the last Monday to Friday that is not a listed holiday, or (b) the last weekday, ignoring holidays. Rules 2 and 9 settle it as (a). It matters in May: Monday 31 May is a holiday, so A is Friday 28 May.
+- "The fourth Friday of each month" (B): (a) the Friday on days 22 to 28, or (b) the last Friday. Rule 7 settles it as (a). It matters in January and April, which have five Fridays.
+- "Day 18 of each month" (C): (a) the calendar date, whatever the weekday, or (b) moved to a working day if it is not one. Rules 8 and 11 settle it as (a), so Sunday 18 April stays.
+- "Both fall" (R4, R5): (a) the same calendar day, or (b) the same week or month. Rule 10 settles it as (a).
+- "Not working days" (R6): a weekend day or a listed holiday (rule 2). By its definition A can never contain one.
+- "In total" (R7): (a) the two counts added, or (b) distinct dates. The question settles it as (a). Both give 2 here.
+- "The first working day after it" (R8): strictly after the shared date, skipping weekends and holidays.
+- "Not a date of any series in this task" (R8): (a) the dates of A, B and C as defined, or (b) the dates of A after the moves. The sheet does not settle this. I used (a). Both give the same result here.
+- "Not a day already used by an earlier move" (R8): the moves are made in date order. No clash arises here.
+
+What is missing
+
+Nothing that is needed for an answer. Two points are not stated, and neither changes a result: the choice between (a) and (b) for "a date of any series" in R8, and whether a moved date may fall after 30 June (none does).
+
+Check by a second method
+
+I worked the dates out twice: first with a calendar library, then with whole-number arithmetic only (Zeller's formula for the weekday, stepping back from each month's end for A, counting on from the first Friday for B). All three series and R4 to R8 agree.
+
+The moves in R8:
+- Friday 26 February: 27 and 28 February are a weekend, so Monday 1 March.
+- Friday 28 May: 29 and 30 May are a weekend and 31 May is a holiday, so Tuesday 1 June.
+
+What each answer rests on
+
+- R1: definition of A, holiday list, window.
+- R2: definition of B, window.
+- R3: definition of C, window.
+- R4: R1 and R2.
+- R5: R2 and R3.
+- R6: R1, holiday list.
+- R7: R4 and R5.
+- R8: R4, holiday list, and the dates of A, B and C (days to avoid).
+
+If something changes, redo:
+- A: R1, R4, R6, R7, R8.
+- B: R2, R4, R5, R7, R8.
+- C: R3, R5, R7, R8.
+- Holiday list: R1, R4, R6, R7, R8.
+- Window: all of them.

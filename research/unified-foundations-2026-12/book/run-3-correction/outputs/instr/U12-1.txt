@@ -1,0 +1,46 @@
+READINGS (the one used is marked "used")
+
+- Window, 1 April to 30 September 2027: both end days count (used, rule 1); or the end days are left out. 30 September is itself a date of B and of C, so this matters. The weekdays given (both Thursdays) are correct.
+- Series A, "day 7 of each month": the 7th calendar day of every month in the window, whatever weekday it is (used, rules 8 and 11); the 7th working day of the month; or the 7th moved to a working day when it falls on a weekend or holiday.
+- Series B, "every Thursday, starting Saturday 10 April 2027": 10 April is a Saturday, not a Thursday. Either the first date is the first Thursday on or after it, 15 April (used, rule 4); or the Saturday itself also counts as a date; or the series starts from the Thursday before, 8 April.
+- Series C, "the last working day of each month": the last Monday-to-Friday day that is not on the sheet's holiday list (used, rules 2, 3 and 9); the last Monday-to-Friday day, ignoring holidays; or the last calendar day, if it is a working day. Holidays change one date: 31 May is a holiday, so May gives Friday 28 May.
+- "both fall" (R4, R5, R7, R8): the same calendar day (used, rule 10); or the same week or month.
+- "not working days" (R6, R8): a Saturday, a Sunday or a listed holiday (used, rule 2); or weekends only.
+- R7, "in total": the R4 count plus the R5 count, a date shared by all three counting twice (used, stated in the question); or the number of different dates.
+- R8, "either ... or": the earliest date in the two sets taken together (used). "In the window" applies to both sets.
+
+WHAT IS MISSING
+Nothing. The sheet or the question settles every phrase above. R6 must be "none" by definition, because series C is made only of working days.
+
+ANSWERS
+R1: 2027-04-07, 2027-05-07, 2027-06-07, 2027-07-07, 2027-08-07, 2027-09-07
+R2: 2027-04-15, 2027-04-22, 2027-04-29, 2027-05-06, 2027-05-13, 2027-05-20, 2027-05-27, 2027-06-03, 2027-06-10, 2027-06-17, 2027-06-24, 2027-07-01, 2027-07-08, 2027-07-15, 2027-07-22, 2027-07-29, 2027-08-05, 2027-08-12, 2027-08-19, 2027-08-26, 2027-09-02, 2027-09-09, 2027-09-16, 2027-09-23, 2027-09-30
+R3: 2027-04-30, 2027-05-28, 2027-06-30, 2027-07-30, 2027-08-31, 2027-09-30
+R4: 2027-09-30
+R5: none
+R6: none
+R7: 1
+R8: 2027-08-07
+
+CHECK BY A SECOND METHOD
+Method 1 tested every day of the window against each rule, using a calendar library. Method 2 used no calendar library: weekdays came from Zeller's formula, B was built by adding 7 days from 15 April, and C by stepping back from each month end. Both methods gave the same dates for A, B and C. R4 to R8 were then worked out from those lists.
+Weekdays of A: Wed 7 Apr, Fri 7 May, Mon 7 Jun, Wed 7 Jul, Sat 7 Aug, Tue 7 Sep. None is a Thursday (so R5 is none), none is a listed holiday, and only 7 August is not a working day.
+Weekdays of C: Fri 30 Apr, Fri 28 May, Wed 30 Jun, Fri 30 Jul, Tue 31 Aug, Thu 30 Sep. Only 30 September is a Thursday (so R4 has one date).
+
+WHAT EACH ANSWER RESTS ON
+- R1: series A, window.
+- R2: series B, window.
+- R3: series C, window, holiday list.
+- R4: R2 and R3 (so B, C, window, holiday list).
+- R5: R1 and R2 (so A, B, window).
+- R6: R3 and the holiday list.
+- R7: R4 and R5 (so A, B, C, window, holiday list).
+- R8: R4, R1 and the holiday list (so A, B, C, window, holiday list).
+
+IF SOMETHING CHANGES, REDO
+- Series A: R1, R5, R7, R8.
+- Series B: R2, R4, R5, R7, R8.
+- Series C: R3, R4, R6, R7, R8.
+- Holiday list: R3, R4, R6, R7, R8.
+- Window: all eight.
+Nothing has changed so far, so nothing has been redone.

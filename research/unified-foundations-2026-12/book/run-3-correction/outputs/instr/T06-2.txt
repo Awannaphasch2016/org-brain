@@ -1,0 +1,19 @@
+Series C is used by R3, R4, R6, R7 and R8, so I redid those five. R1, R2 and R5 use only A and B and are untouched.
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-07-09, 2027-07-16, 2027-07-23, 2027-07-30, 2027-08-06, 2027-08-13, 2027-08-20, 2027-08-27, 2027-09-03, 2027-09-10, 2027-09-17, 2027-09-24, 2027-10-01, 2027-10-08, 2027-10-15, 2027-10-22, 2027-10-29, 2027-11-05, 2027-11-12, 2027-11-19, 2027-11-26
+R4: WITHDRAWN: none
+R5: STANDS
+R6: WITHDRAWN: 4
+R7: WITHDRAWN: 0
+R8: WITHDRAWN: none
+
+Why the redone answers changed:
+- R3: the first Friday on or after Wednesday 7 July 2027 is 9 July, then every Friday to 26 November.
+- R4: A falls on Tuesdays and C now on Fridays, so they never share a date.
+- R6: 9, 16, 23 and 30 July.
+- R7: 0 (A with C) + 0 (A with B).
+- R8: there is no shared A and C date left, and all five dates of B are working days.
+
+I checked the new C dates by two methods (filtering every day in the window, and stepping 7 days from 9 July), and they matched.

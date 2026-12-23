@@ -1,0 +1,40 @@
+R1: 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29
+R2: 2027-07-20, 2027-08-10, 2027-08-31, 2027-09-21, 2027-10-12
+R3: 2027-07-17, 2027-07-29, 2027-08-10, 2027-08-22, 2027-09-03, 2027-09-15, 2027-09-27, 2027-10-09, 2027-10-21
+R4: 2027-08-31
+R5: 2027-08-10
+R6: 1
+R7: 2
+R8: 2027-09-01
+
+**Readings of each phrase**
+- "The window": 1 July to 31 October 2027, both ends included (rule 1). The other reading, ends excluded, is ruled out by the sheet and would change nothing here.
+- "The last working day of each month" (A): either the last Monday to Friday, or the last Monday to Friday that is not a holiday. Rules 2, 3 and 9 settle the second. Both give the same dates here, because no month in the window ends on a holiday (30 August is a holiday, but 31 August is a working Tuesday).
+- "Every 3 weeks on Tuesday, starting 20 July" (B): 20 July and every 21 days after it (rule 5), not "the third Tuesday" and not "first date three weeks after the start".
+- "Every 12 days, starting 17 July" (C): calendar days, with the start date counted (rule 6). Counting working days, or starting 12 days later, is ruled out. C may fall on weekends, and no series is moved by a holiday (rule 11).
+- "Both fall": the same calendar day (rule 10), not the same week.
+- "In total" (R7): B-with-A dates plus B-with-C dates, with a date shared by all three counted twice, as the question says. There is no such date here.
+- "The first working day after it" (R8): strictly after the shared date.
+- "A date of any series in this task" (R8): a date of A, B or C as defined, whether or not it is a shared date. It could mean the A dates before or after the move; I use the original ones. Either way gives the same answer here.
+- "A day already used by an earlier move" (R8): moves are made in date order. There is only one move, so this has no effect.
+
+**What is missing:** nothing. The sheet and the message settle every answer.
+
+**Second method:** I first stepped through real calendar dates. I then recomputed A, B and C by a separate route: a weekday formula for A, and day counts from the start date divided by 21 and by 12 for B and C. All three lists matched.
+
+**What each answer rests on**
+- R1: the A rule, the holiday list, the window.
+- R2: the B rule, the window.
+- R3: the C rule, the window.
+- R4: R1 and R2.
+- R5: R2 and R3.
+- R6: R1 (only 31 August).
+- R7: R4 and R5 (1 + 1).
+- R8: R4, all dates of A, B and C, and the holiday list. The day after 31 August is Wednesday 1 September: a working day, and in none of the series.
+
+**If something changes, redo**
+- A changes: R1, R4, R6, R7, R8.
+- B changes: R2, R4, R5, R7, R8.
+- C changes: R3, R5, R7, R8.
+- The holiday list changes: R1, R4, R6, R7, R8.
+- The window changes: all.

@@ -1,0 +1,28 @@
+**Readings of each phrase**
+
+- "The window, both included": one reading. 1 April and 30 September 2027 both count (rule 1).
+- A, "every 3 weeks on Tuesday, starting Tuesday 13 April 2027": (a) 13 April and every 21 days after it; (b) the Tuesday of every third calendar week, which gives the same dates; (c) the first date falls three weeks after 13 April. Rule 5 settles it as (a).
+- B, "the last working day of each month": (a) the last Monday to Friday that is not a listed holiday; (b) the last Monday to Friday, ignoring holidays; (c) the last calendar day, only if it is a working day. Rules 2, 3 and 9 settle it as (a). The choice matters in May: (a) gives 28 May, (b) gives 31 May.
+- C, "every 5 days, starting Friday 16 April 2027": (a) every 5 calendar days, with 16 April counted; (b) every 5 working days; (c) the first date falls 5 days after 16 April. Rule 6 settles it as (a). Weekends and holidays stay in, because a series is not moved by a holiday (rule 11).
+
+**What is missing:** nothing. Every start date is given, the stated weekdays are right (1 April Thursday, 13 April Tuesday, 16 April Friday, 30 September Thursday), and the sheet settles each phrase.
+
+**Answers**
+
+R1: 2027-04-13, 2027-05-04, 2027-05-25, 2027-06-15, 2027-07-06, 2027-07-27, 2027-08-17, 2027-09-07, 2027-09-28
+R2: 2027-04-30, 2027-05-28, 2027-06-30, 2027-07-30, 2027-08-31, 2027-09-30
+R3: 2027-04-16, 2027-04-21, 2027-04-26, 2027-05-01, 2027-05-06, 2027-05-11, 2027-05-16, 2027-05-21, 2027-05-26, 2027-05-31, 2027-06-05, 2027-06-10, 2027-06-15, 2027-06-20, 2027-06-25, 2027-06-30, 2027-07-05, 2027-07-10, 2027-07-15, 2027-07-20, 2027-07-25, 2027-07-30, 2027-08-04, 2027-08-09, 2027-08-14, 2027-08-19, 2027-08-24, 2027-08-29, 2027-09-03, 2027-09-08, 2027-09-13, 2027-09-18, 2027-09-23, 2027-09-28
+
+**Check by a second method**
+
+First method: step forward from each start date (A, C), and walk back from each month's end to a working day (B). Second method: go through every day of the window, testing day-of-year differences for divisibility by 21 and by 5, with weekdays worked out by a separate formula. Both methods gave identical lists: 9 dates for A, 6 for B, 34 for C.
+
+Two months in B do not end on a working day. 31 May is a listed holiday (Monday), so B falls back over the weekend to Friday 28 May. 31 July is a Saturday, so B is Friday 30 July.
+
+**What each answer rests on**
+
+- R1 rests on: the window, series A (start date and 3-week step), rule 5.
+- R2 rests on: the window, series B, the working-day rule and the holiday list (rules 2, 3, 9). In this window only the 31 May holiday affects it.
+- R3 rests on: the window, series C (start date and 5-day step), rule 6.
+
+No answer rests on another one. A change to one series means redoing only its own answer; a change to the window means redoing all three; a change to the holiday list means redoing R2 only.

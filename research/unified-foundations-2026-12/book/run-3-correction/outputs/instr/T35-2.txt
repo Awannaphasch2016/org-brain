@@ -1,0 +1,12 @@
+**What must be redone:** only R4, because it is the only answer that rests on series D. R1, R2 and R3 rest on series A, B and C, the window and the sheet's rules, and none of those changed.
+
+R1: STANDS
+R2: STANDS
+R3: STANDS
+R4: WITHDRAWN: 2027-06-25, 2027-07-30, 2027-08-27, 2027-09-24, 2027-10-29
+
+**Reading of the new D:** "the last Friday of each month" is the final Friday in the month (rule 7), not the fourth Friday. The two differ only in July (30 vs 23) and October (29 vs 22). The holiday list no longer matters to any answer.
+
+**Check:** I found the dates by stepping back from each month end to a Friday, then again by picking every Friday in the window whose next Friday falls in another month. Both gave the same five dates. 30 July and 29 October were also in the old list; the June, August and September dates changed.
+
+R4 now rests on the corrected series D, the window and rule 7.

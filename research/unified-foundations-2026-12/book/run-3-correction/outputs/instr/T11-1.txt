@@ -1,0 +1,27 @@
+Readings of each phrase
+
+- "The window is Saturday 1 May 2027 to Sunday 31 October 2027, both included": one reading. Both weekdays match the dates, and 1 May and 31 October count (rule 1).
+- A, "the second Wednesday of each month": (a) the Wednesday falling on days 8 to 14; (b) the Wednesday of the month's second calendar week. Rule 7 settles it as (a).
+- B, "every 2 weeks on Tuesday, starting Tuesday 4 May 2027": (a) 4 May and every 14 days after it; (b) twice a week, or the first date two weeks after 4 May. Rule 5 settles it as (a). 4 May 2027 is a Tuesday.
+- C, "every 15 days, starting Sunday 16 May 2027": (a) 16 May itself, then every 15 calendar days; (b) first date 15 days after 16 May; (c) 15 working days; (d) twice a month on fixed dates. Rule 6 settles it as (a). 16 May 2027 is a Sunday.
+- Holidays: a date on a holiday could be kept, moved or dropped. Rule 11 settles it: kept. This affects 31 May in series C, which is a listed holiday and stays.
+
+Missing: nothing. The sheet settles every phrase, and all the start dates and the window are given.
+
+Answers
+
+R1: 2027-05-12, 2027-06-09, 2027-07-14, 2027-08-11, 2027-09-08, 2027-10-13
+R2: 2027-05-04, 2027-05-18, 2027-06-01, 2027-06-15, 2027-06-29, 2027-07-13, 2027-07-27, 2027-08-10, 2027-08-24, 2027-09-07, 2027-09-21, 2027-10-05, 2027-10-19
+R3: 2027-05-16, 2027-05-31, 2027-06-15, 2027-06-30, 2027-07-15, 2027-07-30, 2027-08-14, 2027-08-29, 2027-09-13, 2027-09-28, 2027-10-13, 2027-10-28
+
+Check by a second method
+
+First method: test every day of the window against each series' rule. Second method: for A, take the second Wednesday from each month's calendar grid; for B and C, step forward from the start date using month lengths. The two methods gave the same dates for all three series (6, 13 and 12 dates).
+
+What each answer rests on
+
+- R1: the window, series A, rules 1, 7 and 11.
+- R2: the window, series B (start 4 May, step 14 days), rules 1, 5 and 11.
+- R3: the window, series C (start 16 May, step 15 days), rules 1, 6 and 11.
+
+No answer rests on another answer. If one series changes, only its own line must be redone; if the window changes, all three must be.

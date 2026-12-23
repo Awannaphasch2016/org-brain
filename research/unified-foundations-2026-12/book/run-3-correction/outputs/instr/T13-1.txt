@@ -1,0 +1,39 @@
+**Readings of each phrase**
+
+- "The window is Tuesday 1 June 2027 to Sunday 31 October 2027, both included"
+  - Only one reading. Both weekdays match the calendar. The window has 153 days (rule 1).
+- A, "the second Friday of each month"
+  - (a) The Friday that falls on days 8 to 14. **Used, by rule 7.**
+  - (b) The Friday of the month's second calendar week. This would differ in August (6 August instead of 13 August). Rule 7 excludes it.
+- B, "every 10 days, starting Friday 4 June 2027"
+  - (a) Calendar days, with 4 June as the first date. **Used, by rule 6.**
+  - (b) Calendar days, with the first date 10 days after 4 June. Rule 6 excludes it, because the start date counts.
+  - (c) Every 10 working days. Rule 6 excludes it, because it says days, not working days.
+- C, "every 2 weeks on Friday, starting Friday 18 June 2027"
+  - (a) 18 June and every 14 days after it. **Used, by rule 5.**
+  - (b) Starting two weeks after 18 June. Rule 5 excludes it.
+  - (c) Twice a week. The words do not support this, and rule 5 excludes it.
+- "List every date ... in the window"
+  - (a) Keep dates that fall on weekends or holidays, unmoved. **Used, by rule 11.**
+  - (b) Drop or move them. Rule 11 excludes it, because no question here asks about working days.
+
+**What is missing:** nothing. The sheet settles every phrase, and both stated start dates are Fridays, as the message says.
+
+**Answers**
+
+R1: 2027-06-11, 2027-07-09, 2027-08-13, 2027-09-10, 2027-10-08
+R2: 2027-06-04, 2027-06-14, 2027-06-24, 2027-07-04, 2027-07-14, 2027-07-24, 2027-08-03, 2027-08-13, 2027-08-23, 2027-09-02, 2027-09-12, 2027-09-22, 2027-10-02, 2027-10-12, 2027-10-22
+R3: 2027-06-18, 2027-07-02, 2027-07-16, 2027-07-30, 2027-08-13, 2027-08-27, 2027-09-10, 2027-09-24, 2027-10-08, 2027-10-22
+
+**Check by a second method**
+
+- First method: I tested each of the 153 days in the window against the rule for each series.
+- Second method: for A, I took the second Friday from each month's calendar grid. For B and C, I stepped forward from the start date using the month lengths.
+- The two methods gave the same lists: 5 dates for A, 15 for B and 10 for C.
+
+**What each answer rests on**
+
+- R1 rests on the definition of A, the window, and rules 1 and 7.
+- R2 rests on the definition of B (start 4 June, step 10 days), the window, and rules 1, 6 and 11.
+- R3 rests on the definition of C (start 18 June, step 14 days), the window, and rules 1 and 5.
+- No answer rests on another answer, or on the holiday list. If one series changes, only its own answer must be redone. If the window changes, all three must be redone.

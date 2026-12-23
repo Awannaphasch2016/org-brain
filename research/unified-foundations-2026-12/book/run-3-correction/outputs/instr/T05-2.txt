@@ -1,0 +1,12 @@
+R1: WITHDRAWN: 2027-01-02, 2027-01-07, 2027-01-12, 2027-01-17, 2027-01-22, 2027-01-27, 2027-02-01, 2027-02-06, 2027-02-11, 2027-02-16, 2027-02-21, 2027-02-26, 2027-03-03, 2027-03-08, 2027-03-13, 2027-03-18, 2027-03-23, 2027-03-28, 2027-04-02, 2027-04-07, 2027-04-12, 2027-04-17, 2027-04-22, 2027-04-27, 2027-05-02, 2027-05-07, 2027-05-12, 2027-05-17, 2027-05-22, 2027-05-27
+R2: STANDS
+R3: STANDS
+R4: WITHDRAWN: 2027-01-07
+R5: STANDS
+R6: WITHDRAWN: 2027-01-02, 2027-01-17, 2027-02-06, 2027-02-21, 2027-03-13, 2027-03-28, 2027-04-17, 2027-05-02, 2027-05-22
+
+Why these three: only series A changed, and R1, R4 and R6 are the answers that rest on it. R2, R3 and R5 use only series B, series C and the window, none of which changed.
+
+Second check: numbering the days of the year (1 January = 1), the new series A is every day number that leaves 2 when divided by 5: 2, 7, ... 147, so 30 dates. This gave the same lists as stepping through the calendar.
+- R4: series B falls on day numbers 7, 35, 63, 91 and 126. Only 7 leaves 2 when divided by 5, which is 7 January.
+- R6: 2 January, 6 February, 13 March, 17 April and 22 May are Saturdays; 17 January, 21 February, 28 March and 2 May are Sundays. No date of the new series A is on the holiday list.

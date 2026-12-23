@@ -1,0 +1,19 @@
+R1: WITHDRAWN: 2027-07-19, 2027-08-02, 2027-08-16, 2027-08-30, 2027-09-13, 2027-09-27, 2027-10-11, 2027-10-25
+R2: STANDS
+R3: STANDS
+R4: STANDS
+R5: WITHDRAWN: none
+R6: STANDS
+R7: WITHDRAWN: 0
+R8: WITHDRAWN: 2027-08-30
+
+**What had to be redone:** R1, R5, R7 and R8, because they rest on series A. R2, R3, R4 and R6 rest only on series B, series C, the window and the holiday list, none of which changed.
+
+**Why the four changed**
+
+- R1: series A is now every 14 days from Monday 19 July 2027. The new phrase reads the same way as the old one (rule 5): the start date, then every 14 days. Nothing is missing, and 19 July 2027 is a Monday.
+- R5: A is now always a Monday and C is always a Thursday, so they never share a day.
+- R7: R4 gives 0 dates and R5 now gives 0 dates, so the total is 0.
+- R8: C and B still never fall together. Two dates of A are now listed holidays, 30 August and 11 October, and the earlier one is 30 August.
+
+**Check:** I recomputed all three series by stepping forward from each start date, and again by testing every day of the window on a calendar grid. Both methods gave the same lists.

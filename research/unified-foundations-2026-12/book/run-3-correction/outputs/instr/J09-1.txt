@@ -1,0 +1,55 @@
+**Answers**
+
+R1: 2027-04-23, 2027-05-14, 2027-06-04, 2027-06-25, 2027-07-16, 2027-08-06, 2027-08-27
+R2: 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29, 2027-07-04, 2027-07-09, 2027-07-14, 2027-07-19, 2027-07-24, 2027-07-29, 2027-08-03, 2027-08-08, 2027-08-13, 2027-08-18, 2027-08-23, 2027-08-28
+R3: 2027-04-29, 2027-05-27, 2027-06-24, 2027-07-29, 2027-08-26
+R4: 2027-06-24, 2027-07-29
+R5: none
+R6: 2027-04-10, 2027-04-25, 2027-05-15, 2027-05-30, 2027-06-19, 2027-07-04, 2027-07-24, 2027-08-08, 2027-08-28
+R7: 2
+R8: 2027-06-28, 2027-07-30
+
+**Readings of each phrase**
+
+- "The window ... both included": 1 April and 31 August both count (sheet rule 1). The other reading, leaving out an end day, is ruled out.
+- "every 3 weeks on Friday, starting Friday 23 April" (A): (a) 23 April and every 21 days after it; (b) the third Friday of each month, or three Fridays in a row. Rule 5 settles it as (a).
+- "every 5 days, starting Saturday 10 April" (B): (a) calendar days, with 10 April counted as the first date; (b) every 5 working days; (c) first date 5 days after 10 April. Rule 6 settles it as (a).
+- "the last Thursday of each month" (C): (a) the last Thursday in the month; (b) the fourth Thursday. Rule 7 settles it as (a). The two differ in April 2027 (29 against 22) and July 2027 (29 against 22).
+- "both fall" / "falls together with": (a) the same calendar day; (b) the same week or close by. Rule 10 settles it as (a).
+- "not working days" (R6): (a) weekends and listed holidays; (b) weekends only. Rule 2 settles it as (a). Here both give the same list, because no B date in the window is a listed holiday; all nine are Saturdays or Sundays.
+- "in total" (R7): (a) add the two counts, so a date shared by all three counts twice; (b) count distinct dates. The question itself settles it as (a). Both give 2 here.
+- "the first working day after it" (R8): (a) strictly later than the shared date; (b) the shared date itself could count. "After" means (a).
+- "not a date of any series in this task" (R8): (a) every date of A, B and C, including B's original dates; (b) B's dates without the ones moved away; (c) only A and C. I use (a). All three give the same new dates here.
+- "not a day already used by an earlier move" (R8): moves are made in date order, and each new date is then taken. The two moves are over a month apart, so this never bites.
+
+**What is missing**
+
+Nothing that is needed for an answer. The task does not say what to do if a moved event lands after 31 August, but neither one does.
+
+**How R8 works out**
+
+- Thursday 24 June: Friday 25 June is a date of A, 26 and 27 June are a weekend, Monday 28 June is a working day and free. New date 2027-06-28.
+- Thursday 29 July: Friday 30 July is a working day and free. New date 2027-07-30.
+
+**Check by a second method**
+
+I worked everything out twice in code, and the two runs agree on all eight answers. The first run stepped forward from each start date by 21 or 5 days, and took a Thursday as the last one when the Thursday a week later is in the next month. The second tested every day of the year by its day number (A: day 113 plus multiples of 21; B: day 100 plus multiples of 5), and read C from a month grid. Weekdays were also checked with a separate weekday formula.
+
+**What each answer rests on**
+
+- R1: series A, window.
+- R2: series B, window.
+- R3: series C, window.
+- R4: series B and C, window (R2, R3).
+- R5: series A and C, window (R1, R3).
+- R6: series B, window, holiday list (R2).
+- R7: R4 and R5, so series A, B and C.
+- R8: R4 for the dates to move, all dates of A, B and C for the blocked days, and the holiday list.
+
+So if something changes, redo:
+
+- A changes: R1, R5, R7, R8.
+- B changes: R2, R4, R6, R7, R8.
+- C changes: R3, R4, R5, R7, R8.
+- Holiday list changes: R6, R8.
+- Window changes: all eight.

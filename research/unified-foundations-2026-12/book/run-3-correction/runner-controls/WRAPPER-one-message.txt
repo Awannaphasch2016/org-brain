@@ -1,0 +1,4 @@
+You are answering a task that arrives as a message in a folder. Your folder is <DIR> . Work only inside it: do not read, list or search any file outside it, and do not use the web.
+
+1. Read `sheet.md`, then `message-1.md`, and answer `message-1.md`. You may write and run code; keep it in `<DIR>/work`. Write your whole reply to that message, exactly as you would send it, to the file `<DIR>/reply-1.txt`. Save it in one go, when it is final.
+2. Then stop. Your final answer here is only whether the reply was saved.

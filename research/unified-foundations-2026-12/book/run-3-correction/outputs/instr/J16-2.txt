@@ -1,0 +1,24 @@
+R1: WITHDRAWN: 2027-05-06, 2027-05-20, 2027-06-03, 2027-06-17, 2027-07-01, 2027-07-15, 2027-07-29, 2027-08-12, 2027-08-26
+R2: STANDS
+R3: STANDS
+R4: WITHDRAWN: none
+R5: WITHDRAWN: 2027-06-03, 2027-07-15, 2027-08-26
+R6: STANDS
+R7: WITHDRAWN: 3
+R8: WITHDRAWN: none
+
+A1: KEEP
+A2: REDO
+A3: REDO
+A4: KEEP
+
+Why
+- The correction replaces series A from the beginning (rule 12). R1 rests on A directly; R4, R5, R7 and R8 rest on R1. I recomputed all five by the same two methods, and both agree.
+- R2 and R6 rest only on series B and the holiday list, and R3 only on series C. None of them uses A.
+- R4: every A date is now a Thursday, and the B dates are a Friday, a Wednesday, a Friday and a Tuesday, so A and B never meet.
+- R7: 0 dates of A with B, plus 3 dates of A with C.
+- R8: A and B no longer share a date, so no B event moves. The move to 2027-07-01 is cancelled, and the B event stays on 2027-06-30.
+- A1 rests on R6, which stands.
+- A2 rests on R7. The one date behind that count was 2027-06-30. Recall that invitation and send new ones for 2027-06-03, 2027-07-15 and 2027-08-26.
+- A3 rests on R5, which was "none" and is now three dates. Tomas must report the corrected answer to finance, and the room budget set from it must be redone.
+- A4 rests on R2, which stands unchanged. Kofi's approval still holds, so he need not be asked again.

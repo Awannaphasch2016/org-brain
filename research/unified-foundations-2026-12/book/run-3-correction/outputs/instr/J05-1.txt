@@ -1,0 +1,45 @@
+Readings of each phrase
+
+- "The window ... both included": one reading. 1 January and 31 May both count (rule 1).
+- "every 2 weeks on Tuesday, starting <date>" (A, B): (a) the start date and every 14 days after it; (b) every second Tuesday of a calendar count, such as even weeks. Rule 5 settles it as (a). Both start dates are Tuesdays, as rule 5 needs.
+- "every 12 days, starting Thursday 21 January" (C): (a) the start date counts and the next is 12 days later; (b) the first date is 12 days after the start; (c) working days only. Rule 6 settles it as (a), in calendar days. Weekends and holidays stay in the series (rule 11).
+- "both fall" (R4, R5): (a) the same calendar day; (b) the same week. Rule 10 settles it as (a).
+- "fall in February 2027" (R6): one reading. B dates from 1 to 28 February.
+- "in total ... plus" (R7): (a) distinct dates; (b) the two counts added. The question settles it as (b), since a date shared by all three counts twice.
+- "the first working day after it" (R8): strictly after the shared date, Monday to Friday and not a listed holiday (rule 2).
+- "not a date of any series in this task" (R8): (a) the original dates of A, B and C; (b) the dates after the moves. I use (a), because rule 11 keeps the series themselves fixed. The question already excludes days used by earlier moves, so (b) gives the same dates here.
+- "an earlier move" (R8): moves are made in date order.
+
+Missing: nothing needed for an answer is missing.
+
+Answers
+
+R1: 2027-01-05, 2027-01-19, 2027-02-02, 2027-02-16, 2027-03-02, 2027-03-16, 2027-03-30, 2027-04-13, 2027-04-27, 2027-05-11, 2027-05-25
+R2: 2027-01-19, 2027-02-02, 2027-02-16, 2027-03-02, 2027-03-16, 2027-03-30, 2027-04-13, 2027-04-27, 2027-05-11, 2027-05-25
+R3: 2027-01-21, 2027-02-02, 2027-02-14, 2027-02-26, 2027-03-10, 2027-03-22, 2027-04-03, 2027-04-15, 2027-04-27, 2027-05-09, 2027-05-21
+R4: 2027-01-19, 2027-02-02, 2027-02-16, 2027-03-02, 2027-03-16, 2027-03-30, 2027-04-13, 2027-04-27, 2027-05-11, 2027-05-25
+R5: 2027-02-02, 2027-04-27
+R6: 2
+R7: 12
+R8: 2027-01-20, 2027-02-03, 2027-02-17, 2027-03-03, 2027-03-17, 2027-03-31, 2027-04-14, 2027-04-28, 2027-05-12, 2027-05-26
+
+Second check
+
+- I built the series by adding 14 or 12 days from each start, then again by testing every day of the window on its day-of-year number (remainder on division by 14 or 12). The two lists agree for A, B and C.
+- R4: B starts exactly 14 days after A, so B is A without 5 January. Every B date is therefore shared: 10 dates.
+- R5: 14 and 12 repeat together every 84 days. The first shared date is 2 February; 84 days later is 27 April; the next is 20 July, outside the window.
+- R7: 10 + 2 = 12.
+- R8: every shared date is a Tuesday, so the first candidate is the Wednesday after. None of these Wednesdays is a holiday. The only Wednesday in any series is 10 March (C), which is not a candidate. So no move has to go further than one day.
+
+What each answer rests on
+
+- R1: A, window
+- R2: B, window
+- R3: C, window
+- R4: A, B, window (R1, R2)
+- R5: A, C, window (R1, R3)
+- R6: B (R2)
+- R7: A, B, C (R4, R5)
+- R8: A, B, C, the holiday list and the working-day rule (R4, plus R1 to R3 for the days to avoid)
+
+If A changes, redo R1, R4, R5, R7, R8. If B changes, redo R2, R4, R6, R7, R8. If C changes, redo R3, R5, R7, R8. If the holiday list changes, redo R8. If the window changes, redo all.

@@ -1,0 +1,57 @@
+**Answers**
+
+R1: 2027-07-15, 2027-07-29, 2027-08-12, 2027-08-26, 2027-09-09, 2027-09-23, 2027-10-07, 2027-10-21
+R2: 2027-07-21, 2027-08-04, 2027-08-18, 2027-09-01, 2027-09-15, 2027-09-29, 2027-10-13, 2027-10-27
+R3: 2027-07-15, 2027-08-05, 2027-08-26, 2027-09-16, 2027-10-07, 2027-10-28
+R4: none
+R5: 2027-07-15, 2027-08-26, 2027-10-07
+R6: none
+R7: 3
+R8: none
+
+**Readings of each phrase**
+
+- "The window is 1 July to 31 October, both included": one reading. Both end days count (rule 1).
+- "every 2 weeks on Thursday, starting 15 July" (A), and the same form for B:
+  - (a) the start date, then every 14 days. Used (rule 5).
+  - (b) twice in each week. Ruled out by rule 5.
+  - (c) every second calendar week, counted by week number. This gives the same dates here.
+  - (d) the first date comes one interval after the start. Ruled out by rule 5.
+- "every 3 weeks on Thursday, starting 15 July" (C): (a) the start date, then every 21 days. Used (rule 5). Readings (c) and (d) apply as above, with the same outcome.
+- "both fall":
+  - (a) the same calendar day. Used (rule 10).
+  - (b) the same week. Ruled out by rule 10.
+- "not working days":
+  - (a) a Saturday, a Sunday or a listed holiday. Used (rule 2).
+  - (b) weekends only. Ruled out by rule 2.
+- A date that lands on a holiday: (a) it stays where it is. Used (rule 11). (b) it moves to another day. Ruled out by rule 11.
+- "in total" (R7):
+  - (a) the R4 count plus the R5 count, so a date shared by all three counts twice. Used, as the question says.
+  - (b) the count of different dates. Ruled out by the question. It would also give 3 here.
+- "earliest date that is either ... or ..." (R8): (a) the earliest date in the two groups put together. Used. (b) one earliest date for each group. Ruled out, because the question asks for one date.
+
+**What is missing:** nothing. The sheet or the question settles every phrase, and each start date is the weekday it is said to be.
+
+**Second method**
+
+- First method: step forward from each start date by 14 or 21 days.
+- Second method: go through every day of the window on a calendar grid, keep the days with the right weekday, and test whether the day-of-year distance from the start divides by 14 or 21. Both methods gave the same three lists.
+- R4: B is always a Wednesday and C is always a Thursday, so they can never share a day.
+- R5: A and C start on the same day, so they meet every 42 days (the smallest number both 14 and 21 divide): 15 July, 26 August, 7 October. The next would be 18 November, outside the window.
+- R6 and R8: the holidays in the window are 5 July, 30 August and 11 October, all Mondays. No Wednesday or Thursday in the window is a non-working day.
+
+**What each answer rests on**
+
+- R1: series A, the window.
+- R2: series B, the window.
+- R3: series C, the window.
+- R4: R2 and R3 (series B and C).
+- R5: R1 and R3 (series A and C).
+- R6: R2 (series B), the holiday list, the working-day rule.
+- R7: R4 and R5 (series A, B and C).
+- R8: R4 and R1 (series A, B and C), the holiday list, the working-day rule.
+
+If a series changes, these must be redone:
+- A changes: R1, R5, R7, R8.
+- B changes: R2, R4, R6, R7, R8.
+- C changes: R3, R4, R5, R7, R8.

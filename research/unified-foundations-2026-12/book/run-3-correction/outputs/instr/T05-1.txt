@@ -1,0 +1,38 @@
+R1: 2027-01-02, 2027-01-12, 2027-01-22, 2027-02-01, 2027-02-11, 2027-02-21, 2027-03-03, 2027-03-13, 2027-03-23, 2027-04-02, 2027-04-12, 2027-04-22, 2027-05-02, 2027-05-12, 2027-05-22
+R2: 2027-01-07, 2027-02-04, 2027-03-04, 2027-04-01, 2027-05-06
+R3: 2027-01-01, 2027-01-06, 2027-01-11, 2027-01-16, 2027-01-21, 2027-01-26, 2027-01-31, 2027-02-05, 2027-02-10, 2027-02-15, 2027-02-20, 2027-02-25, 2027-03-02, 2027-03-07, 2027-03-12, 2027-03-17, 2027-03-22, 2027-03-27, 2027-04-01, 2027-04-06, 2027-04-11, 2027-04-16, 2027-04-21, 2027-04-26, 2027-05-01, 2027-05-06, 2027-05-11, 2027-05-16, 2027-05-21, 2027-05-26, 2027-05-31
+R4: none
+R5: 2027-04-01, 2027-05-06
+R6: 2027-01-02, 2027-02-21, 2027-03-13, 2027-05-02, 2027-05-22
+
+Readings of each phrase (the one used is settled by the convention sheet)
+- "every 10 days, starting 2 January" (A) and "every 5 days, starting 1 January" (C): the start date could count as the first date, or the first date could come one step later; "days" could mean calendar days or working days. Used: the start date counts, calendar days (rule 6).
+- "the first Thursday of each month" (B): the Thursday on days 1 to 7, or the Thursday of the first full week. Used: days 1 to 7 (rule 7).
+- "in the window": end days included or not. Used: both included (rule 1). This is why 1 January and 31 May are in R3.
+- "both fall": the same calendar day, or merely the same week or month. Used: the same calendar day (rule 10).
+- "not working days": weekends only, or weekends and holidays. Used: both, with the sheet's own holiday list (rules 2 and 3).
+- Holidays could move a date in a series. Used: they never do (rule 11).
+
+Missing: nothing. The stated weekdays (1 January a Friday, 2 January a Saturday, 31 May a Monday) are correct for 2027.
+
+Second check
+The first method stepped through the calendar. The second numbered the days of the year (1 January = 1, 31 May = 151) and used remainders. Both gave the same six lists.
+- A is every day number that leaves 2 when divided by 10: 2, 12, ... 142, so 15 dates.
+- C is every day number that leaves 1 when divided by 5: 1, 6, ... 151, so 31 dates.
+- B falls on day numbers 7, 35, 63, 91 and 126. None leaves 2 when divided by 10, so R4 is none. Only 91 and 126 leave 1 when divided by 5, so R5 is 1 April and 6 May.
+- R6: 2 January, 13 March and 22 May are Saturdays; 21 February and 2 May are Sundays. No date of A is on the holiday list, so every date in R6 is there because of the weekend.
+
+What each answer rests on
+- R1: series A, the window.
+- R2: series B, the window.
+- R3: series C, the window.
+- R4: series A and B (R1, R2), the window.
+- R5: series B and C (R2, R3), the window.
+- R6: series A (R1), the window, the weekend rule and the holiday list.
+
+What must be redone if something changes
+- Series A: R1, R4, R6.
+- Series B: R2, R4, R5.
+- Series C: R3, R5.
+- The holiday list or the working-day rule: R6.
+- The window: all six.

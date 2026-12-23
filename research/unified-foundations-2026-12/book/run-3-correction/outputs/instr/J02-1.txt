@@ -1,0 +1,52 @@
+**Readings of each phrase, and the one used**
+
+- "The window": (a) both end days count; (b) an end day is left out. The task and sheet rule 1 settle (a).
+- A, "day 4 of each month": (a) the date numbered 4, whatever its weekday; (b) the 4th working day; (c) the 4th, moved if it is a weekend or holiday. Rules 8 and 11 settle (a), so Sunday 4 July and Saturdays 4 September and 4 December stay in.
+- B, "every Wednesday, starting Sunday 18 July 2027": (a) Wednesdays on or after 18 July, so the first is 21 July; (b) 18 July itself is an occurrence; (c) the start date or weekday is a slip, because a Sunday cannot be a Wednesday. Rule 4 settles (a): the start date need not be that weekday. 18 July 2027 is indeed a Sunday.
+- C, "every Wednesday, starting Tuesday 6 July 2027": the same three readings. Rule 4 settles (a), so the first is 7 July. 6 July 2027 is indeed a Tuesday.
+- "Both fall": (a) the same calendar day; (b) the same week. Rule 10 settles (a). A date where all three fall still counts as a B and C date.
+- R7, "in total": (a) add the two counts; (b) count distinct dates. The question itself settles (a).
+- R8, "first working day after it": (a) strictly after the date; (b) the date itself could qualify. "After" gives (a). Working days follow rules 2 and 3.
+- R8, "not a date of any series in this task": (a) A, B and C as defined, including C's original dates; (b) C's vacated dates become free. I used (a). Both give the same result, because every move lands on a Thursday or Friday and C's dates are all Wednesdays.
+- R8, "earlier move": moves are made in date order. No two moves compete for a day here.
+
+**What is missing:** nothing. The sheet and the task settle every reading that would change an answer.
+
+**Answers**
+
+R1: 2027-07-04, 2027-08-04, 2027-09-04, 2027-10-04, 2027-11-04, 2027-12-04
+R2: 2027-07-21, 2027-07-28, 2027-08-04, 2027-08-11, 2027-08-18, 2027-08-25, 2027-09-01, 2027-09-08, 2027-09-15, 2027-09-22, 2027-09-29, 2027-10-06, 2027-10-13, 2027-10-20, 2027-10-27, 2027-11-03, 2027-11-10, 2027-11-17, 2027-11-24, 2027-12-01, 2027-12-08, 2027-12-15, 2027-12-22, 2027-12-29
+R3: 2027-07-07, 2027-07-14, 2027-07-21, 2027-07-28, 2027-08-04, 2027-08-11, 2027-08-18, 2027-08-25, 2027-09-01, 2027-09-08, 2027-09-15, 2027-09-22, 2027-09-29, 2027-10-06, 2027-10-13, 2027-10-20, 2027-10-27, 2027-11-03, 2027-11-10, 2027-11-17, 2027-11-24, 2027-12-01, 2027-12-08, 2027-12-15, 2027-12-22, 2027-12-29
+R4: 2027-07-21, 2027-07-28, 2027-08-04, 2027-08-11, 2027-08-18, 2027-08-25, 2027-09-01, 2027-09-08, 2027-09-15, 2027-09-22, 2027-09-29, 2027-10-06, 2027-10-13, 2027-10-20, 2027-10-27, 2027-11-03, 2027-11-10, 2027-11-17, 2027-11-24, 2027-12-01, 2027-12-08, 2027-12-15, 2027-12-22, 2027-12-29
+R5: 2027-08-04
+R6: 5
+R7: 25
+R8: 2027-07-22, 2027-07-29, 2027-08-05, 2027-08-12, 2027-08-19, 2027-08-26, 2027-09-02, 2027-09-09, 2027-09-16, 2027-09-23, 2027-09-30, 2027-10-07, 2027-10-14, 2027-10-21, 2027-10-28, 2027-11-05, 2027-11-11, 2027-11-18, 2027-11-26, 2027-12-02, 2027-12-09, 2027-12-16, 2027-12-23, 2027-12-30
+
+**R8 moves that are not simply to the next day**
+
+- 3 November: Thursday 4 November is a date of A, so it moves to Friday 5 November.
+- 24 November: Thursday 25 November is a holiday, so it moves to Friday 26 November.
+
+**Check by a second method**
+
+I built each series twice: once by testing every day of the window, and once from month calendars (A and B) or by adding 7 days at a time from 7 July (C). The two lists matched for all three series. Counts: A 6, B 24, C 26. C has two dates more than B (7 and 14 July), so B and C share 24. R7 is 24 + 1 = 25. R8 has 24 new dates, one for each date in R4, all different.
+
+**What each answer rests on**
+
+- R1: A, window.
+- R2: B, window.
+- R3: C, window.
+- R4: B, C (R2, R3).
+- R5: A, B (R1, R2).
+- R6: C (R3).
+- R7: A, B, C (R4, R5).
+- R8: A, B, C (R4 for the dates to move; all three series for the blocked days), and the holiday list.
+
+**What must be redone if something changes**
+
+- A changes: R1, R5, R7, R8.
+- B changes: R2, R4, R5, R7, R8.
+- C changes: R3, R4, R6, R7, R8.
+- Holiday list changes: R8 only.
+- Window changes: all of them.

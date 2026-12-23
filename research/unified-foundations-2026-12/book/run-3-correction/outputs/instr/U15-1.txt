@@ -1,0 +1,55 @@
+Readings of each phrase
+
+- Window "1 June 2027 to 31 October 2027, both included": one reading (sheet rule 1). 1 June is a Tuesday and 31 October a Sunday, as the task says.
+- "the last working day of each month" (A, B, C): could mean (a) the last Monday-to-Friday day that is not a listed holiday, (b) the last weekday ignoring holidays, or (c) the last calendar day, moved if it is not a working day. Sheet rules 2, 3 and 9 settle it as (a).
+- A, B and C have the same definition, word for word. It could be a slip in the task, but nothing says so, so I read them as three separate series that have the same dates.
+- "both fall": the same calendar day (rule 10).
+- R7 "in total": either distinct dates (5) or the sum of the two counts (10). The task says a date shared by all three counts twice, so it is the sum.
+- R8 "first working day after it": strictly after the date, not the date itself.
+- R8 "not a date of any series in this task": the original dates of A, B and C. "Not a day already used by an earlier move": the moves are made in date order. Neither condition changes any result here.
+- R8 "list the new dates": either (a) every new date, including one that lands after the window, or (b) only new dates inside the window (rule 1 applied to the results as well). The two differ for one date, 2027-11-01. I used (a), because R8 asks for the new dates of the moved events and, unlike R1 to R5, does not say "in the window".
+
+What is missing: the task does not say whether a new date in R8 that falls after 31 October should be listed. Nothing else is missing.
+
+Answers
+
+R1: 2027-06-30, 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29
+R2: 2027-06-30, 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29
+R3: 2027-06-30, 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29
+R4: 2027-06-30, 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29
+R5: 2027-06-30, 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29
+R6: 1
+R7: 10
+R8: 2027-07-01, 2027-08-02, 2027-09-01, 2027-10-01, 2027-11-01 FLAG: 2027-11-01 is after the end of the window; if only new dates inside the window are wanted, leave it out and keep the other four.
+
+Check by a second method
+
+Method 1 went forward through every day of 2027 with a calendar library and kept the last working day of each month. Method 2 used no calendar library: it worked out weekdays by formula and stepped back from each month's end. Both gave the same series dates and the same moved dates.
+
+Month by month:
+- June: 30 June is a Wednesday. Moved to Thursday 1 July.
+- July: 31 July is a Saturday, so Friday 30 July. Moved past the weekend to Monday 2 August.
+- August: 31 August is a Tuesday (the holiday on 30 August does not affect it). Moved to Wednesday 1 September.
+- September: 30 September is a Thursday. Moved to Friday 1 October.
+- October: 31 October is a Sunday and 30 October a Saturday, so Friday 29 October. Moved past the weekend to Monday 1 November, which is not a listed holiday.
+
+What each answer rests on
+
+- R1: definition of A, window, holiday list.
+- R2: definition of B, window, holiday list.
+- R3: definition of C, window, holiday list.
+- R4: R1 and R2.
+- R5: R2 and R3.
+- R6: R1 (September only).
+- R7: R4 and R5.
+- R8: R4, the dates of all three series (including any just after the window), the holiday list, and reading (a) of "list the new dates".
+
+What must be redone if something changes
+
+- A changes: R1, R4, R6, R7, R8.
+- B changes: R2, R4, R5, R7, R8.
+- C changes: R3, R5, R7, and R8 (its moves must avoid C's dates).
+- Window or holiday list changes: all of R1 to R8.
+- Only the R8 reading changes: R8.
+
+Nothing has changed so far, so nothing has been redone.

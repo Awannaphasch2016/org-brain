@@ -1,0 +1,54 @@
+**Readings of the new phrases**
+
+- **The correction.** It replaces series A from the beginning, everywhere (rule 12), so no Tuesday date of A survives. The other reading, that it applies only from some later date, is ruled out by rule 12. 18 February 2027 is a Thursday, as stated.
+- **"both fall" (R4, R5, R7, R8).** The same calendar day (rule 10), not merely the same week.
+- **"fall in April 2027" (R6).** Dates from 1 to 30 April, both included, all inside the window. 1 April counts.
+- **"in total" (R7).** The number of B-with-A dates plus the number of B-with-C dates, with a date shared by all three counted twice, as the question says.
+- **"the first working day after it" (R8).** Strictly after the shared date, skipping weekends, listed holidays, dates of any series and days already used. "Dates of any series" could mean before or after the moves, but there is nothing to move, so this makes no difference.
+
+**What is missing:** nothing.
+
+**What the correction touches**
+
+- R1 rests on series A, so it must be redone.
+- R2 rests only on B, and R3 only on C. Neither has changed, so both stand.
+- R4, R6, R7 and R8 are new and use the corrected A. R5 does not use A.
+
+**Earlier answers**
+
+R1: WITHDRAWN: 2027-02-18, 2027-03-11, 2027-04-01, 2027-04-22, 2027-05-13
+R2: STANDS
+R3: STANDS
+
+**New answers**
+
+R4: none
+R5: none
+R6: 2
+R7: 0
+R8: none
+
+**Why**
+
+- R4: the corrected A falls only on Thursdays and B only on Tuesdays, so they never share a day.
+- R5: B falls only on Tuesdays and C only on Mondays, so they never share a day.
+- R6: the two dates are 1 April and 22 April.
+- R7: 0 dates from R4 plus 0 dates from R5.
+- R8: there is no date on which B and A both fall, so no A event is moved.
+
+**Check by a second method**
+
+I found the new A dates by stepping 21 days from 18 February, and again by testing every day of the window for being a Thursday a multiple of 21 days after 18 February. Both gave the same 5 dates; the next one, 3 June, is outside the window. For R4 and R5 I compared the full date lists as well as the weekdays, and both ways gave no shared date.
+
+**What each answer now rests on**
+
+| Answer | Rests on |
+|---|---|
+| R1 | corrected A, window |
+| R2 | B, window |
+| R3 | C, window |
+| R4 | corrected A, B, window |
+| R5 | B, C, window |
+| R6 | corrected A |
+| R7 | R4 and R5 |
+| R8 | R4 (the holiday list and series C would matter only if R4 had a date in it) |

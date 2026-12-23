@@ -1,0 +1,41 @@
+Readings
+- Window: Thursday 1 July to Friday 31 December 2027, both ends included (rule 1). The weekdays given in the message are right: 1 July is a Thursday, 9 July a Friday, 12 July a Monday, 31 December a Friday.
+- Series A, "day 15 of each month": the 15th of each of the six months, July to December (rule 8). It is not moved when it falls on a weekend or holiday (rule 11).
+- Series B, "every Wednesday, starting Monday 12 July 2027": the start date is not a Wednesday. Possible readings: (a) the first Wednesday on or after 12 July, which is 14 July; (b) 12 July itself also counts; (c) the start date is a slip and the series runs on Mondays. Rule 4 settles it as (a).
+- Series C, "every Monday, starting Friday 9 July 2027": the same three kinds of reading. Rule 4 settles it as the first Monday on or after 9 July, which is 12 July. 9 July itself is not in the series.
+- "Both fall": the same calendar day (rule 10).
+- R7: the number of B-and-C dates plus the number of B-and-A dates; a date shared by all three would count twice, as the question says.
+- R8: the earliest date in the combined set of (B-and-C dates) and (A dates that are a Saturday, a Sunday or a listed holiday, rules 2 and 3).
+- Missing: nothing. The sheet settles every phrase.
+
+Answers
+R1: 2027-07-15, 2027-08-15, 2027-09-15, 2027-10-15, 2027-11-15, 2027-12-15
+R2: 2027-07-14, 2027-07-21, 2027-07-28, 2027-08-04, 2027-08-11, 2027-08-18, 2027-08-25, 2027-09-01, 2027-09-08, 2027-09-15, 2027-09-22, 2027-09-29, 2027-10-06, 2027-10-13, 2027-10-20, 2027-10-27, 2027-11-03, 2027-11-10, 2027-11-17, 2027-11-24, 2027-12-01, 2027-12-08, 2027-12-15, 2027-12-22, 2027-12-29
+R3: 2027-07-12, 2027-07-19, 2027-07-26, 2027-08-02, 2027-08-09, 2027-08-16, 2027-08-23, 2027-08-30, 2027-09-06, 2027-09-13, 2027-09-20, 2027-09-27, 2027-10-04, 2027-10-11, 2027-10-18, 2027-10-25, 2027-11-01, 2027-11-08, 2027-11-15, 2027-11-22, 2027-11-29, 2027-12-06, 2027-12-13, 2027-12-20, 2027-12-27
+R4: none
+R5: 2027-09-15, 2027-12-15
+R6: 4
+R7: 2
+R8: 2027-08-15
+
+Check by a second method
+- Series B and C were built by testing every day of the window, then again by stepping 7 days from the first date, then again from month calendars, with each weekday confirmed by a separate weekday formula. All agree: 25 dates each.
+- R4: B is always a Wednesday and C always a Monday, so they can never share a day.
+- R5 and R8: the 15ths fall on Thursday (July), Sunday (August), Wednesday (September), Friday (October), Monday (November) and Wednesday (December). None is a listed holiday, so 15 August is the only one that is not a working day.
+
+What each answer rests on
+- R1: A, window
+- R2: B, window
+- R3: C, window
+- R4: B, C, window
+- R5: A, B, window
+- R6: C
+- R7: R4 and R5, so A, B, C, window
+- R8: R4, and A with the working-day rule and holiday list, so A, B, C, window, holidays
+
+If something changes, redo:
+- A: R1, R5, R7, R8
+- B: R2, R4, R5, R7, R8
+- C: R3, R4, R6, R7, R8
+- Holiday list: R8 only
+- Window: all

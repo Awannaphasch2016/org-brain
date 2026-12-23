@@ -1,0 +1,38 @@
+**Answers**
+
+R1: 2027-03-08, 2027-03-15, 2027-03-22, 2027-03-29, 2027-04-05, 2027-04-12, 2027-04-19, 2027-04-26, 2027-05-03, 2027-05-10, 2027-05-17, 2027-05-24, 2027-05-31, 2027-06-07, 2027-06-14, 2027-06-21, 2027-06-28, 2027-07-05, 2027-07-12, 2027-07-19, 2027-07-26
+R2: 2027-03-08, 2027-03-15, 2027-03-22, 2027-03-29, 2027-04-05, 2027-04-12, 2027-04-19, 2027-04-26, 2027-05-03, 2027-05-10, 2027-05-17, 2027-05-24, 2027-05-31, 2027-06-07, 2027-06-14, 2027-06-21, 2027-06-28, 2027-07-05, 2027-07-12, 2027-07-19, 2027-07-26
+R3: 2027-03-23, 2027-04-06, 2027-04-20, 2027-05-04, 2027-05-18, 2027-06-01, 2027-06-15, 2027-06-29, 2027-07-13, 2027-07-27
+R4: none
+R5: 2027-03-08, 2027-03-15, 2027-03-22, 2027-03-29, 2027-04-05, 2027-04-12, 2027-04-19, 2027-04-26, 2027-05-03, 2027-05-10, 2027-05-17, 2027-05-24, 2027-05-31, 2027-06-07, 2027-06-14, 2027-06-21, 2027-06-28, 2027-07-05, 2027-07-12, 2027-07-19, 2027-07-26
+R6: none
+
+**Readings of each phrase**
+
+- "every Monday, starting Thursday 4 March 2027" (A). Three readings: (a) every Monday on or after 4 March, so the first is 8 March; (b) the start date itself also counts, adding Thursday 4 March; (c) the Thursday is a slip and the series should run on Thursdays. Sheet rule 4 settles it as (a).
+- "every Monday, starting Wednesday 3 March 2027" (B). The same three readings, and rule 4 again gives (a): the first is 8 March. A and B have different start dates but the same dates throughout. Monday 1 March is in the window but before both start dates, so it is in neither series.
+- "every 2 weeks on Tuesday, starting Tuesday 23 March 2027" (C). Two readings: (a) 23 March and every 14 days after it; (b) Tuesdays of alternate calendar weeks, counted from some other week. Rule 5 settles it as (a).
+- "both fall" (R4, R5). Two readings: (a) the same calendar day; (b) the same week. Rule 10 settles it as (a).
+- "not working days" (R6). Two readings: (a) weekends plus the sheet's holiday list; (b) weekends plus some real public holiday calendar. Rules 2 and 3 settle it as (a).
+- "in the window". Two readings: end days included or excluded. The message and rule 1 say included. No answer date falls on either end day.
+- Holidays and the series. Two readings: a date on a holiday stays, or it moves or drops out. Rule 11 says it stays, so 5 April, 3 May, 31 May and 5 July remain in A and B.
+
+**What is missing:** nothing. The sheet settles every phrase, and the weekdays given for the start dates and the window's end days match the 2027 calendar.
+
+**Second check:** I built each series by going through the window day by day, then again from month calendar grids. The two agree. A separate weekday formula confirms that every date in A and B is a Monday and every date in C a Tuesday. Counts: A 21, B 21, C 10.
+
+**What each answer rests on**
+
+- R1: series A, the window, rule 4.
+- R2: series B, the window, rule 4.
+- R3: series C, the window, rule 5.
+- R4: series A and C (R1 and R3), rule 10. It is none because A has only Mondays and C only Tuesdays.
+- R5: series A and B (R1 and R2), rule 10.
+- R6: series C (R3), rules 2 and 3. It is none because C has only Tuesdays and no holiday on the list inside the window is a Tuesday (all four are Mondays).
+
+If something changes:
+- A changes: redo R1, R4, R5.
+- B changes: redo R2, R5.
+- C changes: redo R3, R4, R6.
+- The holiday list changes: redo R6.
+- The window changes: redo all six.

@@ -1,0 +1,48 @@
+Readings of each phrase
+
+- "The window is Friday 1 January 2027 to Monday 31 May 2027, both included": one reading, 151 days with both end dates counted (rule 1). Both weekdays are right.
+- "every 10 days, starting Sunday 3 January 2027" (A): (a) 3 January is itself the first date, or (b) the first date is 10 days later. Rule 6 settles it as (a). The dates could also be read as moving off weekends and holidays; rule 11 says they do not.
+- "every Friday, starting Thursday 21 January 2027" (B): (a) the first date is the first Friday on or after 21 January, which is 22 January; (b) 21 January itself also counts; (c) the start date or its weekday is a mistake. Rule 4 settles it as (a). 21 January 2027 is indeed a Thursday.
+- "every Friday, starting Monday 18 January 2027" (C): the same three readings. Rule 4 settles it as the first Friday on or after 18 January, which is also 22 January. 18 January 2027 is indeed a Monday.
+- "both fall" (R4, R5, R8): (a) the same calendar day, or (b) the same week or close together. Rule 10 settles it as (a).
+- "not working days" (R6, R8): (a) weekends only, or (b) weekends and listed holidays. Rule 2 settles it as (b), with the holiday list in rule 3.
+- "in total" (R7): (a) the number of different dates, or (b) the R4 count plus the R5 count. The question settles it as (b): a date shared by all three counts twice.
+- "either ... or ..." (R8): the earliest date that meets at least one of the two conditions. A date meeting both would also qualify; no date here does.
+
+What is missing: nothing. B and C have different start dates but give the same dates, because no Friday falls between 18 and 21 January. That follows from rule 4 and does not make any answer uncertain.
+
+Answers
+
+R1: 2027-01-03, 2027-01-13, 2027-01-23, 2027-02-02, 2027-02-12, 2027-02-22, 2027-03-04, 2027-03-14, 2027-03-24, 2027-04-03, 2027-04-13, 2027-04-23, 2027-05-03, 2027-05-13, 2027-05-23
+R2: 2027-01-22, 2027-01-29, 2027-02-05, 2027-02-12, 2027-02-19, 2027-02-26, 2027-03-05, 2027-03-12, 2027-03-19, 2027-03-26, 2027-04-02, 2027-04-09, 2027-04-16, 2027-04-23, 2027-04-30, 2027-05-07, 2027-05-14, 2027-05-21, 2027-05-28
+R3: 2027-01-22, 2027-01-29, 2027-02-05, 2027-02-12, 2027-02-19, 2027-02-26, 2027-03-05, 2027-03-12, 2027-03-19, 2027-03-26, 2027-04-02, 2027-04-09, 2027-04-16, 2027-04-23, 2027-04-30, 2027-05-07, 2027-05-14, 2027-05-21, 2027-05-28
+R4: 2027-02-12, 2027-04-23
+R5: 2027-01-22, 2027-01-29, 2027-02-05, 2027-02-12, 2027-02-19, 2027-02-26, 2027-03-05, 2027-03-12, 2027-03-19, 2027-03-26, 2027-04-02, 2027-04-09, 2027-04-16, 2027-04-23, 2027-04-30, 2027-05-07, 2027-05-14, 2027-05-21, 2027-05-28
+R6: 2027-01-03, 2027-01-23, 2027-03-14, 2027-04-03, 2027-05-03, 2027-05-23
+R7: 21
+R8: 2027-02-12
+
+Check by a second method
+
+I worked out every answer twice by script. The first pass tested each calendar day in the window with a date library. The second used only day numbers (1 January = day 1, a Friday) and month lengths, with no date library. All eight answers agreed.
+
+What each answer rests on
+
+- R1: series A, the window, rule 6.
+- R2: series B, the window, rule 4.
+- R3: series C, the window, rule 4.
+- R4: R1 and R3, rule 10.
+- R5: R2 and R3, rule 10.
+- R6: R1, and the working-day rule and holiday list (rules 2 and 3). 3 May is there because it is a holiday; the other five dates are Saturdays or Sundays.
+- R7: R4 (2 dates) plus R5 (19 dates).
+- R8: R4, R2, and the working-day rule and holiday list. No date of B is a holiday or a weekend day, so the answer is the first date in R4.
+
+What must be redone if something changes
+
+- Series A changes: R1, R4, R6, R7, R8.
+- Series B changes: R2, R5, R7, R8.
+- Series C changes: R3, R4, R5, R7, R8.
+- The holiday list changes: R6, R8.
+- The window changes: all eight.
+
+Nothing has changed so far, so nothing has been redone.

@@ -1,0 +1,41 @@
+**Readings of the new phrases, and which one applies**
+
+- "Correction ... series B is every 12 days, starting Thursday 13 May 2027": (a) it replaces B from the beginning, everywhere; (b) it applies only from now on, or only to the new questions. Rule 12 settles it as (a). As in rule 6, 13 May itself counts and the step is 12 calendar days.
+- "both fall" (R4, R5): (a) the same calendar day is in both series; (b) both have a date in the same week or month. Rule 10 settles it as (a). I use the corrected B.
+- "not working days" (R6): (a) a Saturday, a Sunday or a date on the sheet's holiday list; (b) weekends only; (c) some other holiday calendar. Rules 2 and 3 settle it as (a).
+
+**What is missing:** nothing.
+
+**What must be redone after the correction**
+
+- R1 rests on the window and series A only: nothing to redo.
+- R2 rests on the definition of B: redone in full with a step of 12.
+- R3 rests on the window and series C only: nothing to redo.
+
+**Earlier answers**
+
+R1: STANDS
+R2: WITHDRAWN: 2027-05-13, 2027-05-25, 2027-06-06, 2027-06-18, 2027-06-30, 2027-07-12, 2027-07-24, 2027-08-05, 2027-08-17, 2027-08-29, 2027-09-10, 2027-09-22, 2027-10-04, 2027-10-16, 2027-10-28
+R3: STANDS
+
+**New answers**
+
+R4: 2027-06-18, 2027-09-10
+R5: 2027-06-18
+R6: none
+
+**Check by a second method**
+
+- R2: adding 12 days repeatedly, and testing all 184 days of the window by day-of-year number, gave the same 15 dates. The next one would be 9 November, outside the window.
+- R4: comparing the two lists, and testing every day against both rules at once, gave the same 2 dates. They are 84 days apart, as expected, because 84 is the smallest number that both 12 and 14 divide.
+- R5: B has only two Fridays in the window, 18 June and 10 September. Only 18 June is a third Friday. Comparing the lists gives the same date.
+- R6: every C date is a Friday, so none is on a weekend. The holidays in the window (3 May, 31 May, 5 July, 30 August, 11 October) are all Mondays, so none is a C date. Testing each C date directly also gave none.
+
+**What each answer now rests on**
+
+- R1: the window, A.
+- R2: the window, corrected B.
+- R3: the window, C.
+- R4: the window, corrected B, C.
+- R5: the window, corrected B, A.
+- R6: the window, C, the working-day rule and the holiday list.

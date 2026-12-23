@@ -1,0 +1,36 @@
+R1: STANDS
+R2: WITHDRAWN: 2027-03-26, 2027-04-30, 2027-05-28, 2027-06-25, 2027-07-30, 2027-08-27
+R3: STANDS
+R4: WITHDRAWN: none
+R5: WITHDRAWN: none
+R6: STANDS
+R7: WITHDRAWN: 0
+R8: WITHDRAWN: none
+
+**Reading of the correction**
+
+"The last Friday of each month" is the last Friday in that month (rule 7). It is not moved by a holiday (rule 11), and none of the six Fridays is a listed holiday. The correction replaces series B from the beginning (rule 12). Nothing is missing.
+
+**What had to be redone**
+
+B changed, so R2, R4, R5, R7 and R8 were redone. R1 and R6 rest only on A, the window and the holiday list, and R3 only on C and the window, so they stand.
+
+- R2: three dates change. 31 March becomes 26 March, 30 June becomes 25 June, and 31 August becomes 27 August. 30 April, 28 May and 30 July were already the last Fridays.
+- R4 and R5: the only shared date was 31 August, which is no longer a B date. No new shared date appears (table below).
+- R7: 0 + 0 = 0.
+- R8: B and A never fall together, so no A event is moved. The earlier move to 1 September is dropped, and with it the question of a move landing outside the window.
+
+**Check by a second method**
+
+I listed the dates in code, then checked the shared dates by counting days from each series' start:
+
+| B date | Days after 14 March (A needs a multiple of 10) | Days after 4 March (C needs a multiple of 12) |
+|---|---|---|
+| 26 March | 12, no | 22, no |
+| 30 April | 47, no | 57, no |
+| 28 May | 75, no | 85, no |
+| 25 June | 103, no | 113, no |
+| 30 July | 138, no | 148, no |
+| 27 August | 166, no | 176, no |
+
+Each B date is a whole number of weeks after Friday 26 March, and adding 7 days to any of them lands in the next month, so each is the last Friday of its month.

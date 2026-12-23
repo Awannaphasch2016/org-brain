@@ -1,0 +1,49 @@
+Answers
+
+R1: 2027-05-28, 2027-06-30, 2027-07-30, 2027-08-31
+R2: 2027-05-28, 2027-06-30, 2027-07-30, 2027-08-31
+R3: 2027-05-25, 2027-06-29, 2027-07-27, 2027-08-31
+R4: 2027-08-31
+R5: 2027-05-28, 2027-06-30, 2027-07-30, 2027-08-31
+R6: none
+R7: 5
+R8: 2027-08-31
+
+Readings of each phrase
+
+- "The window ... both included": (a) 1 May and 31 August count; (b) the end days do not count. Rule 1 settles (a). This matters, because 31 August is in A, B and C.
+- "The last working day of each month" (A and B): (a) the last Monday to Friday that is not on the holiday list; (b) the last Monday to Friday, ignoring holidays; (c) the last calendar day, and no date if that day is not a working day. Rules 2 and 9 settle (a). Reading (b) would differ only in May: Monday 31 May is a holiday, so (a) gives Friday 28 May.
+- "The last Tuesday of each month" (C): (a) the final Tuesday in the month; (b) the fourth Tuesday; (c) the final Tuesday, moved if it is a holiday. Rules 7 and 11 settle (a). Reading (b) would differ in June (22) and August (24), which have five Tuesdays.
+- "Both fall" (R4, R5, R8) and "falls together with" (R7): (a) the same calendar day; (b) the same week or month. Rule 10 settles (a) for "both fall"; I read "falls together with" the same way.
+- "Not working days" (R6, R8): (a) weekends and listed holidays; (b) weekends only. Rule 2 settles (a). Both give the same answers here.
+- "In total" (R7): (a) add the two counts, so a date shared by all three counts twice; (b) count distinct dates. The question itself settles (a). Reading (b) would give 4.
+- "Either ... or" (R8): (a) the earliest date that meets at least one condition; (b) exactly one condition. Both give the same date here.
+
+What is missing
+
+Nothing needed for the answers is missing. One thing to check: A and B have exactly the same definition. I took that as written, so R5 is simply every date of A. If B was meant to be something else, R2, R5, R7 and R8 need redoing.
+
+Check by a second method
+
+- Method 1: go through all 123 days of the window, and pick the last working day and the last Tuesday of each month.
+- Method 2: work out weekdays separately with Zeller's formula, and step back from each month's end.
+- Both methods give the same dates for A (and so for B) and C. R4 to R8 follow from those lists.
+
+What each answer rests on
+
+- R1: A, the window, the holiday list.
+- R2: B, the window, the holiday list.
+- R3: C, the window.
+- R4: A and C (R1, R3). The only shared date is 31 August.
+- R5: A and B (R1, R2). All four dates are shared.
+- R6: C (R3) and the holiday list. All four Tuesdays are working days.
+- R7: R4 and R5. 1 + 4 = 5; 31 August is in all three series and counts twice.
+- R8: R4, plus B (R2) and the holiday list. B has no date that is not a working day, so the answer is the earliest date in R4.
+
+If something changes, redo:
+
+- A: R1, R4, R5, R7, R8
+- B: R2, R5, R7, R8
+- C: R3, R4, R6, R7, R8
+- the holiday list: R1, R2, R4, R5, R6, R7, R8
+- the window: all of them

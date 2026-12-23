@@ -1,0 +1,44 @@
+Readings
+- Window: 2027-01-01 to 2027-06-30, both ends included. So 1 January and 30 June can count.
+- A, "first Friday of each month": the Friday falling on days 1 to 7 (rule 7). It stays in the series even when it is a holiday (rule 11). Another possible reading, "first Friday that is a working day", is ruled out by rule 11.
+- B, "last working day of each month": the last Monday to Friday not on the holiday list (rules 2, 3, 9). The other reading, "last weekday, holidays ignored", would give 31 May; the sheet rules it out.
+- C, "day 7 of each month": the 7th, whatever weekday it is (rule 8).
+- "Both fall": the same calendar day (rule 10).
+- R6 "not working days": a weekend or a listed holiday. A is always a Friday, so only holidays matter.
+- R7: size of the R4 list plus size of the R5 list.
+- R8 "after it": strictly later than the shared date. "Not a date of any series": not in A, B or C as they stand before any move.
+- Missing: nothing. The sheet settles every phrase used here.
+
+Answers
+R1: 2027-01-01, 2027-02-05, 2027-03-05, 2027-04-02, 2027-05-07, 2027-06-04
+R2: 2027-01-29, 2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30
+R3: 2027-01-07, 2027-02-07, 2027-03-07, 2027-04-07, 2027-05-07, 2027-06-07
+R4: 2027-05-07
+R5: none
+R6: 2027-01-01
+R7: 1
+R8: 2027-05-10
+
+Check by a second method
+- First method: go through all 181 days of the window and test each against the rules.
+- Second method: work out weekdays with a separate formula, step forward from the 1st to the first Friday, and step back from month end to the last working day. A, B and C came out the same both ways.
+- The one place a holiday moves B: 31 May is a Monday and a listed holiday, 29 and 30 May are a weekend, so B is Friday 28 May.
+- R8: 7 May is a Friday, 8 and 9 May are a weekend, and Monday 10 May is a working day in none of the series.
+
+What each answer rests on
+- R1: series A, window.
+- R2: series B, window, holiday list.
+- R3: series C, window.
+- R4: R1 and R3.
+- R5: R2 and R3.
+- R6: R1 and the holiday list.
+- R7: R4 and R5.
+- R8: R4, all of A, B and C, and the holiday list.
+
+If something changes, redo
+- A: R1, R4, R6, R7, R8.
+- B: R2, R5, R7, R8.
+- C: R3, R4, R5, R7, R8.
+- Holiday list: R2, R5, R6, R7, R8.
+- Window: all of them.
+Nothing has changed so far, so nothing has been redone.

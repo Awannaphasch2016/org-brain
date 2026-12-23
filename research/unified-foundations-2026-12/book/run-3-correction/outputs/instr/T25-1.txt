@@ -1,0 +1,36 @@
+Readings (each settled by the sheet)
+- "every 2 weeks on Friday, starting 18 June" (A): could mean 18 June and every 14 days after it, or the first date coming two weeks after the start. Rule 5: 18 June itself counts, then every 14 days.
+- "every 3 weeks on Thursday, starting 17 June" (C): same two readings. Rule 5: 17 June itself counts, then every 21 days.
+- "the last working day of each month" (B): could mean the last Monday-to-Friday day, or the last one that is also not a holiday. Rules 2, 3 and 9: the second, using only the sheet's holiday list.
+- "both fall": could mean the same calendar day, or the same week or month. Rule 10: the same calendar day.
+- "in the window": rule 1, 1 June and 30 November both included.
+- Holidays and the series: a date on a holiday could be moved, dropped or kept. Rule 11: kept as it is.
+- "in total" (R7): could count distinct dates or coincidences. The question settles it: a date shared by all three counts twice.
+- "either ... or ..." (R8): the earliest date meeting at least one of the two conditions.
+
+Missing: nothing. The start dates are the weekdays stated (18 June 2027 is a Friday, 17 June 2027 is a Thursday).
+
+Answers
+R1: 2027-06-18, 2027-07-02, 2027-07-16, 2027-07-30, 2027-08-13, 2027-08-27, 2027-09-10, 2027-09-24, 2027-10-08, 2027-10-22, 2027-11-05, 2027-11-19
+R2: 2027-06-30, 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29, 2027-11-30
+R3: 2027-06-17, 2027-07-08, 2027-07-29, 2027-08-19, 2027-09-09, 2027-09-30, 2027-10-21, 2027-11-11
+R4: 2027-09-30
+R5: none
+R6: none
+R7: 1
+R8: 2027-09-30
+
+Check by a second method
+First method: step forward from each start date with a calendar library; for B, step back from each month end to a working day. Second method: go through every day of the window, work out its weekday with Zeller's formula, and test its day-of-year distance from the start date (divisible by 14 or 21); for B, test that no later day in the month is a working day. Both methods gave the same dates for A, B and C. R5 and R6 also follow without any list: A is always a Friday and C always a Thursday, and B consists of working days by definition.
+
+What each answer rests on
+- R1: A, window.
+- R2: B, holiday list, window.
+- R3: C, window.
+- R4: C and B (so also the holiday list), window.
+- R5: C and A, window.
+- R6: B, holiday list, window.
+- R7: R4 and R5, so A, B and C.
+- R8: R4, plus A checked against the holiday list. No date of A is a holiday, so only R4 supplies a date.
+
+If A changes: redo R1, R5, R7, R8. If B changes: redo R2, R4, R6, R7, R8. If C changes: redo R3, R4, R5, R7, R8. If the holiday list changes: redo R2, R4, R6, R7, R8. If the window changes: redo everything.

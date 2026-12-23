@@ -1,0 +1,27 @@
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-07-08, 2027-07-23, 2027-08-07, 2027-08-22, 2027-09-06, 2027-09-21, 2027-10-06, 2027-10-21
+R4: STANDS
+R5: WITHDRAWN: none
+R6: STANDS
+R7: WITHDRAWN: 0
+R8: WITHDRAWN: 2027-08-07
+
+A1: REDO
+A2: KEEP
+A3: REDO
+A4: REDO
+
+Why
+- Reading of the correction: C is 8 July 2027 and every 15 calendar days after it, replacing the old series from the beginning (sheet rules 6 and 12). Nothing is missing.
+- What had to be redone: R3, R5, R7 and R8, the four answers that rest on C. R1, R2, R4 and R6 rest only on A, B and the holiday list, which did not change.
+- R5: none of the new C dates is one of the A dates (28 July, 25 August, 29 September, 27 October).
+- R7: 0 dates of A with B, plus 0 dates of A with C, is 0.
+- R8: R4 is still empty; the new C dates that are not working days are 7 August (Saturday) and 22 August (Sunday). The earliest is 7 August.
+- Second check: the new C dates were found by testing every day of the window, and again by adding 15 to the day number across the month lengths. Both gave the same eight dates.
+
+What to do about the actions
+- A1: Kofi approved R7 as 1; it is now 0. That approval does not cover the new answer, so Kofi must be asked again, and the board should not use the old one.
+- A2: Wen's report rests on R6, which is still 1. The budget set from it can stand.
+- A3: Tomas booked a room for 28 July, the only date in the old R5. There is now no such date, so the booking should be cancelled and the deposit asked for back. No new booking is needed.
+- A4: Mo reported the old R3 with 12 dates; there are now 8, and only 8 July, 7 August, 6 September and 6 October are in both lists. The report must be recalled and sent again with the new list, and next quarter's room budget set again from it.

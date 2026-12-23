@@ -1,0 +1,32 @@
+R1: 2027-01-17, 2027-01-29, 2027-02-10, 2027-02-22, 2027-03-06, 2027-03-18, 2027-03-30, 2027-04-11, 2027-04-23, 2027-05-05, 2027-05-17, 2027-05-29
+R2: 2027-01-20, 2027-01-27, 2027-02-03, 2027-02-10, 2027-02-17, 2027-02-24, 2027-03-03, 2027-03-10, 2027-03-17, 2027-03-24, 2027-03-31, 2027-04-07, 2027-04-14, 2027-04-21, 2027-04-28, 2027-05-05, 2027-05-12, 2027-05-19, 2027-05-26
+R3: 2027-01-18, 2027-02-01, 2027-02-15, 2027-03-01, 2027-03-15, 2027-03-29, 2027-04-12, 2027-04-26, 2027-05-10, 2027-05-24
+R4: 2027-01-18, 2027-02-15, 2027-03-15, 2027-04-19, 2027-05-17
+
+**Readings of each phrase**
+- Window, "both included": 1 January and 31 May both count (rule 1). No other reading.
+- A, "every 12 days, starting Sunday 17 January":
+  - Used: 17 January is the first date, then steps of 12 calendar days (rule 6).
+  - Not used: the first date is 12 days after the start (29 January); or only working days are counted.
+- B, "every Wednesday, starting Sunday 17 January": the start date is a Sunday, not a Wednesday.
+  - Used: the first date is the first Wednesday on or after 17 January, which is 20 January (rule 4).
+  - Not used: 17 January itself also counts as a date; or the start date is a slip for another day.
+- C, "every 2 weeks on Monday, starting Monday 18 January":
+  - Used: 18 January, then every 14 days (rule 5).
+  - Not used: twice a week; or every Monday in alternate calendar weeks, which gives the same dates here.
+- D, "the third Monday of each month":
+  - Used: the Monday falling on days 15 to 21 (rule 7).
+  - Not used: the Monday of the month's third calendar week, which can be a different date.
+- Holidays: dates stay where they are (rule 11). 15 February is on the holiday list and stays in C and D.
+
+**What is missing:** nothing. The sheet settles every phrase, and the weekdays given for 17 and 18 January are correct.
+
+**Check by a second method:** I first tested every day of the window against each rule with a calendar library. I then rebuilt each list by plain arithmetic on day-of-year numbers, from 1 January = Friday. All four lists matched: 12, 19, 10 and 5 dates.
+
+**What each answer rests on**
+- R1: series A, the window, rules 1, 6 and 11.
+- R2: series B, the window, rules 1, 4 and 11.
+- R3: series C, the window, rules 1, 5 and 11.
+- R4: series D, the window, rules 1, 7 and 11.
+
+No answer rests on another answer. If one series changes, only its own line must be redone. If the window changes, all four must be redone. A change to the holiday list affects none of them.

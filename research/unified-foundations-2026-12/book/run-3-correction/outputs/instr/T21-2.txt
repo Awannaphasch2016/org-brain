@@ -1,0 +1,14 @@
+What the correction changes
+
+- Reading of the new phrase "every 5 days, starting Tuesday 1 June 2027": it could count the start date or begin 5 days after it, and could mean calendar or working days. Rule 6 settles it: 1 June counts, then every 5 calendar days. Rule 12: this replaces series C from the beginning. Nothing is missing.
+- Must be redone: R3, the only answer that rests on series C.
+- Not affected: R1 (rests on series A and the window), R2 (series B and the window), R4 (series D and the window).
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-06-01, 2027-06-06, 2027-06-11, 2027-06-16, 2027-06-21, 2027-06-26, 2027-07-01, 2027-07-06, 2027-07-11, 2027-07-16, 2027-07-21, 2027-07-26, 2027-07-31, 2027-08-05, 2027-08-10, 2027-08-15, 2027-08-20, 2027-08-25, 2027-08-30, 2027-09-04, 2027-09-09, 2027-09-14, 2027-09-19, 2027-09-24, 2027-09-29
+R4: STANDS
+
+Check by a second method: I computed the new series C by keeping every day of the window whose distance from 1 June is divisible by 5, and again by stepping 5 days at a time using the month lengths. Both give the same 25 dates.
+
+R3 now rests on the window, the corrected definition of C (1 June 2027, 5-day step), and rules 1, 6, 11 and 12.

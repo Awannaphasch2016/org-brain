@@ -1,0 +1,28 @@
+**Readings of each phrase, and which one applies**
+
+- "The window is Saturday 1 May 2027 to Sunday 31 October 2027, both included": (a) both end days count; (b) the end days are left out. The message and rule 1 settle it as (a). Both weekdays named are correct.
+- "the third Friday of each month" (A): (a) the Friday falling on days 15 to 21; (b) the Friday of the third calendar week, which can be a different date. Rule 7 settles it as (a).
+- "every 10 days, starting Thursday 13 May 2027" (B): (a) 13 May counts, then every 10 calendar days; (b) the first date is 10 days after 13 May; (c) every 10 working days; (d) "every tenth day" counted inclusively, a step of 9. Rule 6 settles it as (a). 13 May 2027 is a Thursday, as stated.
+- "every 2 weeks on Friday, starting Friday 21 May 2027" (C): (a) 21 May counts, then every 14 days; (b) the first date is 4 June; (c) twice a week. Rule 5 settles it as (a). 21 May 2027 is a Friday, as stated.
+- "List every date of series ... in the window": (a) dates stay as they are even on a holiday or weekend; (b) such dates are moved or dropped. Rule 11 settles it as (a). No question here asks about working days.
+
+**What is missing:** nothing. The sheet settles every phrase, and all start dates match their weekdays.
+
+**Answers**
+
+R1: 2027-05-21, 2027-06-18, 2027-07-16, 2027-08-20, 2027-09-17, 2027-10-15
+R2: 2027-05-13, 2027-05-23, 2027-06-02, 2027-06-12, 2027-06-22, 2027-07-02, 2027-07-12, 2027-07-22, 2027-08-01, 2027-08-11, 2027-08-21, 2027-08-31, 2027-09-10, 2027-09-20, 2027-09-30, 2027-10-10, 2027-10-20, 2027-10-30
+R3: 2027-05-21, 2027-06-04, 2027-06-18, 2027-07-02, 2027-07-16, 2027-07-30, 2027-08-13, 2027-08-27, 2027-09-10, 2027-09-24, 2027-10-08, 2027-10-22
+
+**Check by a second method**
+
+- First method: I built each series forward, A from the month calendars, B and C by adding 10 or 14 days to the start date.
+- Second method: I tested all 184 days of the window one by one. For A, the weekday came from an arithmetic formula and the day number had to be 15 to 21. For B and C, the day-of-year number minus the start's (133 for 13 May, 141 for 21 May) had to divide by 10 or 14.
+- The two methods gave identical lists: 6 dates for A, 18 for B, 12 for C.
+
+**What each answer rests on**
+
+- R1: the window, the definition of A, rule 7.
+- R2: the window, the definition of B (start 13 May, step 10), rule 6.
+- R3: the window, the definition of C (start 21 May, step 14), rule 5.
+- No answer rests on another answer or on the holiday list. A change to one series means redoing only its own answer; a change to the window means redoing all three.

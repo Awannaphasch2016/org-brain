@@ -1,0 +1,22 @@
+R1: 2027-02-01, 2027-03-01, 2027-04-05, 2027-05-03
+R2: 2027-02-26, 2027-03-19, 2027-04-09, 2027-04-30, 2027-05-21
+R3: 2027-02-14, 2027-02-19, 2027-02-24, 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30
+R4: 2027-02-10, 2027-03-03, 2027-03-24, 2027-04-14, 2027-05-05, 2027-05-26
+
+Readings of each phrase (the one used, and the others I saw)
+- Window "1 February to 31 May, both included": 1 February and 31 May both count (rule 1). No other reading.
+- A, "the first Monday of each month": the Monday falling on days 1 to 7 (rule 7). It could also mean the first Monday that is a working day, which would move 5 April and 3 May because both are holidays. Rule 11 excludes that: a holiday never moves a series unless a question says so.
+- B and D, "every 3 weeks on <weekday>, starting <date>": the start date and every 21 days after it (rule 5). It could also mean that the first date comes three weeks after the start, or that the weeks are counted afresh each month. Rule 5 excludes both.
+- C, "every 5 days, starting Sunday 14 February": the start date counts, then every 5 calendar days (rule 6). It could also mean every 5 working days, or a first date of 19 February. Rule 6 excludes both.
+- "List every date in the window": weekends and holidays stay in the lists, since no question asks about working days (rule 11).
+
+What is missing: nothing. The sheet settles every phrase, and the weekdays given for the start dates and the window ends match the 2027 calendar.
+
+Check by a second method: I first generated the dates with calendar-date arithmetic. I then worked them out again from day-of-year numbers (B, C, D) and from month grids (A). The two methods gave the same lists: 4 dates for A, 5 for B, 22 for C and 6 for D.
+
+What each answer rests on
+- R1: series A, the window, rules 1, 7 and 11.
+- R2: series B, the window, rules 1, 5 and 11.
+- R3: series C, the window, rules 1, 6 and 11.
+- R4: series D, the window, rules 1, 5 and 11.
+No answer rests on another answer. If one series is corrected, only its own answer must be redone; if the window changes, all four must be.

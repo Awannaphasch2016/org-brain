@@ -1,0 +1,49 @@
+Task U20, window 2027-06-01 to 2027-10-31, both days included.
+
+ANSWERS
+
+R1: 2027-06-11, 2027-07-02, 2027-07-23, 2027-08-13, 2027-09-03, 2027-09-24, 2027-10-15
+R2: 2027-06-30, 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29
+R3: 2027-06-04, 2027-06-18, 2027-07-02, 2027-07-16, 2027-07-30, 2027-08-13, 2027-08-27, 2027-09-10, 2027-09-24, 2027-10-08, 2027-10-22
+R4: 2027-07-30
+R5: none
+R6: 2
+R7: 1
+R8: 2027-08-02
+
+READINGS OF EACH PHRASE
+
+- "every 3 weeks on Friday, starting Friday 11 June" (A) and "every 2 weeks on Friday, starting Friday 4 June" (C): could mean a fixed 21-day or 14-day step from the start date, or a count that restarts each month. Sheet rule 5 settles it: fixed step, start date included.
+- "the last working day of each month" (B): could mean the last Monday to Friday, or the last Monday to Friday that is not a holiday. Rules 2, 3 and 9 settle it: holidays are excluded. No month in the window ends on a listed holiday, so both readings give the same dates here.
+- "both fall": could mean the same day, or the same week or month. Rule 10 settles it: the same calendar day.
+- "in the window": rule 1, first and last day included.
+- "in total" (R7): could mean distinct dates, or the two counts added. The question settles it: added, with a date shared by all three counted twice. There is no such date here.
+- "first working day after it" (R8): strictly after the shared date, never the date itself.
+- "not a date of any series in this task" (R8): could mean the dates of A, B and C as first given, or the dates left after the move, and could cover only the window or also dates outside it. The sheet does not say. I used the dates as first given, inside and outside the window. Every one of these readings gives the same answer here, because 2 August is on none of the series.
+- "not a day already used by an earlier move" (R8): there is only one move, so this never applies.
+
+WHAT IS MISSING
+
+Nothing that changes an answer. The one point the sheet leaves open is the R8 reading above, and it makes no difference here.
+
+SECOND CHECK
+
+First method: step forward from each start date (A by 21 days, C by 14), and step back from each month's end to a working day (B). Second method: go through every day of the window and test it against each series' rule. The two gave identical lists for A, B and C. R4 to R8 are worked out from those lists; R8 can be checked by hand: 30 July is a Friday, 31 July and 1 August are a weekend, and Monday 2 August is not a holiday and not in A, B or C.
+
+WHAT EACH ANSWER RESTS ON
+
+- R1: series A, window.
+- R2: series B, window, holiday list.
+- R3: series C, window.
+- R4: R2 and R3.
+- R5: R1 and R2.
+- R6: R3.
+- R7: R4 and R5.
+- R8: R4, all three series, holiday list.
+
+If something changes, redo:
+- A changes: R1, R5, R7, R8.
+- B changes: R2, R4, R5, R7, R8.
+- C changes: R3, R4, R6, R7, R8.
+- Holiday list changes: R2, R4, R5, R7, R8.
+- Window changes: all.

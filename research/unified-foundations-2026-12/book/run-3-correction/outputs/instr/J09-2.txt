@@ -1,0 +1,30 @@
+**Your answers after the correction (series B is now every 12 days, starting Saturday 10 April 2027)**
+
+R1: STANDS
+R2: WITHDRAWN: 2027-04-10, 2027-04-22, 2027-05-04, 2027-05-16, 2027-05-28, 2027-06-09, 2027-06-21, 2027-07-03, 2027-07-15, 2027-07-27, 2027-08-08, 2027-08-20
+R3: STANDS
+R4: WITHDRAWN: none
+R5: STANDS
+R6: WITHDRAWN: 2027-04-10, 2027-05-16, 2027-07-03, 2027-08-08
+R7: WITHDRAWN: 0
+R8: WITHDRAWN: none
+
+**What was done on the earlier answers**
+
+A1: REDO
+A2: REDO
+A3: KEEP
+A4: REDO
+
+**Why the answers change or stand**
+
+- R1, R3 and R5 use only series A, series C and the window, so the correction does not touch them.
+- R2, R4, R6, R7 and R8 rest on series B, so I redid all five. The new B falls on none of the dates of C (29 April, 27 May, 24 June, 29 July, 26 August). That makes R4 `none`, R7 0 + 0 = 0, and leaves no B event to move in R8.
+- I worked the new answers out by the same two methods as before, stepping from the start date and testing day numbers, and they agree.
+
+**What has to happen for each action**
+
+- A1: Wen approved the old list for R2, which is no longer right. That approval does not carry over. Wen must be asked again, with the new list of 12 dates, and the board should not rely on the old approval.
+- A2: Mo's bookings came from the old R7, which counted two dates (2027-06-24 and 2027-07-29). The count is now 0, so those rooms should be cancelled and the deposits claimed back if possible. Nothing needs booking in their place.
+- A3: R5 is still `none`, so there was no date to book a room for and nothing to change. If Priya did book any room, it did not come from this answer and should be checked.
+- A4: Dana reported 2027-06-28 and 2027-07-30 to finance as the new dates of moved B events. No B event is moved now, so Dana should recall that report, send finance the corrected answer (`none`), and have next quarter's room budget set again from it.

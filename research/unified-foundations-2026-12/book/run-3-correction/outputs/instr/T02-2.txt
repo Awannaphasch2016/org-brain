@@ -1,0 +1,12 @@
+**What changed:** series C is now every 15 days, starting Thursday 11 March 2027. By rule 12 this replaces series C from the beginning, everywhere, and nothing else changes.
+
+**Reading of the new phrase:** 11 March itself counts, then every 15 calendar days (rule 6). The other readings, a first date 15 days after 11 March or a count in working days, are ruled out as before. Nothing is missing.
+
+**What must be redone:** only R3, the one answer that rests on series C. R1, R2 and R4 rest on series A, B and D and the window, none of which changed.
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-03-11, 2027-03-26, 2027-04-10, 2027-04-25, 2027-05-10, 2027-05-25, 2027-06-09, 2027-06-24
+R4: STANDS
+
+**Check by a second method:** testing every day of the window and stepping 15 days at a time through the month lengths gave the same 8 dates for R3. The next date would be 9 July, outside the window. I also re-ran R1, R2 and R4, and they came out unchanged.

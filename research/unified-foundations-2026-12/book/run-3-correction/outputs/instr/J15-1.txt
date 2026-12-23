@@ -1,0 +1,44 @@
+**Readings of each phrase**
+
+- "The window ... both included": 1 February and 31 May both count (rule 1). No other reading is left open.
+- "every 3 weeks on Wednesday, starting Wednesday 24 February" (A): could mean the start date counts, or that the first date is 3 weeks later. Rule 5 settles it: the start date counts, then every 21 days.
+- "every 2 weeks on Wednesday, starting Wednesday 3 February" (B): the same two readings. Rule 5: the start date counts, then every 14 days.
+- "every 5 days, starting Monday 8 February" (C): could mean calendar days or working days, with or without the start date. Rule 6 settles it: calendar days, start date included. C has no dates before 8 February.
+- "both fall": the same calendar day (rule 10), not the same week.
+- "not working days": Saturday, Sunday or a date on the sheet's holiday list (rules 2 and 3). A date is not moved off a holiday (rule 11).
+- R7 "in total": could mean distinct dates or the sum of two counts. The question settles it: the sum, with a date shared by all three counted twice.
+- R8 "either ... or": the earliest date in the two groups taken together. "A date of C that is not a working day" applies the working-day test to C only, not to the B and A dates.
+
+**What is missing:** nothing. The stated weekdays of the three start dates and of the window's two ends match the 2027 calendar.
+
+**Answers**
+
+R1: 2027-02-24, 2027-03-17, 2027-04-07, 2027-04-28, 2027-05-19
+R2: 2027-02-03, 2027-02-17, 2027-03-03, 2027-03-17, 2027-03-31, 2027-04-14, 2027-04-28, 2027-05-12, 2027-05-26
+R3: 2027-02-08, 2027-02-13, 2027-02-18, 2027-02-23, 2027-02-28, 2027-03-05, 2027-03-10, 2027-03-15, 2027-03-20, 2027-03-25, 2027-03-30, 2027-04-04, 2027-04-09, 2027-04-14, 2027-04-19, 2027-04-24, 2027-04-29, 2027-05-04, 2027-05-09, 2027-05-14, 2027-05-19, 2027-05-24, 2027-05-29
+R4: 2027-03-17, 2027-04-28
+R5: 2027-04-14
+R6: none
+R7: 3
+R8: 2027-02-13
+
+**Check by a second method**
+
+- Series: I first stepped forward from each start date. I then numbered every day of the window from the month lengths and kept those whose distance from the start divides exactly by 21, 14 or 5. Both methods gave the same lists (5, 9 and 23 dates).
+- R4: A and B can only meet every 42 days. 17 March + 42 = 28 April, and the next is 9 June, outside the window.
+- R5: B and C can only meet every 70 days. 14 April is one; 70 days earlier is 3 February, before C starts, and 70 days later is 23 June, outside the window.
+- R6: every date of A is a Wednesday, and no holiday on the list between February and May is a Wednesday (all four are Mondays).
+- R8: the dates of C that are not working days are 13 February, 28 February, 20 March, 4 April, 24 April, 9 May and 29 May, all weekend days. The first is Saturday 13 February, earlier than the first B and A date, 17 March.
+
+**What each answer rests on** (all rest on the window)
+
+- R1: A
+- R2: B
+- R3: C
+- R4: A, B
+- R5: B, C
+- R6: A, holiday list
+- R7: R4 and R5, so A, B, C
+- R8: R4, C and the holiday list, so A, B, C, holiday list
+
+If A changes, redo R1, R4, R6, R7, R8. If B changes, redo R2, R4, R5, R7, R8. If C changes, redo R3, R5, R7, R8. If the holiday list changes, redo R6 and R8.

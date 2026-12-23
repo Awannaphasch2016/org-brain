@@ -1,0 +1,50 @@
+Readings of each phrase (the reading used is marked "used", with the sheet rule that settles it)
+
+- "The window is 1 January to 30 June 2027": (a) both end days count - used (rule 1); (b) an end day is left out. No series has a date on 1 January or 30 June, so (b) would change nothing.
+- A, "every 2 weeks on Friday, starting Friday 8 January 2027": (a) 8 January itself, then every 14 days - used (rule 5); (b) the first date is 14 days after the start, 22 January; (c) twice a week. 8 January 2027 is a Friday, so the start date and the weekday agree.
+- B, "day 19 of each month": (a) the date numbered 19 in every month of the window - used (rule 8); (b) the 19th working day of the month.
+- C, "the second Friday of each month": (a) the Friday on days 8 to 14 - used (rule 7); (b) the Friday of the month's second calendar week.
+- "both fall": (a) the same calendar day - used (rule 10); (b) the same week.
+- "not working days": (a) Saturday, Sunday or a date on the sheet's holiday list - used (rules 2 and 3); (b) weekends only; (c) some other public holiday calendar. A holiday never moves a series date (rule 11).
+- R7, "in total": (a) the count for A with C plus the count for A with B, a date in all three counting twice - used (stated in the question); (b) distinct dates. No date is in all three here, so both give the same number.
+- R8, "either ... or ...": (a) the earliest date that meets at least one of the two conditions - used; (b) exactly one of them. The answer is the same under both.
+
+Missing: nothing. The sheet and the message settle every phrase needed.
+
+Answers
+
+R1: 2027-01-08, 2027-01-22, 2027-02-05, 2027-02-19, 2027-03-05, 2027-03-19, 2027-04-02, 2027-04-16, 2027-04-30, 2027-05-14, 2027-05-28, 2027-06-11, 2027-06-25
+R2: 2027-01-19, 2027-02-19, 2027-03-19, 2027-04-19, 2027-05-19, 2027-06-19
+R3: 2027-01-08, 2027-02-12, 2027-03-12, 2027-04-09, 2027-05-14, 2027-06-11
+R4: 2027-01-08, 2027-05-14, 2027-06-11
+R5: 2027-02-19, 2027-03-19
+R6: none
+R7: 5
+R8: 2027-01-08
+
+Check by a second method
+
+- First method: go through every day of the window and test it against each series rule.
+- Second method: build each series directly (A by adding 14 to the day-of-year number, B month by month, C from month calendars), and work out weekdays with a separate arithmetic formula (Zeller's) instead of the calendar library.
+- Both methods gave the same dates for A, B and C, and the same working-day results for B and C. R4, R5, R7 and R8 are then derived from those checked lists.
+
+What each answer rests on
+
+- R1: series A, window.
+- R2: series B, window.
+- R3: series C, window.
+- R4: R1 and R3.
+- R5: R1 and R2.
+- R6: R3, the working-day rule and the holiday list. All six dates are Fridays and none is on the list.
+- R7: R4 (3 dates) and R5 (2 dates).
+- R8: R4 (earliest 2027-01-08), and R2 with the working-day rule and the holiday list (the only B date that is not a working day is Saturday 2027-06-19).
+
+If something changes, redo:
+
+- A: R1, R4, R5, R7, R8.
+- B: R2, R5, R7, R8.
+- C: R3, R4, R6, R7, R8.
+- Holiday list or working-day rule: R6, R8.
+- Window: all eight.
+
+Nothing has changed so far, so nothing has been redone.

@@ -1,0 +1,52 @@
+**Readings of each phrase**
+
+- "Window, both included": 1 February and 31 July both count (rule 1). No other reading is left open.
+- "Fourth Monday of each month" (A): could mean the Monday on days 22 to 28, the Monday of the fourth calendar week, or the last Monday. Rule 7 settles it: days 22 to 28.
+- "Every 3 weeks on Thursday, starting 11 February" (B): could count 11 February itself or start three weeks later. Rule 5 settles it: 11 February, then every 21 days. 11 February 2027 is a Thursday, as stated.
+- "Every 5 days, starting 14 February" (C): could mean every fifth day with the start counted, the start not counted, or five working days. Rule 6 settles it: 14 February, then every 5 calendar days. 14 February 2027 is a Sunday, as stated.
+- "Both fall": could mean the same day or the same week. Rule 10 settles it: the same calendar day.
+- "In total" (R7): could count distinct dates or add the two counts. The question settles it: add them, so a date shared by all three would count twice.
+- "Not a working day" (R8): could mean weekends only, or weekends and holidays. Rules 2 and 3 settle it: weekends and the listed holidays. Rule 11: no series is moved by a holiday.
+- "Earliest date that is either ... or ..." (R8): the earliest date in the two sets taken together.
+
+**What is missing:** nothing. The sheet and the questions settle every phrase, and no correction has been given.
+
+**Answers**
+
+R1: 2027-02-22, 2027-03-22, 2027-04-26, 2027-05-24, 2027-06-28, 2027-07-26
+R2: 2027-02-11, 2027-03-04, 2027-03-25, 2027-04-15, 2027-05-06, 2027-05-27, 2027-06-17, 2027-07-08, 2027-07-29
+R3: 2027-02-14, 2027-02-19, 2027-02-24, 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29, 2027-07-04, 2027-07-09, 2027-07-14, 2027-07-19, 2027-07-24, 2027-07-29
+R4: 2027-04-15, 2027-07-29
+R5: none
+R6: 2
+R7: 2
+R8: 2027-04-15
+
+**Second check**
+
+The first method tested every day in the window against each series' rule, in code. The second used day-of-year numbers and month calendar grids. Both gave the same dates.
+
+- B falls on day numbers 42, 63, 84, ..., 210 (multiples of 21). C falls on 45, 50, ..., 210 (multiples of 5). They meet only on multiples of 105: day 105 (15 April) and day 210 (29 July).
+- A falls on day numbers 53, 81, 116, 144, 179 and 207. None is a multiple of 5, so C and A never meet.
+- None of the six dates of A is on the holiday list, and all are Mondays, so every date of A is a working day.
+
+**What each answer rests on**
+
+- R1: series A, window.
+- R2: series B, window.
+- R3: series C, window.
+- R4: series B and C (R2, R3).
+- R5: series A and C (R1, R3).
+- R6: series B (R2).
+- R7: series A, B and C (R4, R5).
+- R8: series A, B and C (R1, R4), and the working-day rule with the holiday list.
+
+**If something changes, redo:**
+
+- A changes: R1, R5, R7, R8.
+- B changes: R2, R4, R6, R7, R8.
+- C changes: R3, R4, R5, R7, R8.
+- The holiday list changes: R8 only.
+- The window changes: all of them.
+
+Nothing has changed so far, so nothing has been redone.

@@ -1,0 +1,39 @@
+R1: 2027-03-17, 2027-03-22, 2027-03-27, 2027-04-01, 2027-04-06, 2027-04-11, 2027-04-16, 2027-04-21, 2027-04-26, 2027-05-01, 2027-05-06, 2027-05-11, 2027-05-16, 2027-05-21, 2027-05-26, 2027-05-31, 2027-06-05, 2027-06-10, 2027-06-15, 2027-06-20, 2027-06-25, 2027-06-30, 2027-07-05, 2027-07-10, 2027-07-15, 2027-07-20, 2027-07-25, 2027-07-30, 2027-08-04, 2027-08-09, 2027-08-14, 2027-08-19, 2027-08-24, 2027-08-29
+R2: 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30, 2027-07-30, 2027-08-31
+R3: 2027-03-16, 2027-04-06, 2027-04-27, 2027-05-18, 2027-06-08, 2027-06-29, 2027-07-20, 2027-08-10, 2027-08-31
+R4: 2027-08-31
+R5: 2027-04-06, 2027-07-20
+R6: 1
+R7: 3
+R8: 2027-03-27
+
+Readings of each phrase (the one used is marked; "rule" means a rule of the convention sheet)
+- "The window ... both included": 1 March and 31 August both count (used, rule 1). No other reading. This matters: 31 August is the only C and B date.
+- "every 5 days, starting Wednesday 17 March": (a) calendar days, with 17 March itself as the first date (used, rule 6); (b) every 5 working days; (c) first date 5 days after 17 March. Rule 6 excludes (b) and (c). Dates on weekends or holidays stay in the series (rule 11).
+- "the last working day of each month": (a) the last Monday to Friday that is not on the holiday list (used, rules 2, 3 and 9); (b) the last Monday to Friday, ignoring holidays; (c) the last calendar day. In May, (a) gives 28 May, while (b) and (c) give 31 May, which is a listed holiday.
+- "every 3 weeks on Tuesday, starting Tuesday 16 March": (a) 16 March and every 21 days after it (used, rule 5); (b) the third Tuesday of each month. Rule 5 excludes (b).
+- "both fall": (a) the same calendar day (used, rule 10); (b) the same week or month. Rule 10 excludes (b).
+- R7 "in total": (a) the R4 count plus the R5 count, a date shared by all three counting twice (used, stated in the question); (b) the number of distinct dates. Both give 3 here, because no date is shared by all three.
+- R8 "either ... or ...": (a) the earliest date in the two groups taken together, where "not a working day" covers weekends and listed holidays (used, rule 2); (b) "not a working day" meaning holidays only, which rule 2 excludes.
+
+What is missing: nothing. The sheet and the message settle every phrase, and the weekdays given for the start and end dates are correct for 2027.
+
+Second method: I first computed the dates by stepping through the calendar with a date library. I then recomputed A, B and C without it, testing every day of the window by day-of-year remainders (5 and 21) and a weekday formula. The three lists matched exactly. R4 to R8 are read off those lists.
+
+What each answer rests on
+- R1: A's start date and 5-day step; the window.
+- R2: B's definition; the working-day rule; the holiday list (only 31 May changes a date); the window.
+- R3: C's start date and 3-week step; the window.
+- R4: R3 and R2.
+- R5: R3 and R1.
+- R6: R2 (the one date is 2027-06-30).
+- R7: R4 and R5 (1 + 2).
+- R8: R4 (2027-08-31), R1, and the working-day rule and holiday list. 2027-03-27 is a Saturday, and the A dates before it, 17 March (Wednesday) and 22 March (Monday), are working days.
+
+What must be redone if something changes
+- A changes: R1, R5, R7, R8.
+- B changes: R2, R4, R6, R7, R8.
+- C changes: R3, R4, R5, R7, R8.
+- The holiday list or working-day rule changes: R2, R4, R6, R7, R8.
+- The window changes: all of them.
+Nothing has changed so far, so nothing has been redone.

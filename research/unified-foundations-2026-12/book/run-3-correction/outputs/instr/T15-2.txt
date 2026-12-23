@@ -1,0 +1,31 @@
+R1: STANDS
+R2: WITHDRAWN: 2027-01-21, 2027-02-18, 2027-03-18, 2027-04-15
+R3: STANDS
+R4: none
+R5: none
+R6: 2
+
+What the correction changes
+- It replaces series B from the beginning (rule 12). Only R2 rested on series B, so only R2 had to be redone.
+- R1 rests on series A and R3 on series C. Neither changed, and nor did the window.
+
+Readings of each phrase
+- "the third Thursday of each month": the Thursday on days 15 to 21 (rule 7). The other reading, the Thursday of the month's third calendar week, is ruled out by rule 7.
+- "both fall": the same calendar day is in both series (rule 10). The other reading, dates in the same week, is ruled out by rule 10.
+- "series B" in R5: the corrected series, third Thursdays (rule 12). With the old fourth Thursdays, R5 would have been 2027-02-25; that date no longer counts.
+- "fall in April 2027": dates from 1 to 30 April, both included. 30 April is the last day of the window and counts (rule 1).
+What is missing: nothing.
+
+Check by a second method
+- R2: made by taking Thursdays on days 15 to 21; checked by counting to the third Thursday in each month's calendar. Same 4 dates.
+- R4: comparing the two lists gives no common date. Second method: series C is always a Friday, and the only Fridays in series A are 2027-01-08 and 2027-04-02, neither of which is in series C.
+- R5: comparing the two lists gives no common date. Second method: series B is always a Thursday, and the only Thursday in series A is 2027-02-25, which is the fourth Thursday of February, not the third.
+- R6: the dates are 2027-04-09 and 2027-04-30. Counting on 21 days from 2027-03-19 gives the same two; the next would be 2027-05-21.
+
+What each answer rests on now
+- R1: series A, the window.
+- R2: series B as corrected, the window.
+- R3: series C, the window.
+- R4: series A and series C (R1 and R3), rule 10.
+- R5: series A and series B as corrected (R1 and the new R2), rule 10.
+- R6: series C (R3), the end of the window.

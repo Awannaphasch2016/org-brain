@@ -1,0 +1,29 @@
+**Reading of the correction**
+
+- "series D is day 9 of each month, not day 4 of each month":
+  - (a) D is day 9 in every month of the window, from the beginning;
+  - (b) D changes only from some later month on;
+  - (c) the 9th, moved if it falls on a weekend or holiday.
+  - Rules 8, 11 and 12 settle it as (a), so Saturday 9 October stays.
+- "Everything else is unchanged": one reading. A, B, C, the window and the holiday list stay as they were.
+
+Nothing is missing.
+
+**What must be redone**
+
+Only R4, because it is the only answer that rests on D. R1 rests on A, R2 on B and R3 on C, and none of those changed.
+
+**Answers**
+
+R1: STANDS
+R2: STANDS
+R3: STANDS
+R4: WITHDRAWN: 2027-07-09, 2027-08-09, 2027-09-09, 2027-10-09, 2027-11-09
+
+**Check by a second method**
+
+I got the new R4 twice, with the same result: by picking every window date with day number 9, and by starting at 9 July and adding each month's length (31, 31, 30, 31 days).
+
+**What the answers rest on now**
+
+R4 rests on the corrected D (day 9) and the window. R1, R2 and R3 rest on what they did before.

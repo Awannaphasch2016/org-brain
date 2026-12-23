@@ -1,0 +1,68 @@
+R1: 2027-03-14, 2027-03-24, 2027-04-03, 2027-04-13, 2027-04-23, 2027-05-03, 2027-05-13, 2027-05-23, 2027-06-02, 2027-06-12, 2027-06-22, 2027-07-02, 2027-07-12, 2027-07-22, 2027-08-01, 2027-08-11, 2027-08-21, 2027-08-31
+R2: 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30, 2027-07-30, 2027-08-31
+R3: 2027-03-04, 2027-03-16, 2027-03-28, 2027-04-09, 2027-04-21, 2027-05-03, 2027-05-15, 2027-05-27, 2027-06-08, 2027-06-20, 2027-07-02, 2027-07-14, 2027-07-26, 2027-08-07, 2027-08-19, 2027-08-31
+R4: 2027-08-31
+R5: 2027-08-31
+R6: 2027-03-14, 2027-04-03, 2027-05-03, 2027-05-23, 2027-06-12, 2027-08-01, 2027-08-21
+R7: 2
+R8: 2027-09-01
+
+The R8 date is one day after the window ends. See "Missing" below.
+
+**Readings of each phrase**
+
+- "every 10 days, starting 14 March" / "every 12 days, starting 4 March":
+  (a) the start date counts and the steps are calendar days; (b) the count begins after the start date; (c) the steps are working days. Rule 6 settles it as (a).
+- "the last working day of each month":
+  (a) the last Monday to Friday that is not a listed holiday; (b) the last Monday to Friday, ignoring holidays; (c) the last calendar day, moved if it is not a working day. Rules 2 and 9 settle it as (a). This matters in May: Monday 31 May is a holiday, so the date is Friday 28 May.
+- "in the window": including or excluding the end days. Rule 1 includes both, so 31 August counts.
+- "both fall": (a) the same calendar day; (b) the same week or month. Rule 10 settles it as (a).
+- "not working days" (R6): (a) weekends and listed holidays; (b) weekends only. Rule 2 settles it as (a), so Monday 3 May is included.
+- "in total" (R7): (a) add the two counts; (b) count distinct dates. The question itself settles it as (a). 31 August is shared by all three series and counts twice.
+- "the first working day after it" (R8): (a) strictly after the date; (b) the date itself could qualify. The word "after" gives (a).
+- "not a date of any series in this task" (R8): (a) A, B and C as they run on, also past the window; (b) only their dates inside the window; (c) only the other two series. I used (a). All three give the same result here, because the next dates after 31 August are 10 September (A), 30 September (B) and 12 September (C).
+- "a day already used by an earlier move" (R8): there is only one move, so this has no effect.
+
+**Missing**
+
+Nothing is needed to answer R1 to R7. For R8, neither the sheet nor the question says whether a moved event may land outside the window. Rule 1 says only dates in the window count, but R8 asks for "the first working day after it" without limiting it to the window. I took the move as unrestricted, which gives Wednesday 1 September 2027. If moves had to stay in the window, there would be no valid date and R8 would be `none`.
+
+**Check by a second method**
+
+First method: stepping through a calendar in code. Second method: day-of-year remainders and a separate weekday formula, without the calendar library. Both gave the same A, B, C, R4, R5 and R6.
+
+The shared dates can be checked by hand from the days between each series' start and each B date:
+
+| B date | Days after 14 March (A needs a multiple of 10) | Days after 4 March (C needs a multiple of 12) |
+|---|---|---|
+| 31 March | 17, no | 27, no |
+| 30 April | 47, no | 57, no |
+| 28 May | 75, no | 85, no |
+| 30 June | 108, no | 118, no |
+| 30 July | 138, no | 148, no |
+| 31 August | 170, yes | 180, yes |
+
+R6 by weekday: 14 March Sunday, 3 April Saturday, 3 May Monday (holiday), 23 May Sunday, 12 June Saturday, 1 August Sunday, 21 August Saturday.
+
+R8: 1 September is a Wednesday, is not on the holiday list, and is not a date of A, B or C.
+
+**What each answer rests on**
+
+| Answer | Rests on |
+|---|---|
+| R1 | A, window |
+| R2 | B, holiday list, window |
+| R3 | C, window |
+| R4 | R1, R2 |
+| R5 | R2, R3 |
+| R6 | R1, holiday list |
+| R7 | R4, R5 |
+| R8 | R4, all of A, B and C (also past the window), holiday list |
+
+**What to redo if something changes**
+
+- A changes: R1, R4, R6, R7, R8.
+- B changes: R2, R4, R5, R7, R8.
+- C changes: R3, R5, R7, R8. R8 is included because a moved event must avoid C dates.
+- The holiday list changes: R2, R4, R5, R6, R7, R8.
+- The window changes: all eight.

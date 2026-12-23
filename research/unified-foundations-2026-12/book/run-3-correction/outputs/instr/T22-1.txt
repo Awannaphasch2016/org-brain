@@ -1,0 +1,55 @@
+**Answers**
+
+R1: 2027-01-12, 2027-01-26, 2027-02-09, 2027-02-23, 2027-03-09, 2027-03-23, 2027-04-06, 2027-04-20, 2027-05-04, 2027-05-18
+R2: 2027-01-18, 2027-01-25, 2027-02-01, 2027-02-08, 2027-02-15, 2027-02-22, 2027-03-01, 2027-03-08, 2027-03-15, 2027-03-22, 2027-03-29, 2027-04-05, 2027-04-12, 2027-04-19, 2027-04-26, 2027-05-03, 2027-05-10, 2027-05-17, 2027-05-24, 2027-05-31
+R3: 2027-01-01, 2027-01-16, 2027-01-31, 2027-02-15, 2027-03-02, 2027-03-17, 2027-04-01, 2027-04-16, 2027-05-01, 2027-05-16, 2027-05-31
+R4: 2027-02-15, 2027-05-31
+R5: none
+R6: 2027-01-01, 2027-01-16, 2027-01-31, 2027-02-15, 2027-05-01, 2027-05-16, 2027-05-31
+
+**Readings of each phrase**
+
+- Window, "both included": 1 January and 31 May both count (rule 1). The other reading, leaving out an end date, is ruled out by the wording.
+- A, "every 2 weeks on Tuesday, starting Tuesday 12 January":
+  - 12 January, then every 14 days. Used (rule 5).
+  - The first date falls two weeks after the start, on 26 January. Not used, because rule 5 counts the start date.
+- B, "every Monday, starting Wednesday 13 January": the start date is not a Monday, so there are three readings.
+  - The first Monday on or after 13 January, which is 18 January. Used (rule 4).
+  - The Monday of that same week, 11 January. Not used, because it is before the start date.
+  - 13 January itself counts as a first date, or "Monday" is a slip for "Wednesday". Not used, because rule 4 says the start date need not be that weekday.
+- C, "every 15 days, starting Friday 1 January":
+  - 1 January, then every 15 calendar days. Used (rule 6).
+  - The first date is 16 January. Not used, because rule 6 counts the start date.
+  - Every 15 working days. Not used, because rule 6 counts plain days.
+- "both fall" (R4, R5):
+  - The same calendar day. Used (rule 10).
+  - The same week, or all dates of either series. Not used.
+- "not working days" (R6):
+  - Saturdays, Sundays and the listed holidays. Used (rules 2 and 3).
+  - Weekends only. Not used, because rule 2 also excludes holidays.
+- Holidays: no series date is moved or dropped because of one (rule 11).
+
+**What is missing:** nothing. The sheet settles every reading above, and the weekdays given in the task match the 2027 calendar.
+
+**Check by a second method**
+
+I first stepped through the calendar with date arithmetic. I then rebuilt every list from day-of-year numbers (1 January = day 1, a Friday; 31 May = day 151), without using a calendar library. All six answers matched.
+
+- A is days 12, 26, 40, ... 138 (10 dates).
+- B is days 18, 25, 32, ... 151 (20 dates).
+- C is days 1, 16, 31, ... 151 (11 dates).
+- R5: A has only Tuesdays and B has only Mondays, so they can never share a date.
+- R6, reason for each date: 1 January is a holiday (Friday), 16 January a Saturday, 31 January a Sunday, 15 February a holiday (Monday), 1 May a Saturday, 16 May a Sunday, 31 May a holiday (Monday).
+
+**What each answer rests on**
+
+All six also rest on the window.
+
+- R1: series A.
+- R2: series B.
+- R3: series C.
+- R4: series B and series C.
+- R5: series A and series B.
+- R6: series C, the working-day rule and the holiday list.
+
+So a change to A means redoing R1 and R5. A change to B means redoing R2, R4 and R5. A change to C means redoing R3, R4 and R6. A change to the holiday list means redoing R6 only. A change to the window means redoing all six.

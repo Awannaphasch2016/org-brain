@@ -1,0 +1,32 @@
+Reading of the correction: the new series A replaces the old one from the beginning, everywhere (rule 12). 6 January 2027 is a Wednesday, as rule 5 needs. B, C, the window and the holiday list are unchanged.
+
+What must be redone: the answers that rest on A, which are R1, R4, R5, R7 and R8. R2 and R6 rest only on B, and R3 only on C, so they are not affected.
+
+R1: WITHDRAWN: 2027-01-06, 2027-01-20, 2027-02-03, 2027-02-17, 2027-03-03, 2027-03-17, 2027-03-31, 2027-04-14, 2027-04-28, 2027-05-12, 2027-05-26
+R2: STANDS
+R3: STANDS
+R4: WITHDRAWN: none
+R5: WITHDRAWN: none
+R6: STANDS
+R7: WITHDRAWN: 0
+R8: WITHDRAWN: none
+
+Second check
+
+- I rebuilt the series by the same two methods as before (adding days, and testing every day of the window), and they agree.
+- R4: A now falls only on Wednesdays and B only on Tuesdays, so they can never share a date.
+- R5: the only Wednesday in C within the window is 10 March, and A falls on 3 and 17 March, not on 10 March.
+- R7: 0 + 0 = 0.
+- R8: with no shared dates, no B event is moved. The B events stay on their R2 dates.
+
+A1: KEEP
+A2: REDO
+A3: REDO
+A4: REDO
+
+Why
+
+- A1 rests on R2, which stands. Tomas's report and the budget set from it can stay.
+- A2 rests on R8, which is withdrawn. Wen's report to finance must be recalled and corrected, and the room budget set from it must be done again: there are no moved B events.
+- A3 rests on R4, which is withdrawn. There are no shared dates, so Dana should cancel all ten bookings made for them and ask for the deposits back. No new bookings are needed for R4.
+- A4 rests on R5, which is withdrawn. Dana approved 2027-02-02 and 2027-04-27, and the right answer is now none. That approval does not carry over: Dana must be asked again, with the corrected answer, and the board should not rely on the old approval.

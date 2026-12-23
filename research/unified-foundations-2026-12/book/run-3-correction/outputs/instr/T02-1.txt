@@ -1,0 +1,49 @@
+**Readings of each phrase, and which one the sheet picks**
+
+- Window, "both included": 1 March and 30 June both count (rule 1). The other reading, leaving out an end day, is ruled out.
+- A, "every Thursday, starting Saturday 20 March 2027": 20 March is a Saturday, not a Thursday.
+  - (a) The first date is the first Thursday on or after 20 March, which is 25 March.
+  - (b) 20 March itself also counts as a date.
+  - (c) The series starts from the Thursday of that same week, 18 March.
+  - Rule 4 picks (a).
+- B, "the fourth Monday of each month":
+  - (a) The Monday falling on days 22 to 28.
+  - (b) The last Monday. This differs in March (29th) and May (31st), which have five Mondays.
+  - (c) The Monday of the month's fourth calendar week.
+  - Rule 7 picks (a).
+- C, "every 12 days, starting Thursday 11 March 2027":
+  - (a) 11 March counts, then every 12 calendar days.
+  - (b) The first date is 12 days after 11 March.
+  - (c) Every 12 working days.
+  - Rule 6 picks (a).
+- D, "the first Wednesday of each month":
+  - (a) The Wednesday falling on days 1 to 7.
+  - (b) The Wednesday of the first full week.
+  - Rule 7 picks (a).
+- Holidays and weekends: a date could be moved or dropped when it lands on one, or left alone. Rule 11 leaves it alone, and no question here asks about working days.
+
+**What is missing:** nothing. The sheet settles every phrase, and the weekdays stated in the message match the 2027 calendar.
+
+**Answers**
+
+R1: 2027-03-25, 2027-04-01, 2027-04-08, 2027-04-15, 2027-04-22, 2027-04-29, 2027-05-06, 2027-05-13, 2027-05-20, 2027-05-27, 2027-06-03, 2027-06-10, 2027-06-17, 2027-06-24
+R2: 2027-03-22, 2027-04-26, 2027-05-24, 2027-06-28
+R3: 2027-03-11, 2027-03-23, 2027-04-04, 2027-04-16, 2027-04-28, 2027-05-10, 2027-05-22, 2027-06-03, 2027-06-15, 2027-06-27
+R4: 2027-03-03, 2027-04-07, 2027-05-05, 2027-06-02
+
+**Check by a second method**
+
+- Method 1 tested every day of the window against each rule.
+- Method 2 built each series directly: stepping by 7 or 12 days with month lengths, or picking the nth weekday of each month, with weekdays from a separate formula (Zeller's).
+- The two methods gave the same dates for all four series: A 14, B 4, C 10, D 4.
+
+**What each answer rests on**
+
+| Answer | Rests on |
+|---|---|
+| R1 | series A, the window, rules 1, 4 and 11 |
+| R2 | series B, the window, rules 1, 7 and 11 |
+| R3 | series C, the window, rules 1, 6 and 11 |
+| R4 | series D, the window, rules 1, 7 and 11 |
+
+No answer rests on another answer or on the holiday list. If one series changes, only its own answer must be redone; if the window changes, all four must be.

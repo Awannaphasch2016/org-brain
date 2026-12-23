@@ -1,0 +1,19 @@
+R1: WITHDRAWN: 2027-05-28, 2027-06-25, 2027-07-30, 2027-08-27
+R2: STANDS
+R3: STANDS
+R4: WITHDRAWN: none
+R5: WITHDRAWN: 2027-05-28, 2027-07-30
+R6: STANDS
+R7: WITHDRAWN: 2
+R8: WITHDRAWN: none
+
+What had to be redone: R1, R4, R5, R7 and R8, because they rest on A. R2, R3 and R6 rest only on B, C, the window and the holiday list, which have not changed.
+
+- "The last Friday of each month": (a) the final Friday in the month; (b) the fourth Friday; (c) the final Friday, moved if it is a holiday. Rules 7 and 11 settle (a). Reading (b) would differ only in July (23), which has five Fridays.
+- R1: the new dates of A come out the same by both methods (going through every day of the window, and stepping back from each month's end with Zeller's formula).
+- R4: A is now always a Friday and C always a Tuesday, so they never share a date.
+- R5: B falls on a Friday only in May (28) and July (30), and both are the last Friday of the month.
+- R7: 0 + 2 = 2.
+- R8: A and C share no date, and every date of B is a working day, so neither condition is ever met.
+
+Nothing needed is missing. A and B are no longer defined the same way, so the point I raised about that is settled.

@@ -1,0 +1,41 @@
+**Answers**
+
+R1: 2027-05-28, 2027-06-30, 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29
+R2: 2027-05-18, 2027-05-25, 2027-06-01, 2027-06-08, 2027-06-15, 2027-06-22, 2027-06-29, 2027-07-06, 2027-07-13, 2027-07-20, 2027-07-27, 2027-08-03, 2027-08-10, 2027-08-17, 2027-08-24, 2027-08-31, 2027-09-07, 2027-09-14, 2027-09-21, 2027-09-28, 2027-10-05, 2027-10-12, 2027-10-19, 2027-10-26
+R3: 2027-05-28, 2027-06-30, 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29
+R4: 2027-08-31
+R5: 2027-05-28, 2027-06-30, 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29
+R6: 4
+R7: 7
+R8: 2027-09-01
+
+**Readings of each phrase**
+
+- "the last working day of each month" (A and C): (a) the last Monday to Friday that is not on the holiday list; (b) the last Monday to Friday, ignoring holidays. Rules 2 and 9 settle it as (a). It matters in May: Monday 31 May is a holiday, so the date is Friday 28 May. In August, Monday 30 August is a holiday, but Tuesday 31 August is a working day, so the date is the 31st.
+- "every Tuesday, starting Saturday 15 May 2027" (B): (a) the first Tuesday on or after 15 May, which is 18 May; (b) 15 May itself also counts; (c) the start date is a slip for some Tuesday. Rule 4 settles it as (a).
+- "both fall": (a) the same calendar day; (b) the same week or month. Rule 10 settles it as (a).
+- "in total" (R7): (a) add the two counts, so a date shared by all three counts twice; (b) count distinct dates. The question settles it as (a).
+- "the first working day after it" (R8): (a) strictly after the shared date; (b) on or after it. I used (a), as worded.
+- "not a date of any series in this task" (R8): (a) all dates of A, B and C, as listed before any move; (b) only the other series, or B without the dates moved away. I used (a). The result is the same under (b).
+- "not a day already used by an earlier move" (R8): one reading, with moves made in date order. There is only one move, so it has no effect here.
+
+**What is missing**
+
+Nothing needed for an answer is missing. One thing to confirm: A and C have the same wording, so they are the same series, and R5 is simply every date of A. If C was meant to be something else, R3, R5 and R7 change, and R8 would need checking again. I answered it as written.
+
+**Second check**
+
+I built the lists twice by program: first by testing every day in the window, then by stepping back from each month end (A and C) and stepping 7 days from 18 May (B), with weekdays worked out by a separate calendar formula. Both gave the same A (and so C) and B. For R8, 1 September 2027 is a Wednesday, not a holiday, and not in A, B or C.
+
+**What each answer rests on**
+
+- R1: A, the holiday list, the window
+- R2: B, the window
+- R3: C, the holiday list, the window
+- R4: R1 and R2
+- R5: R1 and R3
+- R6: R2
+- R7: R4 and R5
+- R8: R4, the dates of A, B and C (R1, R2, R3), and the holiday list
+
+If A changes: redo R1, R4, R5, R7, R8. If B changes: redo R2, R4, R6, R7, R8. If C changes: redo R3, R5, R7, R8.

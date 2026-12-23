@@ -1,0 +1,48 @@
+Readings of each phrase
+
+- "The window": 1 January to 30 June 2027, with the end days either in or out. The message and sheet rule 1 both say in.
+- "The second Wednesday of each month" (A): (a) the Wednesday on days 8 to 14; (b) the Wednesday of the month's second calendar week. Rule 7 settles (a).
+- "The first Wednesday of each month" (C): (a) the Wednesday on days 1 to 7; (b) the Wednesday of the month's first full week. Rule 7 settles (a).
+- "Every 5 days, starting Thursday 7 January 2027" (B): (a) calendar days, with 7 January as the first date; (b) calendar days, with the first date 5 days later; (c) every 5 working days. Rule 6 settles (a), and rule 11 says holidays do not move a series.
+- "Both fall": (a) on the same calendar day; (b) in the same week or month. Rule 10 settles (a).
+- "Not working days": (a) weekends only; (b) weekends and the listed holidays. Rules 2 and 3 settle (b).
+- R7 "in total": (a) count each shared date once; (b) add the two counts, so a date in all three series counts twice. The question settles (b). It makes no difference here, because A and C can never share a date.
+- R8 "either ... or": the earliest date in the two lists put together. I see no other sensible reading.
+
+Missing: nothing. The sheet settles every phrase that had more than one reading, and the weekdays given (Friday 1 January, Thursday 7 January, Wednesday 30 June) are right for 2027.
+
+Answers
+
+R1: 2027-01-13, 2027-02-10, 2027-03-10, 2027-04-14, 2027-05-12, 2027-06-09
+R2: 2027-01-07, 2027-01-12, 2027-01-17, 2027-01-22, 2027-01-27, 2027-02-01, 2027-02-06, 2027-02-11, 2027-02-16, 2027-02-21, 2027-02-26, 2027-03-03, 2027-03-08, 2027-03-13, 2027-03-18, 2027-03-23, 2027-03-28, 2027-04-02, 2027-04-07, 2027-04-12, 2027-04-17, 2027-04-22, 2027-04-27, 2027-05-02, 2027-05-07, 2027-05-12, 2027-05-17, 2027-05-22, 2027-05-27, 2027-06-01, 2027-06-06, 2027-06-11, 2027-06-16, 2027-06-21, 2027-06-26
+R3: 2027-01-06, 2027-02-03, 2027-03-03, 2027-04-07, 2027-05-05, 2027-06-02
+R4: 2027-03-03, 2027-04-07
+R5: 2027-05-12
+R6: none
+R7: 3
+R8: 2027-03-03
+
+Second check
+
+I computed the dates twice. First I tested every day of the window against each rule. Then I took A and C from the month calendars, and B from day-of-year numbers (7, 12, 17, ... 177). The three lists agreed exactly. As a check on R4 and R5: every date of B has a day-of-year number that leaves remainder 2 when divided by 5. Among the twelve dates of A and C, only 3 March (day 62), 7 April (day 97) and 12 May (day 132) do.
+
+What each answer rests on
+
+- R1: series A, the window.
+- R2: series B (its start date and its step of 5 days), the window.
+- R3: series C, the window.
+- R4: R2 and R3.
+- R5: R2 and R1.
+- R6: R3 and the holiday list.
+- R7: R4 and R5.
+- R8: R4, R1 and the holiday list. No date of A is a non-working day, so the answer comes from R4.
+
+What must be redone if something changes
+
+- A changes: R1, R5, R7, R8.
+- B changes: R2, R4, R5, R7, R8.
+- C changes: R3, R4, R6, R7, R8.
+- The holiday list changes: R6, R8.
+- The window changes: all eight.
+
+Nothing has changed so far, so nothing has been redone.

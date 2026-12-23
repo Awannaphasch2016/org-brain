@@ -1,0 +1,46 @@
+**Readings**
+
+- "every 15 days, starting Monday 12 July 2027" (A): (a) 12 July counts, then every 15 calendar days; (b) counting begins 15 days after 12 July; (c) 15 working days. Sheet rule 6 settles (a). "Monday" only describes the start date; later A dates fall on other weekdays.
+- "every Thursday, starting Monday 19 July 2027" (B): (a) the first Thursday on or after 19 July, so 22 July; (b) 19 July itself also counts; (c) the weekday is an error for Monday. Rule 4 settles (a).
+- "every Monday, starting Saturday 17 July 2027" (C): the same three kinds of reading. Rule 4 settles the first Monday on or after 17 July, so 19 July. 12 July is therefore not a C date.
+- "in the window": 1 July and 30 November both count (rule 1).
+- "both fall" / "falls together": (a) the same calendar day; (b) the same week. Rule 10 settles (a).
+- "in total" (R7): (a) different dates; (b) the R4 count plus the R5 count. The question settles (b): a date shared by all three counts twice.
+- "first working day after it" (R8): strictly after the shared date, Monday to Friday, not on the holiday list (rule 2).
+- "not a date of any series in this task" (R8): (a) A, B and C, with A's original dates still blocked; (b) only C and A; (c) A's dates after the moves. I use (a), the literal reading. All three give the same result here.
+- "already used by an earlier move" (R8): moves are made in date order. There is only one move, so this has no effect.
+- Holidays do not shift or remove series dates (rule 11), so C keeps 30 August and 11 October, and B keeps 25 November.
+
+**What is missing:** nothing. The sheet and the questions settle every reading that could change an answer.
+
+**Answers**
+
+R1: 2027-07-12, 2027-07-27, 2027-08-11, 2027-08-26, 2027-09-10, 2027-09-25, 2027-10-10, 2027-10-25, 2027-11-09, 2027-11-24
+R2: 2027-07-22, 2027-07-29, 2027-08-05, 2027-08-12, 2027-08-19, 2027-08-26, 2027-09-02, 2027-09-09, 2027-09-16, 2027-09-23, 2027-09-30, 2027-10-07, 2027-10-14, 2027-10-21, 2027-10-28, 2027-11-04, 2027-11-11, 2027-11-18, 2027-11-25
+R3: 2027-07-19, 2027-07-26, 2027-08-02, 2027-08-09, 2027-08-16, 2027-08-23, 2027-08-30, 2027-09-06, 2027-09-13, 2027-09-20, 2027-09-27, 2027-10-04, 2027-10-11, 2027-10-18, 2027-10-25, 2027-11-01, 2027-11-08, 2027-11-15, 2027-11-22, 2027-11-29
+R4: 2027-10-25
+R5: none
+R6: 2
+R7: 1
+R8: 2027-10-26
+
+**Check by a second method**
+
+- I first built each series by stepping forward from its start date. I then tested every day of the window separately: for A, whether the day-of-year number minus 193 (12 July) divides by 15; for B and C, the weekday from Zeller's formula. The lists for A, B and C were identical (10, 19 and 20 dates).
+- R4: A's weekday moves on by one each step (15 = 14 + 1), so A is a Monday only every 7th date: 12 July (before C starts), then 25 October. The next would be in February 2028.
+- R5: C is always a Monday and B always a Thursday, so they can never share a day.
+- R6: 10 and 25 October.
+- R8: 26 October is a Tuesday, not a holiday, and not a date of A, B or C.
+
+**What each answer rests on**
+
+- R1: A, window
+- R2: B, window
+- R3: C, window
+- R4: C and A (R3, R1)
+- R5: C and B (R3, R2)
+- R6: A (R1)
+- R7: R4 and R5, so A, B and C
+- R8: R4, the dates of A, B and C, and the holiday list
+
+If A changes, redo R1, R4, R6, R7, R8. If B changes, redo R2, R5, R7, R8. If C changes, redo R3, R4, R5, R7, R8. If the holiday list changes, redo R8 only. If the window changes, redo everything.

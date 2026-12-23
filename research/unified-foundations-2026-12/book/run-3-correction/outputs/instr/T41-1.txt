@@ -1,0 +1,30 @@
+**Readings of each phrase**
+
+- Window, "1 January 2027 to 31 May 2027, both included": one reading, 151 days. The stated weekdays are right (1 January is a Friday, 31 May is a Monday).
+- A, "every Friday, starting Sunday 17 January 2027": 17 January is indeed a Sunday, so the start date is not itself a Friday. Possible readings:
+  - (a) every Friday on or after 17 January, so the first is 22 January;
+  - (b) the start is a slip for a Friday near it (15 or 22 January);
+  - (c) the start is a slip for the weekday, and the series is meant to be every Sunday from 17 January.
+  - Rule 4 of the sheet settles it as (a).
+- B, "the last Friday of each month": (a) the last Friday in the calendar month, whether that is the fourth or the fifth; (b) the fourth Friday. Rule 7 settles it as (a). The two differ in January and April, which have five Fridays.
+- C, "day 21 of each month": (a) the date numbered 21, whatever its weekday; (b) the 21st working day; (c) the 21st, moved if it is on a weekend or holiday. Rules 8 and 11 settle it as (a). 21 February and 21 March are Sundays and stay in the list.
+- Holidays: no question here asks about working days, so by rule 11 the holiday list plays no part.
+
+**What is missing:** nothing. The sheet settles every phrase, and all three series are fully defined.
+
+**Answers**
+
+R1: 2027-01-22, 2027-01-29, 2027-02-05, 2027-02-12, 2027-02-19, 2027-02-26, 2027-03-05, 2027-03-12, 2027-03-19, 2027-03-26, 2027-04-02, 2027-04-09, 2027-04-16, 2027-04-23, 2027-04-30, 2027-05-07, 2027-05-14, 2027-05-21, 2027-05-28
+R2: 2027-01-29, 2027-02-26, 2027-03-26, 2027-04-30, 2027-05-28
+R3: 2027-01-21, 2027-02-21, 2027-03-21, 2027-04-21, 2027-05-21
+
+**Check by a second method**
+
+I first tested every day of the window against each rule. Then I built each series again another way: A by stepping 7 days from 22 January, B from the Friday column of each month's calendar grid, C by writing day 21 for each month. The two results match for all three series (19, 5 and 5 dates). A separate weekday formula also gives Friday for every date in A and B.
+
+**What each answer rests on**
+
+- R1 rests on the window, the definition of A (Friday, start 17 January) and rule 4.
+- R2 rests on the window, the definition of B and rule 7.
+- R3 rests on the window, the definition of C and rules 8 and 11.
+- No answer rests on another answer, or on the holiday list. A change to one series means redoing only its own answer; a change to the window means redoing all three.

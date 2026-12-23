@@ -1,0 +1,31 @@
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-01-03, 2027-01-15, 2027-01-27, 2027-02-08, 2027-02-20, 2027-03-04, 2027-03-16, 2027-03-28, 2027-04-09, 2027-04-21, 2027-05-03, 2027-05-15, 2027-05-27, 2027-06-08, 2027-06-20
+R4: none
+R5: none
+R6: 2027-01-03, 2027-02-20, 2027-03-28, 2027-05-03, 2027-05-15, 2027-06-20
+
+What the correction changes
+- Series C is replaced from the beginning (rule 12), so R3 must be redone, and it is redone above. R1 rests only on series A and R2 only on series B, so neither is affected.
+- R4 and R6 are new and use the corrected series C.
+
+Readings of each phrase
+- "every 12 days, starting Sunday 3 January 2027": (a) 3 January counts, then every 12 calendar days; (b) the first date is 15 January; (c) 12 working days; (d) counted inclusively, an 11-day step; (e) the 12-day step starts only from the date of the correction. Rules 6 and 12 settle it as (a).
+- "both fall": (a) the same calendar day; (b) the same week or month. Rule 10 settles it as (a).
+- "not working days": (a) Saturdays, Sundays and the listed holidays; (b) weekends only. Rules 2 and 3 settle it as (a).
+What is missing: nothing.
+
+Why
+- R4: no date of A (6 January, 3 February, 3 March, 7 April, 5 May, 2 June) is a whole number of 12-day steps after 3 January. The remainders are 3, 7, 11, 10, 2 and 6 days.
+- R5: every A date is a Wednesday and every B date a Monday, so they can never share a day.
+- R6: 3 January, 28 March and 20 June are Sundays, 20 February and 15 May are Saturdays, and 3 May is a Monday on the holiday list. The other nine C dates are Monday to Friday and not on the list.
+
+Check by a second method: I built C by filtering every day of the window, and again from day-of-year numbers 3, 15, ..., 171. Both gave the same 15 dates. R4 was checked by comparing the lists and by the remainders above, R5 by comparing the lists and by weekday, and R6 with a separate weekday formula.
+
+What each answer rests on
+- R1: the window, series A, rules 1, 7 and 11.
+- R2: the window, series B, rules 1, 4 and 11.
+- R3: the window, corrected series C, rules 1, 6, 11 and 12.
+- R4: the window, series A and corrected series C, rules 1, 6, 7, 10, 11 and 12.
+- R5: the window, series A and B, rules 1, 4, 7, 10 and 11.
+- R6: the window, corrected series C, the holiday list, rules 1, 2, 3, 6, 11 and 12.

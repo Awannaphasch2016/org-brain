@@ -1,0 +1,40 @@
+**Readings of each phrase**
+- "The window, both included": 1 June and 30 September both count (rule 1). The other reading, end dates left out, is ruled out. It would matter, because 30 September is a date of A.
+- "every 12 days, starting Wednesday 2 June 2027": (a) 2 June counts, then every 12th calendar day; (b) the first date is 12 days after 2 June; (c) 12 working days. Rule 6 settles (a).
+- "every 3 weeks on Thursday, starting Thursday 10 June 2027": (a) 10 June, then every 21 days; (b) the Thursday of every third calendar week, which gives the same dates. Rule 5 settles (a).
+- "day 2 of each month": (a) the date numbered 2; (b) the second working day. Rule 8 settles (a), in June, July, August and September.
+- "both fall": (a) the same calendar day; (b) the same week or month. Rule 10 settles (a).
+- "fall in August 2027": dates of A from 1 to 31 August, both included.
+- Holidays and weekends: they move nothing (rule 11), and no question asks about working days.
+
+**What is missing:** nothing. The stated weekdays (1 June Tuesday, 2 June Wednesday, 10 June Thursday, 30 September Thursday) all match the 2027 calendar.
+
+**Answers**
+
+R1: 2027-06-02, 2027-06-14, 2027-06-26, 2027-07-08, 2027-07-20, 2027-08-01, 2027-08-13, 2027-08-25, 2027-09-06, 2027-09-18, 2027-09-30
+R2: 2027-06-10, 2027-07-01, 2027-07-22, 2027-08-12, 2027-09-02, 2027-09-23
+R3: 2027-06-02, 2027-07-02, 2027-08-02, 2027-09-02
+R4: none
+R5: 2027-09-02
+R6: 3
+
+**Check by a second method**
+- First method: step forward from each start date with calendar arithmetic. Second method: number the days of the window from 1 (1 June) to 122 (30 September), then keep the days that fit each series by remainder. Both gave the same lists for A, B and C.
+- R4: A falls on day numbers 2, 14, 26, ..., which all leave remainder 2 when divided by 3. B falls on 10, 31, 52, ..., which all leave remainder 1. So A and B can never share a date.
+- R5: of the four dates in C, only 2 September is a Thursday, and it is 84 days (4 x 21) after 10 June.
+- R6: the August dates of A are 1, 13 and 25 August.
+
+**What each answer rests on**
+- R1: series A, window
+- R2: series B, window
+- R3: series C, window
+- R4: series A, series B, window
+- R5: series B, series C, window
+- R6: series A, window
+
+If something changes:
+- A changes: redo R1, R4, R6.
+- B changes: redo R2, R4, R5.
+- C changes: redo R3, R5.
+- The window changes: redo all six.
+- The holiday list changes: redo nothing.

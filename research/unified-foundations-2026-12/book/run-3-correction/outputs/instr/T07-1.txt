@@ -1,0 +1,35 @@
+**Readings of each phrase**
+
+- Window "Monday 1 March 2027 to Tuesday 31 August 2027, both included": one reading. Both weekdays match the calendar.
+- A, "day 19 of each month":
+  - (a) the date numbered 19 in every month of the window. Sheet rule 8 settles on this.
+  - (b) the 19th working day of each month. Ruled out by rule 8.
+  - Some 19ths fall on a weekend (19 June is a Saturday). They stay, because series are not moved (rule 11).
+- B, "every Wednesday, starting Saturday 20 March 2027": the start date is a Saturday, not a Wednesday.
+  - (a) every Wednesday on or after 20 March, so the first is 24 March. Rule 4 settles on this.
+  - (b) 20 March itself also counts as a first date. Ruled out by rule 4.
+  - (c) the start date is a mistake for a nearby Wednesday, such as 17 March. Ruled out by rule 4, which allows a start date on another weekday.
+- C, "every 12 days, starting Monday 15 March 2027":
+  - (a) 15 March and every 12 calendar days after it. Rule 6 settles on this.
+  - (b) the first date is 12 days after the start, 27 March. Ruled out by rule 6.
+  - (c) every 12 working days. Ruled out by rule 6, which counts days.
+  - (d) 12 days left free between dates, so a step of 13. Ruled out by rule 6.
+
+**What is missing:** nothing. The sheet settles every phrase, and the weekdays given for the start dates are correct.
+
+**Answers**
+
+R1: 2027-03-19, 2027-04-19, 2027-05-19, 2027-06-19, 2027-07-19, 2027-08-19
+R2: 2027-03-24, 2027-03-31, 2027-04-07, 2027-04-14, 2027-04-21, 2027-04-28, 2027-05-05, 2027-05-12, 2027-05-19, 2027-05-26, 2027-06-02, 2027-06-09, 2027-06-16, 2027-06-23, 2027-06-30, 2027-07-07, 2027-07-14, 2027-07-21, 2027-07-28, 2027-08-04, 2027-08-11, 2027-08-18, 2027-08-25
+R3: 2027-03-15, 2027-03-27, 2027-04-08, 2027-04-20, 2027-05-02, 2027-05-14, 2027-05-26, 2027-06-07, 2027-06-19, 2027-07-01, 2027-07-13, 2027-07-25, 2027-08-06, 2027-08-18, 2027-08-30
+
+**Check by a second method**
+
+I first filtered every day of the window with a date library. I then rebuilt the series without it, using month lengths and a weekday formula for A and B, and carrying 12 days at a time across month ends for C. Both methods gave the same dates: 6 for A, 23 for B, 15 for C.
+
+**What each answer rests on**
+
+- R1: series A, the window, rules 1, 8 and 11.
+- R2: series B (weekday and start date), the window, rules 1, 4 and 11.
+- R3: series C (step and start date), the window, rules 1, 6 and 11.
+- No answer uses another answer, and none uses the holiday list. A change to one series means redoing only its own answer; a change to the window means redoing all three.

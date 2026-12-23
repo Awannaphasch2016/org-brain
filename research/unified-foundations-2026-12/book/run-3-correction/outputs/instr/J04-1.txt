@@ -1,0 +1,36 @@
+Readings of each phrase (the one used is marked)
+- "every 10 days, starting 1 April" (A): (a) the start date counts and the next is 10 days later [used, rule 6]; (b) the first event is 10 days after the start.
+- "every Wednesday, starting Sunday 11 April" (B): 11 April is a Sunday, not a Wednesday. (a) The first Wednesday on or after it, 14 April [used, rule 4]; (b) an event on 11 April itself, then Wednesdays; (c) the Wednesday of the week containing 11 April, 7 April.
+- "every 2 weeks on Wednesday, starting 7 April" (C): (a) 7 April and every 14 days after it [used, rule 5]; (b) the first event two weeks after 7 April.
+- "in the window": both end days count [used, rule 1], or they do not.
+- "both fall": the same calendar day [used, rule 10], or the same week.
+- "in total" (R7): (a) the two counts added, a date shared by all three counting twice [used, stated in the question]; (b) distinct dates only.
+- "first working day after it" (R8): strictly after the original date, Monday to Friday and not on the holiday list [used, rule 2]; or possibly the same day.
+- "not a date of any series in this task" (R8): (a) the dates of A, B and C as defined, including the original dates of moved A events [used]; (b) the A dates after the moves. Both give the same answer here.
+- "a day already used by an earlier move" (R8): moves are made in date order [used].
+
+Missing: nothing. The sheet or the question settles every reading that would change an answer.
+
+Answers
+R1: 2027-04-01, 2027-04-11, 2027-04-21, 2027-05-01, 2027-05-11, 2027-05-21, 2027-05-31, 2027-06-10, 2027-06-20, 2027-06-30, 2027-07-10, 2027-07-20, 2027-07-30, 2027-08-09, 2027-08-19, 2027-08-29
+R2: 2027-04-14, 2027-04-21, 2027-04-28, 2027-05-05, 2027-05-12, 2027-05-19, 2027-05-26, 2027-06-02, 2027-06-09, 2027-06-16, 2027-06-23, 2027-06-30, 2027-07-07, 2027-07-14, 2027-07-21, 2027-07-28, 2027-08-04, 2027-08-11, 2027-08-18, 2027-08-25
+R3: 2027-04-07, 2027-04-21, 2027-05-05, 2027-05-19, 2027-06-02, 2027-06-16, 2027-06-30, 2027-07-14, 2027-07-28, 2027-08-11, 2027-08-25
+R4: 2027-04-21, 2027-06-30
+R5: 2027-04-21, 2027-05-05, 2027-05-19, 2027-06-02, 2027-06-16, 2027-06-30, 2027-07-14, 2027-07-28, 2027-08-11, 2027-08-25
+R6: 3
+R7: 12
+R8: 2027-04-22, 2027-07-01
+
+Check by a second method
+- Method 1 stepped each series forward from its first date. Method 2 tested every day of the window: A by day-of-year (remainder 1 on division by 10), B and C by the Wednesday column of the month calendars, with C also by day-of-year (remainder 13 on division by 14). The lists for R1 to R5 are identical: 16 A dates, 20 B dates, 11 C dates.
+- R6: 9, 19 and 29 August. R7: 2 + 10 = 12.
+- R8: 22 April and 1 July are both Thursdays, not holidays, and not dates of A, B or C.
+
+What each answer rests on
+- R1: A. R2: B. R3: C. (Each also on the window.)
+- R4: A and C (R1, R3).
+- R5: B and C (R2, R3).
+- R6: A (R1).
+- R7: A, B and C (R4, R5).
+- R8: A and C for which events move (R4); A, B and C for which days are barred; the holiday list and the working-day rule.
+So a change to A means redoing R1, R4, R6, R7, R8; to B: R2, R5, R7, R8; to C: R3, R4, R5, R7, R8; to the holiday list: R8; to the window: all.

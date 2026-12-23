@@ -1,0 +1,16 @@
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-01-01, 2027-01-13, 2027-01-25, 2027-02-06, 2027-02-18, 2027-03-02, 2027-03-14, 2027-03-26, 2027-04-07, 2027-04-19, 2027-05-01, 2027-05-13, 2027-05-25
+R4: WITHDRAWN: 2027-01-25, 2027-04-19
+R5: STANDS
+R6: WITHDRAWN: 2027-01-01, 2027-02-06, 2027-03-14, 2027-05-01
+
+**What had to be redone:** R3, R4 and R6, because they rest on series C. R1 rests only on series A, R2 only on series B, and R5 on A and B, so the correction does not touch them.
+
+**Reading of the correction:** series C is now 1 January and every 12 calendar days after it, with the start date counted (rule 6). It replaces the old series C from the beginning (rule 12). Nothing is missing.
+
+**Check by a second method:** I redid the three answers with date arithmetic and again from day-of-year numbers, and both gave the same lists.
+
+- C is now days 1, 13, 25, ... 145 of the year (13 dates). The next would be day 157, after the window ends on day 151.
+- R4: the only Mondays in the new series C are 25 January and 19 April, and both are in series B.
+- R6, reason for each date: 1 January is a holiday (Friday), 6 February a Saturday, 14 March a Sunday, 1 May a Saturday. No other date in the new series C is a weekend day or a listed holiday.

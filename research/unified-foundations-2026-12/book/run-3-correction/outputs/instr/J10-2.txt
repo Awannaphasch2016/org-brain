@@ -1,0 +1,31 @@
+R1: STANDS
+R2: WITHDRAWN: 2027-07-22, 2027-08-12, 2027-09-02, 2027-09-23, 2027-10-14
+R3: STANDS
+R4: WITHDRAWN: none
+R5: WITHDRAWN: none
+R6: STANDS
+R7: WITHDRAWN: 0
+R8: WITHDRAWN: none
+
+A1: REDO
+A2: REDO
+A3: KEEP
+A4: KEEP
+
+**Reading of the correction:** it replaces series B from its beginning (rule 12): 22 July 2027 and every 21 days after it. Series A, series C, the window and the holiday list are unchanged. Nothing is missing.
+
+**Why each answer stands or falls**
+- R1, R3 and R6 do not use series B, so they stand.
+- R2 is the list of B, so all its dates change.
+- R4: none of the new B dates is a date of A (30 July, 31 August, 30 September, 29 October).
+- R5: none of the new B dates is a date of C. The nearest miss is 2 September for B against 3 September for C.
+- R7 is R4 plus R5: 0 + 0 = 0.
+- R8: B and A no longer share a date, so no A event is moved. The 31 August event stays on 31 August, and the earlier move to 1 September is cancelled.
+
+**Why each action is redone or kept**
+- A1 used R2, which was wrong. Tomas should send finance the corrected dates, and the room budget must be set again from them.
+- A2 used R7, which was 2 and is now 0. Dana should send finance the corrected figure, and the room budget must be set again from it.
+- A3 used R1, which stands, so the invitations are right.
+- A4 used R6, which stands (one date, 31 August), so the booking and deposit are right.
+
+**Check:** I recomputed the new B by stepping through calendar dates and again by day counts from 22 July divided by 21. The two lists matched.

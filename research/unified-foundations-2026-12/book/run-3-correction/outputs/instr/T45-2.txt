@@ -1,0 +1,20 @@
+R1: WITHDRAWN: 2027-01-11, 2027-01-26, 2027-02-10, 2027-02-25, 2027-03-12, 2027-03-27, 2027-04-11, 2027-04-26, 2027-05-11, 2027-05-26, 2027-06-10, 2027-06-25
+R2: STANDS
+R3: STANDS
+R4: WITHDRAWN: 2027-01-26, 2027-05-11
+R5: WITHDRAWN: none
+R6: STANDS
+R7: WITHDRAWN: 2
+R8: WITHDRAWN: 2027-01-27, 2027-05-12
+
+What had to be redone: everything that rests on series A, which is R1, R4, R5, R7 and R8. R2, R3 and R6 rest only on series B, series C, the window and the holiday list, none of which changed.
+
+How I read the correction: "every 15 days" replaces "every 10 days" from the beginning (rule 12). The first date is still 11 January, and later dates fall every 15 calendar days after it. Nothing is missing.
+
+What the redone answers rest on
+- R4: the new A dates that are Tuesdays in series B. 2 March is no longer an A date, 26 January now is, and 11 May still is.
+- R5: 21 May is no longer an A date, and no other third Friday is one.
+- R7: 2 dates from R4 plus 0 from R5.
+- R8: 26 January moves to Wednesday 27 January, and 11 May moves to Wednesday 12 May. Each is a working day, in no series, and not already used. The move from 2 March to 3 March is dropped, because A and B no longer meet on 2 March.
+
+Second check: I rebuilt all three series by testing every day of the year separately, and the lists match the ones made by stepping forward from the start dates.

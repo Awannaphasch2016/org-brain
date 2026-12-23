@@ -1,0 +1,17 @@
+**Reading of the correction:** "every 3 weeks on Monday, starting Monday 14 June 2027" means 14 June, then every 21 days (rule 5). It replaces series B from the beginning, everywhere (rule 12). 14 June 2027 is a Monday, so nothing is missing. One new B date, 5 July, is on the holiday list, but holidays do not move a series (rule 11), so it stays.
+
+**What must be redone:** R2, R4 and R5, because they rest on series B. R1, R3 and R6 rest only on series A, series C and the window, which have not changed.
+
+R1: STANDS
+R2: WITHDRAWN: 2027-06-14, 2027-07-05, 2027-07-26, 2027-08-16, 2027-09-06, 2027-09-27
+R3: STANDS
+R4: WITHDRAWN: 2027-06-14, 2027-09-06
+R5: WITHDRAWN: none
+R6: STANDS
+
+**Check by a second method**
+- R2: stepping 21 days from 14 June, and numbering the days of the window from 1 (1 June) and keeping 14, 35, 56, 77, 98 and 119, give the same six dates. The next one, 18 October, is outside the window.
+- R4: A repeats every 12 days and B every 21, so once they meet they meet again every 84 days. They meet on 14 June, then on 6 September; the next, 29 November, is outside the window.
+- R5: the dates in C are 2 June (Wednesday), 2 July (Friday), 2 August (Monday) and 2 September (Thursday). Only 2 August is a Monday, and it falls between the B dates 26 July and 16 August, so there is no common date.
+
+**What each answer rests on now:** unchanged, except that R2, R4 and R5 now rest on the corrected series B.

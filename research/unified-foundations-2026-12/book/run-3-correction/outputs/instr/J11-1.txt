@@ -1,0 +1,44 @@
+**Readings of each phrase** (the one used is marked; "rule" means a rule of the convention sheet)
+
+- "The window ... both included": 1 January and 31 May both count. Used (rule 1). No other reading seen.
+- A, "every 15 days, starting Thursday 14 January 2027": (a) 14 January is itself the first date, then every 15 calendar days. Used (rule 6). (b) The first date is 15 days after 14 January. (c) 15 working days. Rule 6 excludes (b) and (c). 14 January 2027 is a Thursday, as stated.
+- B, "the first Thursday of each month": (a) the Thursday on days 1 to 7. Used (rule 7). (b) The Thursday of the first full week. Excluded by rule 7.
+- C, "every Thursday, starting Saturday 2 January 2027": the start date is not a Thursday. (a) Every Thursday on or after 2 January, so the first is 7 January. Used (rule 4). (b) 2 January itself also counts as a date. (c) The start date is a mistake for a Thursday. Rule 4 excludes (b) and makes (c) unnecessary. 2 January 2027 is a Saturday, as stated.
+- "Both fall": (a) the same calendar day. Used (rule 10). (b) The same week. Excluded by rule 10.
+- "Not working days" (R6): Saturdays, Sundays and the dates on the sheet's holiday list, and no other holidays (rules 2 and 3).
+- "In total" (R7): (a) add the two counts, a date shared by all three counting twice. Used (the question says so). (b) Count distinct dates. Here both give 7, because no date is shared by all three.
+- "The first working day after it" (R8): (a) strictly after the B date. Used. (b) The B date itself could count. Excluded by "after".
+- "Not a date of any series in this task" (R8): (a) the dates of A, B and C as defined, before any move. Used. (b) The B dates that have been moved away become free again. Both give the same result here, because every new date is a Friday and every B date is a Thursday.
+- "Not a day already used by an earlier move" (R8): moves are taken in date order. Used. No two moves compete for a day here, so the order makes no difference.
+
+**What is missing:** nothing that is needed. The sheet and the questions settle every phrase. The questions do not say whether a moved event may land after 31 May, but none does.
+
+**Answers**
+
+R1: 2027-01-14, 2027-01-29, 2027-02-13, 2027-02-28, 2027-03-15, 2027-03-30, 2027-04-14, 2027-04-29, 2027-05-14, 2027-05-29
+R2: 2027-01-07, 2027-02-04, 2027-03-04, 2027-04-01, 2027-05-06
+R3: 2027-01-07, 2027-01-14, 2027-01-21, 2027-01-28, 2027-02-04, 2027-02-11, 2027-02-18, 2027-02-25, 2027-03-04, 2027-03-11, 2027-03-18, 2027-03-25, 2027-04-01, 2027-04-08, 2027-04-15, 2027-04-22, 2027-04-29, 2027-05-06, 2027-05-13, 2027-05-20, 2027-05-27
+R4: 2027-01-07, 2027-02-04, 2027-03-04, 2027-04-01, 2027-05-06
+R5: 2027-01-14, 2027-04-29
+R6: none
+R7: 7
+R8: 2027-01-08, 2027-02-05, 2027-03-05, 2027-04-02, 2027-05-07
+
+**Second method**
+
+I built each series twice by program. The first way tested every day of the window against the series' rule. The second way stepped forward 15 days at a time for A, and read the Thursdays off a month calendar for B and C. The two gave identical lists for all three series.
+R5 also checks by arithmetic: A falls on a Thursday only every 7 × 15 = 105 days, and 14 January + 105 days = 29 April; the next would be 12 August, outside the window.
+R7 is 5 (from R4) + 2 (from R5).
+
+**What each answer rests on**
+
+- R1: series A, the window.
+- R2: series B, the window.
+- R3: series C, the window.
+- R4: series B and C (R2, R3).
+- R5: series A and C (R1, R3).
+- R6: series B (R2), the holiday list.
+- R7: R4 and R5, so all three series.
+- R8: R4, the holiday list, and the dates of all three series (a move must avoid them).
+
+So a change to A means redoing R1, R5, R7 and R8; a change to B means redoing R2, R4, R6, R7 and R8; a change to C means redoing R3, R4, R5, R7 and R8; a change to the holiday list means redoing R6 and R8; a change to the window means redoing everything.

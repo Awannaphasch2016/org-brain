@@ -1,0 +1,39 @@
+R1: 2027-07-16, 2027-08-06, 2027-08-27, 2027-09-17, 2027-10-08, 2027-10-29
+R2: 2027-07-21, 2027-07-26, 2027-07-31, 2027-08-05, 2027-08-10, 2027-08-15, 2027-08-20, 2027-08-25, 2027-08-30, 2027-09-04, 2027-09-09, 2027-09-14, 2027-09-19, 2027-09-24, 2027-09-29, 2027-10-04, 2027-10-09, 2027-10-14, 2027-10-19, 2027-10-24, 2027-10-29
+R3: 2027-07-12, 2027-07-19, 2027-07-26, 2027-08-02, 2027-08-09, 2027-08-16, 2027-08-23, 2027-08-30, 2027-09-06, 2027-09-13, 2027-09-20, 2027-09-27, 2027-10-04, 2027-10-11, 2027-10-18, 2027-10-25
+R4: 2027-07-26, 2027-08-30, 2027-10-04
+R5: 2027-10-29
+R6: 5
+R7: 4
+R8: 2027-07-27, 2027-08-31, 2027-10-05
+
+Readings of each phrase, and the one used
+- "every 3 weeks on Friday, starting Friday 16 July" (A): could be every 21 days from 16 July, or some other three-week cycle. Rule 5 settles it: 16 July and every 21 days after.
+- "every 5 days, starting Wednesday 21 July" (B): could mean calendar days or working days, and could count or skip the start date. Rule 6 settles it: calendar days, start date counted. Weekends and holidays stay in (rule 11).
+- "every Monday, starting Friday 9 July" (C): the start date is not a Monday. It could mean the Monday before, the Monday after, or a mistake for another weekday. Rule 4 settles it: the first Monday on or after 9 July, which is 12 July.
+- "both fall": same calendar day, or same week. Rule 10 settles it: same calendar day.
+- "in the window": both end days count (rule 1).
+- "in total" (R7): distinct dates, or the two counts added. The question settles it: added, with a date shared by all three counted twice. No date is shared by all three, so both readings give 4.
+- "first working day after it" (R8): strictly after the original date, Monday to Friday, not on the holiday list (rules 2 and 3).
+- "not a date of any series" (R8): could mean the series as originally listed, or as they stand after the moves. The sheet does not say. I used the original lists of A, B and C. Both readings give the same dates here, because the next day is free each time.
+- "an earlier move" (R8): moves are made in date order. No two moves compete for a day, so the order does not matter here.
+
+What is missing: nothing that changes an answer. The only point the sheet leaves open is the "date of any series" one above.
+
+Second check: I built each series by stepping forward from its start date, then again by testing every day of the window separately (day-of-year remainder for A and B, a weekday formula for C). The two methods agree on all dates.
+
+What each answer rests on
+- R1: series A. R2: series B. R3: series C. All three also rest on the window.
+- R4: R2 and R3. R5: R1 and R2. R6: R3.
+- R7: R4 and R5.
+- R8: R4 (which events move), the full lists R1, R2 and R3 (days to avoid), and the holiday list.
+  - 26 July moves to Tuesday 27 July.
+  - 30 August moves to Tuesday 31 August.
+  - 4 October moves to Tuesday 5 October.
+
+If something changes, redo:
+- A: R1, R5, R7, R8.
+- B: R2, R4, R5, R7, R8.
+- C: R3, R4, R6, R7, R8.
+- Holiday list: R8 only.
+- Window: everything.

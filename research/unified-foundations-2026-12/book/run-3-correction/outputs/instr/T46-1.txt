@@ -1,0 +1,38 @@
+Readings of each phrase
+
+- "Window 1 May to 30 September 2027, both included": one reading. Only dates from Saturday 1 May to Thursday 30 September count (rule 1). The weekdays given are correct.
+- A, "every Wednesday, starting Sunday 16 May 2027":
+  (a) every Wednesday on or after 16 May, so the first is 19 May;
+  (b) 16 May itself also counts as the first date;
+  (c) the weekday or the start date is a slip, because 16 May is a Sunday.
+  Rule 4 settles it as (a): the start date need not be that weekday.
+- B, "every 2 weeks on Friday, starting Friday 7 May 2027":
+  (a) 7 May and every 14 days after it;
+  (b) the first date comes two weeks after the start, 21 May;
+  (c) alternate Fridays counted by calendar week, or by month.
+  Rule 5 settles it as (a). 7 May is a Friday, as stated.
+- C, "every Friday, starting Monday 17 May 2027":
+  (a) every Friday on or after 17 May, so the first is 21 May;
+  (b) 17 May itself also counts;
+  (c) the weekday or the start date is a slip.
+  Rule 4 settles it as (a).
+- "List every date of series X in the window": either all dates, or only those that are not holidays. Rule 11 settles it: holidays do not move or remove dates, and no question here asks about working days.
+
+What is missing: nothing. The sheet settles every phrase, and every weekday stated in the message matches the calendar.
+
+Answers
+
+R1: 2027-05-19, 2027-05-26, 2027-06-02, 2027-06-09, 2027-06-16, 2027-06-23, 2027-06-30, 2027-07-07, 2027-07-14, 2027-07-21, 2027-07-28, 2027-08-04, 2027-08-11, 2027-08-18, 2027-08-25, 2027-09-01, 2027-09-08, 2027-09-15, 2027-09-22, 2027-09-29
+R2: 2027-05-07, 2027-05-21, 2027-06-04, 2027-06-18, 2027-07-02, 2027-07-16, 2027-07-30, 2027-08-13, 2027-08-27, 2027-09-10, 2027-09-24
+R3: 2027-05-21, 2027-05-28, 2027-06-04, 2027-06-11, 2027-06-18, 2027-06-25, 2027-07-02, 2027-07-09, 2027-07-16, 2027-07-23, 2027-07-30, 2027-08-06, 2027-08-13, 2027-08-20, 2027-08-27, 2027-09-03, 2027-09-10, 2027-09-17, 2027-09-24
+
+Check by a second method
+
+First method: go through every day of the window and keep those that fit the rule. Second method: read the Wednesday and Friday columns off the month calendars from the start date (for B, every other Friday from 7 May). Both gave the same lists: A 20 dates, B 11 dates, C 19 dates.
+
+What each answer rests on
+
+- R1: the window, series A, rules 1, 4 and 11.
+- R2: the window, series B, rules 1, 5 and 11.
+- R3: the window, series C, rules 1, 4 and 11.
+No answer rests on another series or on the holiday list. If A changes, only R1 is redone; if B, only R2; if C, only R3; if the window changes, all three.

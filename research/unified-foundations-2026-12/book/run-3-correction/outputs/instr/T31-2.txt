@@ -1,0 +1,16 @@
+R1: STANDS
+R2: WITHDRAWN: 2027-07-20, 2027-07-27, 2027-08-03, 2027-08-10, 2027-08-17, 2027-08-24, 2027-08-31, 2027-09-07, 2027-09-14, 2027-09-21, 2027-09-28, 2027-10-05, 2027-10-12, 2027-10-19, 2027-10-26
+R3: STANDS
+R4: WITHDRAWN: 2027-08-31
+R5: WITHDRAWN: 2027-09-07
+R6: STANDS
+
+**Reading of the correction:** B is now every Tuesday on or after Wednesday 14 July 2027, so the first is 20 July (rule 4). It replaces the old series B from the beginning, everywhere (rule 12). Nothing is missing.
+
+**What had to be redone:** R2, R4 and R5, because they rest on series B. R1 and R6 rest only on series A, and R3 only on series C, so the correction does not touch them.
+
+**Why the redone answers changed**
+- R4: A's dates are Friday 30 July, Tuesday 31 August, Thursday 30 September and Friday 29 October. Only 31 August is a Tuesday.
+- R5: C's dates are Wednesday 7 July, Saturday 7 August, Tuesday 7 September and Thursday 7 October. Only 7 September is a Tuesday.
+
+**Check by a second method:** I reran both methods with the corrected series: going through every day of the window with a calendar library, and stepping 7 days at a time from the first Tuesday with weekdays from Zeller's formula. Both give the same 15 dates for B.

@@ -1,0 +1,44 @@
+**Readings of each phrase**
+
+- **"The window is 1 June to 31 October, both included"**: one reading. Both end dates can count (rule 1). 1 June is a Tuesday and 31 October is a Sunday, as stated.
+- **A, "every 3 weeks on Wednesday, starting 2 June"**
+  - (a) 2 June, then every 21 days. The sheet picks this one (rule 5).
+  - (b) The first date falls 3 weeks after 2 June. Ruled out by rule 5.
+- **B, "every 15 days, starting 19 June"**
+  - (a) 19 June counts, then every 15 calendar days. The sheet picks this one (rule 6).
+  - (b) The first date is 15 days after 19 June. Ruled out by rule 6.
+  - (c) 15 working days, or dates moved off weekends and holidays. Ruled out by rules 6 and 11, so weekend dates stay.
+- **C, "the last Thursday of each month"**
+  - (a) The final Thursday in the month. The sheet picks this one (rule 7).
+  - (b) The fourth Thursday. This differs only in a month with five Thursdays: in the window, July (22 vs 29) and September (23 vs 30). Ruled out by rule 7.
+- **D, "the last working day of each month"**
+  - (a) The last Monday to Friday that is not on the sheet's holiday list. The sheet picks this one (rules 2, 3 and 9).
+  - (b) The last weekday, ignoring holidays. This gives the same dates here, because no month in the window ends on a listed holiday.
+
+**Missing:** nothing. The sheet settles every phrase, and all four series have a start date or a monthly rule.
+
+**Answers**
+
+R1: 2027-06-02, 2027-06-23, 2027-07-14, 2027-08-04, 2027-08-25, 2027-09-15, 2027-10-06, 2027-10-27
+R2: 2027-06-19, 2027-07-04, 2027-07-19, 2027-08-03, 2027-08-18, 2027-09-02, 2027-09-17, 2027-10-02, 2027-10-17
+R3: 2027-06-24, 2027-07-29, 2027-08-26, 2027-09-30, 2027-10-28
+R4: 2027-06-30, 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29
+
+**Check by a second method**
+
+I worked out every list twice in code, and the two methods agreed on all four.
+
+- **A and B:** first by adding 21 or 15 days at a time, then by testing every day of the window by its day number in the year (A starts at day 153, B at day 170).
+- **C:** first by stepping back from the month end to a Thursday, then by reading the Thursday column of each month's calendar.
+- **D:** first by stepping back from the month end to a working day, then by finding the working day in each month with no later one.
+
+**What each answer rests on**
+
+| Answer | Rests on |
+|---|---|
+| R1 | Series A, the window, rule 5 |
+| R2 | Series B, the window, rule 6 |
+| R3 | Series C, the window, rule 7 |
+| R4 | Series D, the window, rules 2 and 9, the holiday list (rule 3) |
+
+No answer uses another answer. A change to one series means redoing only its own line, a change to the holiday list means redoing only R4, and a change to the window means redoing all four.

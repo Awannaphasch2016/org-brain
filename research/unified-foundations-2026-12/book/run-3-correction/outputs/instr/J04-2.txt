@@ -1,0 +1,23 @@
+What changed: series C is now every 14 days from Thursday 8 April 2027. This replaces the old series C from the beginning (rule 12). R3, R4, R5, R7 and R8 rest on C, so I redid them. R1, R2 and R6 rest only on A, B and the window, so they are untouched.
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-04-08, 2027-04-22, 2027-05-06, 2027-05-20, 2027-06-03, 2027-06-17, 2027-07-01, 2027-07-15, 2027-07-29, 2027-08-12, 2027-08-26
+R4: WITHDRAWN: none
+R5: WITHDRAWN: none
+R6: STANDS
+R7: WITHDRAWN: 0
+R8: WITHDRAWN: none
+
+A1: REDO
+A2: KEEP
+A3: KEEP
+A4: REDO
+
+Why, for the actions
+- A1 rests on R5, which went from 10 dates to none. Finance needs the corrected answer, and the room budget Tomas set from it must be redone.
+- A2 rests on R6 (9, 19 and 29 August), which depends only on A.
+- A3 rests on R2, which depends only on B.
+- A4 rests on R4, which went from 2 dates to none. The rooms booked for 2027-04-21 and 2027-06-30 should be cancelled and the deposits recovered where possible.
+
+Check by a second method: I built the new C by stepping 14 days from 8 April, and again from the Thursday column of the month calendars with day-of-year. The two lists are identical (11 dates). None of them is an A date (day-of-year with remainder 1 on division by 10). None is a B date, because C is now always a Thursday and B always a Wednesday. So R7 is 0 + 0 = 0, and with no shared A and C date, no A event moves in R8.

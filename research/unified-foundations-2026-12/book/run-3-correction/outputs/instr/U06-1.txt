@@ -1,0 +1,51 @@
+Readings of each phrase
+
+- Window: Monday 1 February to Wednesday 30 June 2027, both days included (sheet rule 1).
+- A, "the second Monday of each month": the Monday that falls on days 8 to 14 (rule 7). It could also be read as the Monday of the second calendar week; rule 7 rules that out.
+- B, "every Thursday, starting Tuesday 16 February 2027": the start date is a Tuesday, not a Thursday. Three readings are possible: the first Thursday on or after it (18 February), the Thursday of the week before (11 February), or a typing error in the weekday or the date. Rule 4 settles it: the first date is Thursday 18 February.
+- C, "every 3 weeks on Thursday, starting Thursday 11 February 2027": 11 February and every 21 days after it (rule 5). 11 February 2027 is a Thursday, so the start date agrees with the weekday.
+- "Both fall": the same calendar day is in both series (rule 10), not merely the same week.
+- R7, "in total": the C-and-B count plus the C-and-A count, with a date shared by all three counted twice, as the question says.
+- R8, "not a working day": a Saturday, a Sunday or a date on the sheet's holiday list (rules 2 and 3). "Either ... or" takes the earliest date from the two groups together.
+- Holidays move no series (rule 11). They matter only in R8.
+
+What is missing: nothing. The one oddity, B's Tuesday start date, is settled by rule 4.
+
+Answers
+
+R1: 2027-02-08, 2027-03-08, 2027-04-12, 2027-05-10, 2027-06-14
+R2: 2027-02-18, 2027-02-25, 2027-03-04, 2027-03-11, 2027-03-18, 2027-03-25, 2027-04-01, 2027-04-08, 2027-04-15, 2027-04-22, 2027-04-29, 2027-05-06, 2027-05-13, 2027-05-20, 2027-05-27, 2027-06-03, 2027-06-10, 2027-06-17, 2027-06-24
+R3: 2027-02-11, 2027-03-04, 2027-03-25, 2027-04-15, 2027-05-06, 2027-05-27, 2027-06-17
+R4: 2027-03-04, 2027-03-25, 2027-04-15, 2027-05-06, 2027-05-27, 2027-06-17
+R5: none
+R6: 4
+R7: 6
+R8: 2027-03-04
+
+Check by a second method
+
+- First method: a script tested every day of the window against each series' rule.
+- Second method: A and B were read off month grids, and C was compared with a list of dates written out by hand. The weekday of every date was also checked with a separate weekday formula. Both methods gave the same dates.
+- R5 also follows without a list: C is always a Thursday and A is always a Monday, so they can never meet.
+- R4 also follows without a list: every C date is a Thursday, so B contains all of them from 18 February on. Only 11 February drops out, because it is before B starts.
+
+What each answer rests on
+
+- R1: A, the window.
+- R2: B (including its start date), the window.
+- R3: C (including its start date), the window.
+- R4: R2 and R3, so B, C and the window.
+- R5: R1 and R3, so A, C and the window.
+- R6: R2, so B; the dates counted are 6, 13, 20 and 27 May.
+- R7: R4 and R5, so A, B, C and the window; 6 + 0 = 6.
+- R8: R4, R1 and the holiday list, so A, B, C, the window and the holidays. No date of A is a holiday or a weekend day, so the answer is the first date of R4.
+
+If something changes, redo:
+
+- A changes: R1, R5, R7, R8.
+- B changes: R2, R4, R6, R7, R8.
+- C changes: R3, R4, R5, R7, R8.
+- The holiday list changes: R8 only.
+- The window changes: all eight.
+
+Nothing has changed so far, so nothing needs redoing.

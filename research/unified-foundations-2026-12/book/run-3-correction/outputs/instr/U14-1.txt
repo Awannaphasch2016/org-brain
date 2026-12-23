@@ -1,0 +1,49 @@
+Readings of each phrase
+
+- Window: 1 March to 31 August 2027, both days included (sheet rule 1). One reading.
+- "every Wednesday, starting Wednesday 10 March 2027" (A): 10 March, then every 7 days (rule 4). 3 March is before the start, so it is out.
+- "every 15 days, starting Monday 1 March 2027" (B): this could mean that 1 March is day 0 and counts, that the first date is 15 days later, or that day 1 counts so the step is 14 days. Rule 6 settles it: 1 March counts and the step is 15 days. Weekends and holidays are not skipped (rule 11).
+- "every 2 weeks on Friday, starting Friday 12 March 2027" (C): 12 March, then every 14 days (rule 5).
+- "both fall": the same calendar day (rule 10). It could loosely mean the same week; the sheet rules that out.
+- "not working days" (R6): a Saturday, a Sunday or a listed holiday (rules 2 and 3). Real-life holidays that are not on the list, such as Good Friday, 26 March 2027, do not count.
+- "in total" (R7): the R4 count plus the R5 count; a date shared by all three series would count twice. There is no such date, so counting it once gives the same number.
+- "first working day after it" (R8): strictly after the shared date, not the date itself.
+- "not a date of any series in this task" (R8): could mean the original dates of A, B and C, or the dates left once C has moved. Both give the same result here.
+- "a day already used by an earlier move" (R8): has no effect, because there is only one move.
+
+What is missing: nothing that changes an answer. The task does not say whether a new date in R8 may fall after the window, but the only new date falls inside it.
+
+Answers
+
+R1: 2027-03-10, 2027-03-17, 2027-03-24, 2027-03-31, 2027-04-07, 2027-04-14, 2027-04-21, 2027-04-28, 2027-05-05, 2027-05-12, 2027-05-19, 2027-05-26, 2027-06-02, 2027-06-09, 2027-06-16, 2027-06-23, 2027-06-30, 2027-07-07, 2027-07-14, 2027-07-21, 2027-07-28, 2027-08-04, 2027-08-11, 2027-08-18, 2027-08-25
+R2: 2027-03-01, 2027-03-16, 2027-03-31, 2027-04-15, 2027-04-30, 2027-05-15, 2027-05-30, 2027-06-14, 2027-06-29, 2027-07-14, 2027-07-29, 2027-08-13, 2027-08-28
+R3: 2027-03-12, 2027-03-26, 2027-04-09, 2027-04-23, 2027-05-07, 2027-05-21, 2027-06-04, 2027-06-18, 2027-07-02, 2027-07-16, 2027-07-30, 2027-08-13, 2027-08-27
+R4: 2027-08-13
+R5: 2027-03-31, 2027-07-14
+R6: none
+R7: 3
+R8: 2027-08-16
+
+Check by a second method
+
+I built each series by stepping forward from its start date. I then went through every day of the window separately, using day-of-year numbers and a weekday formula instead of the calendar library. Both methods gave the same lists for A (25 dates), B (13) and C (13).
+For R8: Friday 13 August moves past Saturday 14 and Sunday 15 to Monday 16 August, which is not a holiday and not a date of A, B or C.
+
+What each answer rests on
+
+- R1: series A, window.
+- R2: series B, window.
+- R3: series C, window.
+- R4: R2 and R3 (B, C, window).
+- R5: R1 and R2 (A, B, window).
+- R6: R3 and the holiday list (C, window, holidays).
+- R7: R4 and R5 (A, B, C, window).
+- R8: R4, the dates of all three series, and the holiday list (A, B, C, window, holidays).
+
+If something changes, this must be redone:
+- A changes: R1, R5, R7, R8.
+- B changes: R2, R4, R5, R7, R8.
+- C changes: R3, R4, R6, R7, R8.
+- The holiday list changes: R6, R8.
+- The window changes: all eight.
+Nothing has changed so far, so nothing has been redone.

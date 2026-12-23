@@ -1,0 +1,45 @@
+R1: 2027-06-03, 2027-07-01, 2027-08-05, 2027-09-02
+R2: 2027-06-16, 2027-07-21, 2027-08-18, 2027-09-15
+R3: 2027-06-03, 2027-07-03, 2027-08-03, 2027-09-03
+
+**Readings of each phrase**
+
+- "The window is Tuesday 1 June 2027 to Thursday 30 September 2027, both included":
+  - Only reading: both end days count (rule 1). The two weekdays named are correct for those dates.
+- "The first Thursday of each month" (A):
+  - (a) The Thursday on days 1 to 7. Rule 7 settles on this one, and I used it.
+  - (b) The Thursday of the month's first full week. If weeks start on Monday, this would give 10 June, 8 July and 9 September instead of 3 June, 1 July and 2 September. August would not change.
+  - (c) The first Thursday that is a working day. No date changes, as none of the four is a holiday.
+- "The third Wednesday of each month" (B):
+  - (a) The Wednesday on days 15 to 21. Rule 7 settles on this one, and I used it.
+  - (b) The Wednesday of the month's third full week. If weeks start on Monday, this would give 23 June and 22 September instead of 16 June and 15 September. July and August would not change.
+- "Day 3 of each month" (C):
+  - (a) The date numbered 3, whatever its weekday. Rule 8 settles on this one, and I used it.
+  - (b) The third working day of the month. Rule 8 rules this out.
+  - (c) The 3rd, moved if it is not a working day. Rule 11 rules this out, so Saturday 3 July stays.
+- "List every date of series X in the window":
+  - Only reading: every date of that series from 1 June to 30 September, including any date it shares with another series. 3 June is in both A and C, so it is in both lists.
+
+**What is missing**
+
+Nothing. The sheet settles every phrase, and all three series are fully defined.
+
+**Check by a second method**
+
+First method: go through all 122 days of the window and keep those that match each rule. Second method: work out the weekday of the 1st of each month with a formula (Zeller's), then count forward to the date. The two agree on all 12 dates.
+
+| Month | The 1st is a | First Thursday | Third Wednesday | Day 3 |
+|---|---|---|---|---|
+| June | Tuesday | 3 | 16 | 3 |
+| July | Thursday | 1 | 21 | 3 |
+| August | Sunday | 5 | 18 | 3 |
+| September | Wednesday | 2 | 15 | 3 |
+
+**What each answer rests on**
+
+- R1: the definition of A, the window, rules 1 and 7.
+- R2: the definition of B, the window, rules 1 and 7.
+- R3: the definition of C, the window, rules 1 and 8.
+- No answer uses the holiday list or the working-day rule, and none depends on another answer.
+
+If one series changes, only its own answer must be redone. If the window changes, all three must be.

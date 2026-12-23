@@ -1,0 +1,43 @@
+Readings
+- Window: 1 May to 31 October 2027, both ends included (sheet rule 1).
+- A, "the last working day of each month": the last Monday to Friday in the month that is not on the holiday list (rules 2, 3, 9). The other reading, the last Monday to Friday ignoring holidays, would give 31 May; the sheet rules it out, because 31 May is a holiday.
+- B, "every 2 weeks on Tuesday, starting Tuesday 18 May 2027": 18 May itself, then every 14 days (rule 5). The other reading, a first date two weeks after 18 May, is ruled out by the same rule.
+- C, "day 28 of each month": the 28th of every month, kept even on a weekend or holiday (rules 8, 11). So Saturday 28 August stays.
+- "Both fall": the same calendar day (rule 10).
+- R7: the count for C with A plus the count for C with B; a date shared by all three would count twice.
+- R8, "the first working day after it": strictly after the shared date. "Not a date of any series in this task" could mean the original dates of A, B and C, or the dates of A after the move. Both give the same answer here, because the only date that differs is 28 May itself, which is before the search starts.
+- Missing: nothing. The sheet and the message settle every question.
+
+Answers
+R1: 2027-05-28, 2027-06-30, 2027-07-30, 2027-08-31, 2027-09-30, 2027-10-29
+R2: 2027-05-18, 2027-06-01, 2027-06-15, 2027-06-29, 2027-07-13, 2027-07-27, 2027-08-10, 2027-08-24, 2027-09-07, 2027-09-21, 2027-10-05, 2027-10-19
+R3: 2027-05-28, 2027-06-28, 2027-07-28, 2027-08-28, 2027-09-28, 2027-10-28
+R4: 2027-05-28
+R5: none
+R6: 1
+R7: 1
+R8: 2027-06-02
+
+How R8 was reached: from Friday 28 May, skip 29 and 30 May (weekend), 31 May (holiday) and 1 June (a date of B). Wednesday 2 June is a working day, is in no series, and is not used by an earlier move.
+
+Check by a second method
+- First method: build each series by its rule (step back from the month end for A, add 14 days for B, take the 28th for C).
+- Second method: go through every day of the window and test whether it belongs to each series, with the weekday worked out by a separate formula instead of the calendar library.
+- The two methods gave identical lists for A, B and C. R4 to R8 were worked out once, from those checked lists.
+
+What each answer rests on
+- R1: series A, the holiday list, the window.
+- R2: series B, the window.
+- R3: series C, the window.
+- R4: R1 and R3.
+- R5: R2 and R3.
+- R6: R1.
+- R7: R4 and R5.
+- R8: R4, the dates of all three series (A, B and C), and the holiday list.
+
+What must be redone if something changes
+- A changes: R1, R4, R6, R7, R8.
+- B changes: R2, R5, R7, R8.
+- C changes: R3, R4, R5, R7, R8.
+- The holiday list changes: R1, R4, R6, R7, R8.
+- The window changes: all of them.

@@ -1,0 +1,45 @@
+**Answers**
+
+R1: 2027-02-17, 2027-03-01, 2027-03-13, 2027-03-25, 2027-04-06, 2027-04-18, 2027-04-30, 2027-05-12, 2027-05-24
+R2: 2027-02-17, 2027-03-03, 2027-03-17, 2027-03-31, 2027-04-14, 2027-04-28, 2027-05-12, 2027-05-26
+R3: 2027-02-17, 2027-02-24, 2027-03-03, 2027-03-10, 2027-03-17, 2027-03-24, 2027-03-31, 2027-04-07, 2027-04-14, 2027-04-21, 2027-04-28, 2027-05-05, 2027-05-12, 2027-05-19, 2027-05-26
+R4: 2027-02-17, 2027-05-12
+R5: 2027-02-17, 2027-05-12
+R6: none
+R7: 4
+R8: 2027-02-18, 2027-05-13
+
+**Readings of each phrase, and the one used**
+
+- Window "both included": 1 February and 31 May both count (rule 1).
+- A, "every 12 days, starting 17 February": (a) the start date counts, or (b) the first date is 12 days later. Used (a), rule 6. The 12 days could also be calendar days or working days; used calendar days, since rule 6 says "that date and every N days after it".
+- B, "every 2 weeks on Wednesday, starting 17 February": (a) 17 February and every 14 days after it, or (b) Wednesdays of every other calendar week, counted from some other week. Used (a), rule 5.
+- C, "every Wednesday, starting Tuesday 16 February": (a) every Wednesday on or after the 16th, so the first is 17 February; (b) the 16th itself is the first date, then Wednesdays; (c) the weekday is a slip and the series runs on Tuesdays. Used (a), rule 4, which says the start date need not be that weekday.
+- "both fall": (a) the same calendar day, or (b) the same week. Used (a), rule 10.
+- "not working days": weekends plus the listed holidays only (rules 2 and 3).
+- R7 "in total": (a) add the two counts, so a date shared by all three counts twice, or (b) count distinct dates, which would give 2. Used (a), as the question itself says.
+- R8 "the first working day after it": "it" is the original C date, and the search starts the next day.
+- R8 "not a date of any series": (a) the original dates of A, B and C, or (b) only series other than C. Used (a). Both give the same answer here.
+- R8 "in the window": a moved date could be allowed or not allowed to land after 31 May. It does not arise here.
+
+**What is missing:** nothing that affects an answer. The sheet does not say whether a moved date may leave the window, but no move comes near its end.
+
+**Check by a second method**
+
+- First method: stepping through the calendar from each start date. Second method: day-of-year numbers and remainders (17 February is day 48), run over every day of the window. R1 to R5 came out the same.
+- A and C share a date every 84 days (the smallest multiple of both 12 and 7), and so do A and B (12 and 14). From 17 February that gives 12 May, then 4 August, which is outside the window. This confirms R4 and R5.
+- R6: the holidays in the window are 15 February (Mon), 5 April (Mon), 3 May (Mon) and 31 May (Mon). None is a Wednesday.
+- R8: 18 February and 13 May are both Thursdays, not holidays, and not dates of A, B or C.
+
+**What each answer rests on**
+
+- R1: A, window.
+- R2: B, window.
+- R3: C, window.
+- R4: R1 and R3 (so A, C, window).
+- R5: R1 and R2 (so A, B, window).
+- R6: R3 and the working-day rule with its holiday list.
+- R7: R4 and R5 (so A, B, C, window).
+- R8: R4, the dates of all three series, and the working-day rule with its holiday list.
+
+So if A changes, redo R1, R4, R5, R7, R8. If B changes, redo R2, R5, R7, R8. If C changes, redo R3, R4, R6, R7, R8. If the holiday list changes, redo R6 and R8. If the window changes, redo everything.

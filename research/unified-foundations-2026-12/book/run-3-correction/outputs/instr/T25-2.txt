@@ -1,0 +1,12 @@
+Series C changed, so the answers that rest on C must be redone: R3, R4, R5, R7 and R8. R1 rests only on A, and R2 and R6 only on B and the holiday list, so they are untouched.
+
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-06-18, 2027-07-09, 2027-07-30, 2027-08-20, 2027-09-10, 2027-10-01, 2027-10-22, 2027-11-12
+R4: WITHDRAWN: 2027-07-30
+R5: WITHDRAWN: 2027-06-18, 2027-07-30, 2027-09-10, 2027-10-22
+R6: STANDS
+R7: WITHDRAWN: 5
+R8: WITHDRAWN: 2027-07-30
+
+Check: I recomputed the new C with both methods used before (stepping from the start date, and testing every day of the window), and they agree. A and C now start on the same Friday, so they meet every 42 days from 18 June, which gives the four dates in R5. R7 is 1 (from R4) plus 4 (from R5); 30 July is shared by all three series and counts twice. For R8, no date of A is a holiday, so the date still comes from R4.

@@ -1,0 +1,12 @@
+R1: STANDS
+R2: WITHDRAWN: 2027-03-02, 2027-03-23, 2027-04-13, 2027-05-04, 2027-05-25
+R3: STANDS
+R4: STANDS
+
+What changed: series B is now every 3 weeks on Tuesday, starting Tuesday 2 March 2027. Under rule 12 this replaces the old series B from the beginning, so none of the old Friday dates remain.
+
+What had to be redone: only R2, the one answer that rests on series B. R1 rests on series A, R3 on series C and R4 on series D, together with the window and the sheet's rules, and none of those changed.
+
+Reading of the corrected phrase: 2 March 2027 is a Tuesday, it counts as the first date, and the others follow every 21 days (rule 5). None of the five dates is on the holiday list, and a holiday would not move the series anyway (rule 11). Nothing is missing.
+
+Check by a second method: I worked out the new R2 with calendar-date arithmetic and again from day-of-year numbers, and both gave the same five Tuesdays. I also ran R1, R3 and R4 again both ways, and they came out the same as before.

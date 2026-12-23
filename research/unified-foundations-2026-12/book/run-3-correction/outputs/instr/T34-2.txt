@@ -1,0 +1,10 @@
+R1: STANDS
+R2: STANDS
+R3: WITHDRAWN: 2027-01-19, 2027-02-02, 2027-02-16, 2027-03-02, 2027-03-16, 2027-03-30, 2027-04-13, 2027-04-27, 2027-05-11, 2027-05-25
+R4: STANDS
+
+**What had to be redone:** only R3, because it is the only answer that rests on series C. R1 rests on series A, R2 on series B and R4 on series D, and none of those changed. The window and the holiday list are also unchanged.
+
+**Reading of the corrected phrase:** 19 January 2027 is a Tuesday, as stated. It is the first date, and every 14 days after it follows (rule 5). The correction replaces series C from the beginning (rule 12), so none of the old Monday dates remain. Nothing is missing.
+
+**Check by a second method:** testing every day of the window with a calendar library and counting in steps of 14 on day-of-year numbers gave the same 10 dates. The next date would be 8 June, which is outside the window.

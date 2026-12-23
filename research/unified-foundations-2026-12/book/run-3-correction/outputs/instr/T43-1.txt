@@ -1,0 +1,27 @@
+**Readings of each phrase**
+
+- "The window is Monday 1 February 2027 to Monday 31 May 2027, both included". One reading: both end days count (rule 1). Both dates are Mondays, as stated.
+- "every 3 weeks on Tuesday, starting Tuesday 9 February 2027" (A). Possible readings: (a) 9 February and every 21 days after it; (b) the first date comes three weeks after 9 February; (c) the third Tuesday of each month. Rule 5 settles it as (a). 9 February 2027 is a Tuesday, as stated.
+- "every 5 days, starting Wednesday 10 February 2027" (B). Possible readings: (a) 10 February and every 5 calendar days after it; (b) the first date comes five days after 10 February; (c) every 5 working days. Rule 6 settles it as (a): the start date counts, and the days are calendar days. 10 February 2027 is a Wednesday, as stated.
+- "day 22 of each month" (C). Possible readings: (a) the date numbered 22 in every month of the window; (b) the 22nd working day of each month. Rule 8 settles it as (a).
+- "List every date of series ... in the window". Possible readings: (a) every date, including weekends and holidays; (b) only working days, or dates moved off holidays. Rule 11 settles it as (a). So 15 February and 31 May (both holidays) stay in B, and Saturday 22 May stays in C.
+
+**What is missing:** nothing. The sheet settles every phrase, and the stated weekdays match the calendar.
+
+**Answers**
+
+R1: 2027-02-09, 2027-03-02, 2027-03-23, 2027-04-13, 2027-05-04, 2027-05-25
+R2: 2027-02-10, 2027-02-15, 2027-02-20, 2027-02-25, 2027-03-02, 2027-03-07, 2027-03-12, 2027-03-17, 2027-03-22, 2027-03-27, 2027-04-01, 2027-04-06, 2027-04-11, 2027-04-16, 2027-04-21, 2027-04-26, 2027-05-01, 2027-05-06, 2027-05-11, 2027-05-16, 2027-05-21, 2027-05-26, 2027-05-31
+R3: 2027-02-22, 2027-03-22, 2027-04-22, 2027-05-22
+
+**Check by a second method**
+
+First method: step forward from each start date by calendar arithmetic. Second method: go through every day of the window, work out its weekday and day-of-year number separately, and test it against each series' rule. Both gave the same lists: 6 dates for A, 23 for B, 4 for C. The next dates after the window would be 15 June for A, 5 June for B and 22 June for C, so none is missing at the end.
+
+**What each answer rests on**
+
+- R1: the window, series A, rules 1, 5 and 11.
+- R2: the window, series B, rules 1, 6 and 11.
+- R3: the window, series C, rules 1, 8 and 11.
+
+If A, B or C changes, only the answer for that series must be redone. If the window changes, all three must be redone. A change to the holiday list affects none of them.

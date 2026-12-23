@@ -1,0 +1,21 @@
+**What must be redone**
+
+The correction replaces series B from the beginning. B is now 1 May 2027 and every 5 days after it. R2, R4, R6, R7 and R8 rest on B, so I redid them. R1, R3 and R5 rest only on A, C and the window, so they are untouched.
+
+**Answers**
+
+R1: STANDS
+R2: WITHDRAWN: 2027-05-01, 2027-05-06, 2027-05-11, 2027-05-16, 2027-05-21, 2027-05-26, 2027-05-31, 2027-06-05, 2027-06-10, 2027-06-15, 2027-06-20, 2027-06-25, 2027-06-30, 2027-07-05, 2027-07-10, 2027-07-15, 2027-07-20, 2027-07-25, 2027-07-30, 2027-08-04, 2027-08-09, 2027-08-14, 2027-08-19, 2027-08-24, 2027-08-29, 2027-09-03, 2027-09-08, 2027-09-13, 2027-09-18, 2027-09-23, 2027-09-28, 2027-10-03, 2027-10-08, 2027-10-13, 2027-10-18, 2027-10-23, 2027-10-28
+R3: STANDS
+R4: WITHDRAWN: 2027-05-31, 2027-07-05, 2027-08-09, 2027-09-13, 2027-10-18
+R5: STANDS
+R6: WITHDRAWN: 2027-05-01, 2027-05-16, 2027-05-31, 2027-06-05, 2027-06-20, 2027-07-05, 2027-07-10, 2027-07-25, 2027-08-14, 2027-08-29, 2027-09-18, 2027-10-03, 2027-10-23
+R7: WITHDRAWN: 5
+R8: WITHDRAWN: 2027-06-01, 2027-07-06, 2027-08-10, 2027-09-14, 2027-10-19
+
+**Check by a second method**
+
+- R2, R4 and R6: I redid them with day numbers (1 May = 0) and remainders, with no date library, and they matched the calendar script. A and B now meet when the day number has remainder 30 when divided by 35: days 30, 65, 100, 135 and 170.
+- R6: 31 May and 5 July are Mondays on the holiday list. The other 11 dates are Saturdays or Sundays.
+- R7: 5 + 0 = 5. B and C now share 6 May and 19 August, but no question counts that pair.
+- R8: each new date is the Tuesday after a shared Monday. None is a holiday. None is in A (Mondays) or C (Thursdays), and the next B date is always five days after the shared Monday. All five are different days, so no move blocks another.

@@ -1,0 +1,7 @@
+# corrected: B; stale by rule: R2, R5
+R1: STANDS
+R2: WITHDRAWN: 2027-01-21, 2027-02-18, 2027-03-18, 2027-04-15
+R3: STANDS
+R4: none
+R5: none
+R6: 2

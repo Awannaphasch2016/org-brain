@@ -1,0 +1,39 @@
+Readings
+- Window: 1 January to 31 May 2027, both included (rule 1).
+- "every 5 days" (A) and "every 12 days" (C): calendar days, with the start date counted. Counting working days, or leaving out the start date, would be possible readings; rule 6 excludes them.
+- "every 2 weeks on Wednesday" (B): 6 January and every 14 days after it (rule 5).
+- "both fall": the two series share the same calendar day (rule 10). In R4 and R5 a date shared by all three series would still count.
+- Holidays: no series is moved by them (rule 11). They matter only in R8.
+- R7: the R4 count plus the R5 count; a date in all three counts twice, as the question says.
+- R8: the earliest date in the combined set of (dates where A and C both fall) and (dates of B that are not working days). "In the window" applies to both parts.
+- Missing: nothing. The sheet and the message settle every phrase, and the stated weekdays of the start dates match the 2027 calendar.
+
+Answers
+R1: 2027-01-08, 2027-01-13, 2027-01-18, 2027-01-23, 2027-01-28, 2027-02-02, 2027-02-07, 2027-02-12, 2027-02-17, 2027-02-22, 2027-02-27, 2027-03-04, 2027-03-09, 2027-03-14, 2027-03-19, 2027-03-24, 2027-03-29, 2027-04-03, 2027-04-08, 2027-04-13, 2027-04-18, 2027-04-23, 2027-04-28, 2027-05-03, 2027-05-08, 2027-05-13, 2027-05-18, 2027-05-23, 2027-05-28
+R2: 2027-01-06, 2027-01-20, 2027-02-03, 2027-02-17, 2027-03-03, 2027-03-17, 2027-03-31, 2027-04-14, 2027-04-28, 2027-05-12, 2027-05-26
+R3: 2027-01-13, 2027-01-25, 2027-02-06, 2027-02-18, 2027-03-02, 2027-03-14, 2027-03-26, 2027-04-07, 2027-04-19, 2027-05-01, 2027-05-13, 2027-05-25
+R4: 2027-01-13, 2027-03-14, 2027-05-13
+R5: 2027-02-17, 2027-04-28
+R6: 2
+R7: 5
+R8: 2027-01-13
+
+Second method
+The dates were first stepped forward from each start date, then rebuilt from day-of-year numbers (A = days 8, 13, 18, ...; B = 6, 20, 34, ...; C = 13, 25, 37, ...; the window is days 1 to 151). Both gave the same lists: 29 dates of A, 11 of B, 12 of C. The shared dates also follow from the intervals: A and C meet every 60 days from day 13 (days 13, 73, 133); A and B meet every 70 days from day 48 (days 48, 118).
+
+What each answer rests on
+- R1: series A, window.
+- R2: series B, window.
+- R3: series C, window.
+- R4: R1 and R3.
+- R5: R1 and R2.
+- R6: R3 (7 and 19 April).
+- R7: R4 and R5 (3 + 2; no date is in all three).
+- R8: R4, R2 and the holiday list. Every date of B is a Wednesday and none is a listed holiday, so only the R4 dates qualify.
+
+If something changes, redo
+- A changes: R1, R4, R5, R7, R8.
+- B changes: R2, R5, R7, R8.
+- C changes: R3, R4, R6, R7, R8.
+- Holiday list changes: R8.
+- Window changes: all.

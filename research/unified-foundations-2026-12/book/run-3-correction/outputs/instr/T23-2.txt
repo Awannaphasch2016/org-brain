@@ -1,0 +1,19 @@
+R1: STANDS
+R2: WITHDRAWN: 2027-07-15, 2027-08-05, 2027-08-26, 2027-09-16, 2027-10-07, 2027-10-28
+R3: STANDS
+R4: WITHDRAWN: 2027-08-26, 2027-10-28
+R5: WITHDRAWN: none
+R6: STANDS
+R7: WITHDRAWN: 2
+R8: WITHDRAWN: 2027-08-26
+
+**Why**
+
+- **Reading of the correction:** B is now 15 July 2027 (a Thursday) and every 21 days after it, replaced from the beginning (rules 5 and 12). Nothing is missing.
+- **Redone because they rest on B:** R2, R4, R5, R7 and R8. All five changed.
+- **Not resting on B:** R1 (A only), R3 and R6 (C only). They stand.
+- **R4:** B and C are now both on Thursdays, and they share 26 August and 28 October.
+- **R5:** B is always a Thursday and A always a Tuesday, so they never share a date.
+- **R7:** 2 dates with C plus 0 with A makes 2.
+- **R8:** Every date of A is still a working day, so the earliest date comes from R4, which is 26 August.
+- **Check:** I worked out the new B dates by a day-by-day test of the window and by adding 21 days using month lengths. Both gave the same six dates.

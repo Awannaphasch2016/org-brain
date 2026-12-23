@@ -1,0 +1,42 @@
+R1: 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30, 2027-07-30
+R2: 2027-03-06, 2027-03-16, 2027-03-26, 2027-04-05, 2027-04-15, 2027-04-25, 2027-05-05, 2027-05-15, 2027-05-25, 2027-06-04, 2027-06-14, 2027-06-24, 2027-07-04, 2027-07-14, 2027-07-24
+R3: 2027-03-11, 2027-04-01, 2027-04-22, 2027-05-13, 2027-06-03, 2027-06-24, 2027-07-15
+R4: 2027-03-15, 2027-03-29, 2027-04-12, 2027-04-26, 2027-05-10, 2027-05-24, 2027-06-07, 2027-06-21, 2027-07-05, 2027-07-19
+
+**Readings of each phrase**
+
+The sheet settles every phrase that could be read more than one way.
+
+- Window, "both included": could include or exclude the end days. Used: 1 March and 31 July both count (rule 1).
+- A, "the last working day of each month":
+  - (a) the last Monday to Friday, ignoring holidays;
+  - (b) the last Monday to Friday that is not on the holiday list;
+  - (c) the month's last calendar day, only when that is a working day.
+  - Used: (b) (rules 2, 3 and 9). The choice matters in May: 31 May is a Monday but a holiday, so the date is Friday 28 May. In July, the 31st is a Saturday, so the date is Friday 30 July.
+- B, "every 10 days, starting Saturday 6 March":
+  - (a) calendar days, with 6 March as the first date;
+  - (b) calendar days, with the first date 10 days after 6 March;
+  - (c) every 10 working days.
+  - Used: (a) (rule 6).
+- C, "every 3 weeks on Thursday, starting Thursday 11 March":
+  - (a) 11 March and every 21 days after it;
+  - (b) the first date three weeks after 11 March;
+  - (c) three weeks off between dates, so every 28 days.
+  - Used: (a) (rule 5).
+- D, "every 2 weeks on Monday, starting Monday 15 March": the same three readings, with 14 days (or 21 days for the third). Used: 15 March and every 14 days after it (rule 5).
+- Dates of B, C or D that land on a holiday or weekend: could be kept, moved or dropped. Used: kept (rule 11). This affects 5 April in B and 5 July in D, both holidays, and the weekend dates in B.
+
+**Missing:** nothing. The window, start dates, intervals and holiday list are all given, and the weekdays stated in the message match the 2027 calendar.
+
+**Second method**
+
+I first worked the dates out by stepping forward from each start date (for A, stepping back from each month end). I then went through every day of the window separately, using day-of-year numbers and a weekday formula in place of the calendar library. Both methods gave the same lists: 5 dates for A, 15 for B, 7 for C and 10 for D.
+
+**What each answer rests on**
+
+- R1: series A, the window, the working-day rule and the holiday list (of the listed holidays, only 31 May changes a date).
+- R2: series B (start 6 March, step 10 days) and the window.
+- R3: series C (start 11 March, step 21 days) and the window.
+- R4: series D (start 15 March, step 14 days) and the window.
+
+No answer depends on another. A change to one series means redoing only its own answer; a change to the window means checking all four; a change to the holiday list means checking only R1.
