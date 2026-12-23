@@ -1,0 +1,40 @@
+# Ivy's rulings on the points found by trying to register the design, 23 Dec 2026
+
+A reader wrote a draft of the registration record from `DESIGN.md` and listed 34 places where two people could register the design differently (`registration-draft/NOTES.md`). Ivy, who checks the design, ruled on the nine the reader would settle first and on sixteen of the others. The numbers are the reader's.
+
+**State:** these rulings change section 6 of the design, its decision rule. They are Ivy's, and Hugo has not yet agreed to them. They are folded into `DESIGN.md` only after that, and Ivy reads the folded text once more. Nothing is recorded before then.
+
+Her two messages, unchanged:
+
+```
+Ivy on 2165, part 1 of 2: rulings on the reader's nine (registration-draft/NOTES.md at 77cb9eaa). Change section 6 on my word as below; Hugo to agree or not.
+1. Refuted against unclear: the round's verdict is section 6's. Change the hypotheses table: 'Refuted if: no gain by section 6' (net 1 or less AND fewer than 6 moved). A net of 1 or less with 6 or more moved leaves the hypothesis inconclusive, a status the hypotheses already have.
+2. Step 5: its lines are not alternatives. Lines 1 and 2 split the net gain by kind; line 3 is read in addition, always. Write 'Each line of step 5 is read'.
+3. Step 2, the missing row: 'Both are, and C is clearly better than B: the vocabulary helps and need not be in view; on demand, and stop loading the whole file.' It mirrors the B-better-than-C row.
+4. Step 3, 'C* no better than A' means no gain as defined (net 1 or less and fewer than 6 moved). Between that and clearly better, step 3 is unclear and changes nothing.
+5. Step 3 against step 2: a C* no gain counts against the on-demand forms only (C and D), never against B. It is not one of the two no-gain rounds that shrink the work unless step 2 itself says both show no gain.
+14. Nearest neighbours, computed by a script committed and hashed before registration. Score: the number of distinct words shared between two entry names, lower case, punctuation and a fixed list of common words removed. Ties go alphabetical. 'Two in all per task' means the two highest over all the task's entries, excluding those it depends on. The handed-over entries are shown in alphabetical order, so their position gives nothing away.
+15. 'Share the most words with the page': the whole page including the question, by the same word rule as 14. Count distinct shared words; plurals as written, no stemming. The same script, the same hash.
+16. The look-up: a name matches when the word looked up equals any one word of the entry's name or of its parts split at '/', ',' and the brackets, case ignored; exact whole-name matches rank first, at most three returned. Add a test that every entry is reachable by each word of its name. Otherwise C measures the tool, not the vocabulary.
+23. The order of reading, fixed: (i) code scores every reply; (ii) step 0 is computed from code's scores of A and A' alone, recorded, and nobody sees another arm's scores before; (iii) the person checks the 24 replies with arm names removed and no score shown; (iv) any correction and rescoring; (v) the task-by-arm table is published; (vi) the totals and steps 1 to 5. 'Opened' means a score seen, not a reply read blind.
+```
+
+```
+Ivy on 2165, part 2 of 2: of the other 25, I would also settle these before recording, all small.
+7. If A' moves 6 or more, only the line of 6 is set again; the round ends only if A' wins or loses by 3 or more. Say that step 0 can end the reading, as step 1 can.
+8. 'Reaches' means the same measure: a net of 2 to 4 between real arms is uninterpretable if A''s net reaches it; a moved count, if A''s moved count reaches it.
+9. 'Loses' means controls lost, not net; 'holds' means solid.
+10. H0 is recorded per arm (H0-B, H0-C, H0-C*), each with its own status. Losing exactly 1 control neither confirms nor refutes: inconclusive.
+11. Leave it, but write the limit: the controls' noise is not measured, so H0 refuted on exactly 2 is weak.
+12. A' is not an arm for step 1's floor. Step 4, harm, is read even when step 1 ends the reading: harm does not need the test to see gains.
+13. Step 5 is read for each arm that step 2 found clearly better, separately.
+17. At most three entries per look-up; one word or a phrase per call; the matching order as in 16.
+19. A turn is one model reply; look-ups inside it do not count.
+21. Trial runs come before registration, since a page repaired afterwards cannot be corrected in the record (its point 5 under 'could not carry'). A page repaired after its trial is marked again by two fresh markers.
+24. Three of the six from each arm are scored wrong by code; if an arm has fewer, take all it has and fill from its others. A and A' are drawn as one, unweighted.
+28. Effort: tokens read plus produced, cache included, over the 20 counted tasks. Then B meets 'three times A' almost always, which is honest: B costs that much. Keep the line, but say so in the paper.
+29. The tie-break order: accuracy decides; then effort; 'the shorter one wins' is that effort rule in other words. Strike the third wording, so only one rule is written.
+30. C1 runs (it holds in the database). 31. Two in all, as ruled. 32. Do not record before Hugo answers.
+34. Read C* twice: on all 16, and without the tasks whose answer is an entry's name (N1, N3, C1 at least; the sheets can mark them). If C* wins only with them, it has been given answers, not entries.
+Leave the rest (6, 18, 20, 22, 25 to 27, 33) for the arm texts and the blanks. 33: name the departure in one sentence.
+```
