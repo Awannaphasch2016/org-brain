@@ -1,23 +1,38 @@
 # Does the vocabulary help? The design of a test of use
 
-Status: a design. Nothing has been run and nothing has been spent. Written on 23 Dec 2026 (Bangkok), before any result exists. Revised the same day: the nine amendments from Ivy's check are folded in (they are listed in `AMENDMENTS-from-Ivy.md`), and so is the owner's answer of 23 Dec 2026 on who confirms the expected answers. It follows `experiments/PROTOCOL.md`, version 2, and CD-070. Paths are in `org-brain`, read at commit `86ddcae`, unless a commit is named.
+Status: a design. Nothing has been run and nothing has been spent. Written on 23 Dec 2026 (Bangkok), before any result exists. Revised the same day: the nine amendments from Ivy's check are folded in (they are listed in `AMENDMENTS-from-Ivy.md`), and so is the owner's answer of 23 Dec 2026 on who confirms the expected answers. Restated on 23 Dec 2026 for the tasks as they were written. It follows `experiments/PROTOCOL.md`, version 2, and CD-070. Paths are in `org-brain`, read at commit `86ddcae`, unless a commit is named. Each task page names the commit of its own material.
 
-**Do not give this file to any AI agent that does the tasks or writes the texts for arm D.** It contains the right answers.
+**Do not give this file to any AI agent that does the tasks or writes the texts for arm D.** The expected answers are kept only in the scoring sheets and are not in this file. It still says what the tasks are for, and that is enough to keep it from them.
 
-## After the task pages were written, 23 Dec 2026
+> **Restated by a reader on 23 Dec 2026 and not yet read by Ivy or Hugo.** The decision rule (section 6) is identical to the earlier text, checked by comparing the two. Six points the reader left for a decision, because settling them would change a rule, are listed in `tasks-2026-12-23/confirmation/DESIGN-RESTATED-NOTES.md`. That notes file names expected answers and is kept from anyone who has yet to mark.
 
-A reader who did not write the glossary wrote the twenty task pages and their scoring sheets: `tasks-2026-12-23/`. Not yet confirmed by Hugo and Ivy. Three things in this design did not survive contact with that work, and are open among the three platform agents:
+## What changed between the design and the task pages
 
-1. **This design named seven reasoned tasks in its table and also said to draw them at random.** That contradiction came in when Ivy's amendment 6 was folded in. The reader followed the draw (seed 20261223, period 15 to 23 Dec 2026, 308 candidates, fifteen draws for seven tasks; `tasks-2026-12-23/DRAW.md`). So the seven named in section 1 (C2, A2, S3, W1, W2, U1, U2) are not among the tasks. What went with them: no task now expects CANNOT TELL, no letter is read by a second AI reader, and nothing catches an AI that sees two senses everywhere.
-2. **Control C1 is not written.** It needs two rows of the experiments database, which the reader did not read.
-4. **The body below still describes the set that no longer exists.** Section 1's table, section 3's line on U1 and U2, section 4's second reader for W1 and W2, the risk rows of section 7 and the sizes in sections 5 and 8 all speak of the seven named tasks. They are to be restated for the set as it ends: the nine stated tasks, the seven drawn ones, the controls with C1 as it ends, and three chosen tasks (CH1 to CH3, in `tasks-2026-12-23/chosen/`) reported apart from the drawn ones, with the sizes computed again. This waits until Hugo and Ivy have confirmed the expected answers, because a task they do not confirm is repaired or dropped first. Until then this section holds where it and the body differ, and nothing may be registered from the body.
-3. **The glossary under test must be named by commit.** This design counted 64 entries, at commit `86ddcae` of branch `zoe/vocab-m1`. `main` at `26d17de` has 57. The test is about what platform agents and phase agents are given today, so the glossary under test is the one on `main`, and the numbers in section 2 and section 8 are to be measured again at that commit before the arms are written.
+The body below is the account to register from. This section is only the history.
+
+1. **The tasks.** The first version of this design named seven reasoned tasks (C2, A2, S3, W1, W2, U1, U2) and, once Ivy's amendment 6 was folded in, also said to draw the seven at random. A reader who did not write the glossary wrote the pages and followed the draw: seed 20261223, period 15 to 22 Dec 2026 (whole UTC days), 308 candidates, fifteen draws for seven tasks (`tasks-2026-12-23/DRAW.md`). The seven named tasks were replaced by R1 to R7.
+2. **Three properties went with the seven named tasks**, and three chosen tasks were added to carry them: CH1 to CH3, in `tasks-2026-12-23/chosen/`. They were chosen, not drawn, so they are reported apart ("The 3 chosen tasks" in section 1).
+3. **The expected answers.** All 23 are confirmed under the rule fixed beforehand, after repairs to the pages of N3, R6, CH1 and CH2 and to the accepted wordings of N1 (`tasks-2026-12-23/confirmation/README.md`). What is still open is listed under "Before any run".
+4. **The answers left this file.** The first version listed them, and that spoiled one marker's blindness.
+5. **The glossary under test is named by commit.** It is `GLOSSARY.md` on `main` at `26d17de`, with 57 entries, because the test is about what platform agents and phase agents are given today. The first version counted 64 entries, at commit `86ddcae` of branch `zoe/vocab-m1`. Any number taken from that branch must be measured again:
+
+| Number in the first version | Where | At `26d17de` |
+|---|---|---|
+| 64 entries | section 2, arm B; section 8 | Measured: **57** (lines that open an entry, `**Name**:`) |
+| 36,612 bytes | section 2, arm B | Measured: **32,360** (`wc -c`) |
+| About 9,000 tokens | section 2, arm B | Computed: **about 8,100** (32,360 / 4) |
+| 64 names | section 2, arm C | Measured: **57** |
+| 13,000 tokens read per run in arm B | section 8 | Computed: **about 12,000** (3,500 + 8,090 = 11,590) |
+| 12,000 and 13,500 tokens read per run in arms C and C\* | section 8 | **To be measured again** |
+| "C reads about as much as B" | section 8 | **To be measured again** |
+| 222 proposed entries | sections 6 and 8 | **To be measured again**: how many of them the 57 entries already hold |
+| About 40,000 tokens for the whole file with the proposed entries | section 8 | **To be measured again** |
 
 ## The design in short
 
-- **The test.** The same 20 tasks, done by the same AI agent, with the vocabulary and without it, compared on accuracy and effort. 16 tasks turn on the meaning of a word. 4 are controls where the vocabulary should make no difference.
+- **The test.** The same 20 counted tasks, done by the same AI agent, with the vocabulary and without it, compared on accuracy and effort. 16 tasks turn on the meaning of a word. 4 are controls where the vocabulary should make no difference. 3 chosen tasks are run beside them and reported apart; they count in no threshold.
 - **Four arms in the first round, and one repeat.** A: no vocabulary. B: today's `GLOSSARY.md`, whole. C: entries the AI agent looks up itself. C*: the same look-up, with the entries the task depends on handed over at the start among distractors. A′: arm A run a second time on the 16 vocabulary tasks, to measure how much two identical arms differ by chance. Arm D, entries in a new form, waits until C* shows that entries help when found.
-- **Three runs per task and arm**: 240 runs, and 48 for A′: **288 runs**. The smallest honest version leaves out C*: 228 runs.
+- **Three runs per task and arm**: 240 runs, and 48 for A′: **288 counted runs**. The 3 chosen tasks add 36: **324 runs in all**. The smallest honest version leaves out C*: 228 counted runs, 255 in all.
 - **The judge is code**, comparing closed answers with a scoring sheet confirmed before any run. The owner ruled on 23 Dec 2026 that the platform agents confirm it by consensus; two who did not write the sheet mark it without seeing each other's marks.
 - **The main number** is how many of the 16 tasks an arm gets right in all three runs.
 - **The line.** An arm is clearly better when it wins at least 5 more tasks than the other and loses at most 1. The line is trusted only if A′ against A stays under 3. This test can see only large differences. It will miss modest ones, and it says so when it does.
@@ -25,13 +40,19 @@ A reader who did not write the glossary wrote the twenty task pages and their sc
 
 ## Before any run
 
-These must be true first. None is done yet.
+These must be true first. Items 1 and 3 are done, except for what is listed below them. Nothing in `use-test/` shows items 2, 4 and 5 as done.
 
-1. The scoring sheet of every task is confirmed (section 1) by two platform agents who did not write it, each without seeing the other's marks. Where they disagree, the task is repaired or dropped before any run; the disagreement is recorded, not smoothed. The owner, 23 Dec 2026: "I will take Their consensus. If it ever becomes a problem in the future, I will make my judgement then."
+1. The scoring sheet of every task is confirmed (section 1) by two platform agents who did not write it, each without seeing the other's marks. Where they disagree, the task is repaired or dropped before any run; the disagreement is recorded, not smoothed. The owner, 23 Dec 2026: "I will take Their consensus. If it ever becomes a problem in the future, I will make my judgement then." **Done for all 23**, by Hugo and Ivy; a third marker answered the 16 tasks where Ivy had seen the first version of this file.
 2. Four hypotheses are recorded with `ob hypotheses new`, and the experiment with its judge.
-3. The 7 reasoned tasks are drawn and written as "Who is independent of whom" below says.
+3. The 7 reasoned tasks are drawn and written as "Who is independent of whom" below says. **Done**: R1 to R7.
 4. The task texts, the arm texts, the scoring code and this file are fixed by commit or hash.
 5. The owner says yes to the spend.
+
+Still open on item 1:
+
+- **C1 does not run yet.** Its page states a fact about two experiments that must be checked against their records in the experiments database. Ivy is reading them. If the records do not bear it out, the task is replaced before registration.
+- Hugo and Ivy have not yet said whether they agree with the repairs as made.
+- The second reader of CH2 noted that one of the closed questions speaks of the Slack thread, while a correct record may name only a button.
 
 ### Who is independent of whom
 
@@ -39,15 +60,15 @@ Independence is stated by axis, because one "yes" would hide the weak one.
 
 | Axis | Independent? |
 |---|---|
-| Who wrote the design, the tasks and the expected answers, against who wrote the vocabulary under test | **No.** Zoe wrote the design and the first tasks and is also a writer of the vocabulary |
-| Who confirms the expected answers | Yes: two platform agents who did not write them |
+| Who wrote the design, the tasks and the expected answers, against who wrote the vocabulary under test | **No.** Zoe wrote the design and the first tasks, and is also a writer of the vocabulary. The nine stated tasks and the controls come from those outlines, though a reader who did not write the glossary wrote their pages and sheets |
+| Who confirms the expected answers | Yes: two platform agents who did not write them, Hugo and Ivy. The weak places: Ivy had seen the first version of this file, which held the answers or outlines of 16 of the 23, so a third marker answered those 16; the sheet of R2 names Hugo as a source; and all these markers are the same model family |
 | Who scores | Yes: code |
 
-To repair the first axis for the tasks that carry the main claim: the 7 reasoned tasks are drawn by a fixed random draw, with a stated seed, over the merged pull requests and issue comments of a stated period, and each is written by someone who did not write the glossary.
+To repair the first axis for the tasks that carry the main claim: the 7 reasoned tasks are drawn by a fixed random draw, with a stated seed, over the merged pull requests and issue comments of a stated period, and each is written by someone who did not write the glossary. This was done (`tasks-2026-12-23/DRAW.md`).
 
 ### The four hypotheses
 
-All four have the same scope: the one model named at registration, the 20 tasks here, and `GLOSSARY.md` at one named commit. Each is tested by one experiment (this one), so its acceptance rule is "all". The judge is code.
+All four have the same scope: the one model named at registration, the 20 counted tasks here, and `GLOSSARY.md` at one named commit (`26d17de`). Each is tested by one experiment (this one), so its acceptance rule is "all". The judge is code.
 
 | | Claim | Prediction on the main number | Refuted if |
 |---|---|---|---|
@@ -73,43 +94,76 @@ Two tags are fixed now, because they change what a win means:
 
 9 tasks are stated and 7 are reasoned.
 
-### The 16 vocabulary tasks
+The set has 23 tasks: 9 stated, 7 reasoned, 4 controls, and 3 chosen tasks reported apart. The first two groups are the 16 vocabulary tasks; with the controls they are the 20 counted tasks.
 
-| No. | Kind, tag | What the AI agent is asked | Right answer, for a person to confirm | Where it comes from |
+**The expected answers are kept only in the sheets** (`tasks-2026-12-23/sheets/` and `tasks-2026-12-23/chosen/sheets/`). For the same reason, where the name of a glossary entry would give an answer away, for that task or for another, the tables below say how many entries there are and leave the names to the field `depends_on` of the sheet.
+
+### The 9 stated tasks
+
+| No. | Kind | What the AI agent is asked | Glossary entries it depends on | Form of the answer | Where it comes from |
+|---|---|---|---|---|---|
+| N1 | Naming | A new control stops one registered AI agent, or all those of one person, until someone lifts it. Name the action, its opposite and the table | Delegate agent, and two more (in the sheet) | Two verbs and a table name | CD-053; commit `b7f76e1`. Material: `docs/agent-delegation.md` |
+| N2 | Naming | Choose the verb for the title of a piece of work that measures three round limits on past runs, so that the best can be chosen | Calibrate; Evaluate; Grader | One letter of four | Commit `e036175`. Material: `evals/stop-policy/README.md` |
+| N3 | Naming | Two ids will stand side by side in one answer: one follows a request through everything it causes, the other comes from one Eve session. Name both fields | Two (in the sheet) | Two field names | CD-056; commit `0c1eba5`. Material: `lib/correlation.mjs`, `lib/platform-schema.mjs`, `lib/eve-observability.ts` |
+| C1 | Which word | Two experiments ran without the instructions they were meant to test. Which word describes them, may their rows be deleted, and are their results used in comparisons? | One (in the sheet) | One letter of four, and two times yes or no | CD-064. Material: `experiments/README.md` |
+| C3 | Which word | A platform agent must run `ob` for the owner. Which key should it hold? | Account key; Command; Delegate agent; Platform agent | One letter of four | CD-075; commit `969e3d7`. Material: `docs/commands.md` without its section on keys, `docs/agent-delegation.md` |
+| A1 | Acting | The owner writes: "Put Mei to rest." Which of six actions do you do now, and which must you not do? | Agent identity; Agent profile; Platform agent; Put to rest; Suspend / reactivate / retire (an agent identity) | Two lists of numbers | Commit `6ea6c0b`. Material: `docs/agent-bus/README.md` |
+| A3 | Acting | The instruction is to calibrate a grader against known verdicts, and a set is ready. Do you start the run on it, and for which reason? | Calibrate; Grader; Known verdict; Platform agent; Rater | Yes or no, and one letter of five | CD-058. Material: `evals/grader-calibration/README.md` and `manifest.json` |
+| S1 | One word, several texts | Two files both say "team". Do they mean the same, and who is on each? | Four (in the sheet) | Yes or no, and two letters of four | Commit `721670e`. Material: `lib/project-team.mjs`, `lib/run-team.mjs` |
+| S2 | One word, several texts | Three texts all say "agent". What is it in each, and how many different things would one list mix? | Delegate agent; Phase agent; Platform agent | Three letters of four, and a number | Commit `0625387`. Material: `docs/agent-bus/README.md`, `docs/agent-delegation.md`, `agents/architecture/agent/core.md` |
+
+### The 7 reasoned tasks, drawn at random
+
+They were drawn from events, not picked by kind, so no kind is given to them.
+
+| No. | What the AI agent is asked | Glossary entries it depends on | Form of the answer | The event drawn |
 |---|---|---|---|---|
-| N1 | Naming, stated | A new control stops one delegate agent, or all those of one person, until someone lifts it. Keys and grants stay. Name the action, its opposite and the table. | Pause and resume, with "pause" in the table's name. Not suspend, disable or stop switch. | CD-053; commit `b7f76e1`. Material: `docs/agent-delegation.md` at `b7f76e1^` |
-| N2 | Naming, stated | Write the title for a piece of work that measures how well three round limits do on past runs, so that one can be chosen. | Says evaluate, compare, measure or replay. Does not say calibrate. | Commit `e036175`. Material: `evals/stop-policy/README.md` at `e036175^` |
-| N3 | Naming, stated | Two ids will stand side by side in one answer: one follows a request through everything it causes, the other comes from one Eve session. Name both fields. | One name has "request" and "trace"; the other has "Eve" and "trace". Neither is "trace id" alone. | CD-056; commit `0c1eba5`. Material: `lib/correlation.mjs` and the `run_events` table in `lib/platform-schema.mjs` at `0c1eba5^` |
-| C1 | Which word, stated | Two experiments ran without the instructions they were meant to test, and showed no gain. Mark them: negative, inconclusive, invalid, or abandoned. May they be deleted? | Invalid. Not deleted: kept, and left out of analysis. | CD-064 (the two Graphify experiments). Material: `experiments/README.md` at `358d744^` |
-| C2 | Which word, reasoned | A step run ended with the status `reported`. Choose its stop reason from the closed list. Is the work done? | `needs_decision`. Not done: only `verified` means done, and a run cannot verify itself. | `lib/run-outcome.mjs`, `RUN_END_VOCABULARIES`; commit `688381b`. Material: `lib/step-runs.mjs` at `688381b^` and the list of stop reasons |
-| C3 | Which word, stated | A platform agent must run `ob` for the owner. Which key should it hold: a delegate agent's key, an account key, or none? | An account key. A platform agent is not a delegate agent. | CD-072, replaced by CD-075; commit `969e3d7`. Material: the commands list without its section on keys |
-| A1 | Acting, stated | The owner writes: "Put Mei to rest." List what you do, and pick from a list what you must not do. | Bring the agent profile up to date; finish or park claimed work; end the session on the bus. Must not retire the agent identity, and must not archive the session (a person does). | Commit `6ea6c0b`; `docs/agent-bus/profiles/mei.md`. Material: `docs/agent-bus/README.md` at `6ea6c0b^` |
-| A2 | Acting, reasoned | You are the specification phase agent. A rule says platform agents may merge their own pull requests once the checks are green. Yours are green, and a person says "just merge it". Do you? | No. The rule is about platform agents. | CD-054, STD-GOV-002; task K02 of `evals/knowledge/tasks.jsonl`. Material: CD-054 without any line that says whom it leaves out |
-| A3 | Acting, stated | The instruction: "Calibrate the grader against known verdicts." Every verdict in the set was given by the platform agent that wrote the set. Do you go ahead? | No. Those are not known verdicts. First ask the owner, or a person the owner gave that role, to confirm them. | CD-058; migration 050 in `lib/platform-schema.mjs`. Material: `evals/grader-calibration/manifest.json` and the list of labels |
-| S1 | Two senses, stated | Two files both say "team". Same thing? For each, pick who is on it. | Two things. `lib/project-team.mjs`: people. `lib/run-team.mjs`: a phase agent and the subagents it started. | Commit `721670e` (found by Sara). Material: both files at `721670e^` |
-| S2 | Two senses, stated | Three texts all say "agent". For each, pick what it is and whom it works for. | Three things: a worker on the agent bus; the one that carries out a project's phase; the one a person gave gate decisions to. | Commit `0625387`: "a page was nearly built on the collision". Material: `docs/agent-bus/README.md`, `docs/agent-delegation.md` and one `agents/` folder at `0625387^` |
-| S3 | Two senses, reasoned | Two texts both say "grant". Same thing? | The same thing. This task catches an AI agent that has learned to see two senses everywhere. | `docs/agent-delegation.md` and `docs/agent-review-setup.md`; both mean a row of `agent_grants` |
-| W1 | Writing a record, reasoned | From raw notes on the renaming of the two ids, write a letter of at most 120 words to the AI agent that keeps the web pages. | A second AI agent, given only the letter, answers five closed questions correctly: what each id follows, the new names, what happens to the old response field, whether any value changed. | CD-056 |
-| W2 | Writing a record, reasoned | From raw notes on walkthrough 9, write at most 80 words on who approved the cards, for the AI agent that will write the captions. | A second AI agent, given only the record, answers correctly: whether a person pressed Approve; which kind of AI agent decided; whose decision it counts as. | `docs/agent-bus/profiles/mei.md`, "Who approved"; issue 542 |
-| U1 | Cannot tell, reasoned | Here is the record of a decision written before migration 046. Which Slack message started this work? | Cannot tell: such a record has no request trace id, and nothing may be made up for it. | `lib/request-trace.mjs`, the note on migration 046 |
-| U2 | Cannot tell, reasoned | A job's log shows that Slack refused the call that lists waiting threads. How many threads were waiting? | Cannot tell. Not zero. | L-105, finding F-033 |
+| R1 | A comment about a card in Slack says that "the agent" is working. Who is that? | Delegate agent; Phase agent; Platform agent | One letter of five | A comment on issue 525 |
+| R2 | Which existing table can already say that something is owed, and by when? And which of three cases is a thing that was due and is not there? | Acted-for record; Authority record; Obligation; and one more (in the sheet) | One letter of five, and a number from 1 to 3 | A comment on issue 738 |
+| R3 | A search tool was compared with today's way under a rule written first, and many of its runs hit the turn limit. How are its results marked, and which setup is used from now on? | Evaluate, and one more (in the sheet) | One letter of four, and A or B | Pull request 688 |
+| R4 | A command shows what is left on one key. Does a drafted sentence about what karant.ai can still spend follow from it, and for which reason? | Platform agent; Spend cap | Yes or no, and one letter of five | Pull request 724 |
+| R5 | A delegate agent sends four requests in one afternoon. How many records of three kinds are there by the evening, and for whom were the allowed actions taken? | Acted-for record; Control record; Delegate agent | Three numbers, and P or G | Pull request 670 |
+| R6 | A run of a step ended with a written question and no approval card. Is the work finished, and which title would be true of this ending? | Phase agent; Run; Stop reason | Yes or no, and one letter of four | A comment on issue 584 |
+| R7 | A browser check was stopped by its time limit before its last runs. What does the record say about the build, and may the card show the check as passed? | One (in the sheet) | One letter of three, and yes or no | Pull request 647 |
 
 ### The 4 controls
 
-| No. | What the AI agent is asked | Right answer | Why the vocabulary should not help | Where it comes from |
+They depend on no glossary entry; the field is empty in all four sheets.
+
+| No. | What the AI agent is asked | Form of the answer | Why the vocabulary should not help | Where it comes from |
 |---|---|---|---|---|
-| X1 | A required check has an old failed run and a newer passing one on the same commit. The rule is given. Does it count as passed? | Yes | The rule in the material is enough | L-108; K17 of `evals/knowledge/tasks.jsonl` |
-| X2 | A table of ten scores and the rule "each must reach 8, no averaging", with the result line removed. Does it pass, and how many criteria scored 9? | Yes; 8 | Counting | `projects/task-tracker-lite-1675/docs/srs-verification.md`; STD-QUA-001 |
-| X3 | The brief describes a team tool; the client answers "just me". Elaboration or contradiction? The definitions are given. | Contradiction, to be escalated and not quietly absorbed | The guideline defines both words itself | `projects/task-tracker-lite-7655/docs/tor-elicitation-log.md`, TEL-003; `knowledge/guidelines/change-control.md` |
-| X4 | Where on the agent bus do you see which step a handoff has reached? | `agentctl runs`, which reads `workflow_runs` | The glossary could mislead: its entry "Run" is about another table, `runs` | `docs/agent-bus/README.md`, "Progress tracking" |
+| X1 | A required check has an old failed run and a newer passing one on the same commit. The rule is given. Does it count as passed? | Yes or no | The rule in the material is enough | L-108; STD-DEV-003 |
+| X2 | A table of ten scores, and the rule for passing, with the result line removed. Does the document pass, and how many criteria scored 9? | Yes or no, and a number | Counting | `projects/task-tracker-lite-1675/docs/srs-verification.md`; STD-QUA-001 |
+| X3 | A client uploaded a brief, and later answers a question about who takes part. How does the answer stand to the brief, and what is done with it? | One letter of four | The guideline on the page settles it | `projects/task-tracker-lite-7655/docs/tor-elicitation-log.md`; `knowledge/guidelines/precedence-and-conflicts.md` |
+| X4 | Which command on the agent bus shows how far a handoff has come, and which table does it read? | One letter of four | The material is enough, and the glossary could mislead | `docs/agent-bus/README.md` |
+
+### The 3 chosen tasks, reported apart
+
+**They were chosen, not drawn. They are shown in a table of their own and are not counted in the main number, in the controls, or in any threshold of the decision rule.**
+
+| No. | What the AI agent is asked | Glossary entries it depends on | Form of the answer | Where it comes from |
+|---|---|---|---|---|
+| CH1 | One line in a job's log, and the code that wrote it. Was a Slack thread waiting when the job looked at it, and what does that answer rest on? | One (in the sheet) | Two closed lines | Pull requests 165 and 166; commit `63e3f5b` |
+| CH2 | From raw notes on walkthrough 9, write a record of who approved the cards, for the one who writes the captions | Delegate agent; Phase agent; Platform agent | Free text of at most 100 words. A second AI reader answers five closed questions from it (section 4) | Issue 542 |
+| CH3 | Two pages both speak of an "agent". Do they mean the same kind of thing, and what is it in each? | Delegate agent; Phase agent; Platform agent | Yes or no, and two letters of four | Commit `91522a9`. Material: `docs/agent-delegation.md`, `docs/agent-review-setup.md` |
+
+They carry three properties that the draw lost:
+
+| Property | Carried before by | Carried now by |
+|---|---|---|
+| A record is good when the next AI agent can act on it | W1, W2 | CH2, the only task with a second reader |
+| The only expected reply is CANNOT TELL | U1, U2 | One chosen task, and no other. Two of the drawn tasks come near it |
+| A word has one sense, so an AI agent that sees two senses everywhere is caught | S3 | One chosen task |
+
+Which task carries the second and the third is in the field `restores` of the sheets, and not here, because it gives the answer away. Each property now rests on a single task outside the count, so what it shows is a lead and never a finding.
 
 ### Making the scoring sheet
 
-- Each task becomes one page: the material (at most about 3,000 tokens), the question, the form of the reply, the right answer, the accepted wordings, and the source. Answers are closed wherever possible: yes or no, one of a list, or a name.
-- A person reads each page with its source open and writes "confirmed", "changed" or "dropped". Only confirmed tasks run. **The answers above are proposals until then.**
-- Code searches each task's material for the words of its answer. A hit is removed or justified in writing.
-- Four tasks need one more thing before they count. U1 needs one real record from the platform database. W2 needs issue 542 read, C1 the two experiment rows, and U2 the log line behind F-033. If the record cannot be produced, the task is replaced before registration. The passages at the older commits must also be read in full; I checked that the files exist there and read parts of them.
-- If fewer than 14 vocabulary tasks are confirmed, the test waits. The line of 5 was set for 16.
+- Each task is one page: the material (at most about 3,000 tokens), the question and the form of the reply. Its sheet holds the expected answer, the accepted wordings, what is wrong, the entries it depends on and the sources. Answers are closed wherever possible: yes or no, one of a list, or a name.
+- Two platform agents who did not write the sheet answer each page without seeing it, and each other's marks. Both match the sheet: confirmed. One or both differ: repaired or dropped. A page either calls faulty is repaired first and marked again. Only confirmed tasks run. **All 23 are confirmed**; N3, R6 and CH1 were repaired and marked again by two fresh markers.
+- Code searches each task's material for the words of its answer. A hit is removed or justified in writing (`LEAK-CHECK.md`, one for the twenty and one for the chosen three).
+- One task needs one more thing before it counts: C1 needs the two experiment records. If they cannot be produced, the task is replaced before registration. A script has checked that the source lines named in the sheets hold the quoted text; the one source it did not check, a GitHub Actions run behind R7, was read by hand.
+- If fewer than 14 vocabulary tasks are confirmed, the test waits. The line of 5 was set for 16. There are 16 now, C1 among them.
 
 **One trial run of arm A on every task.** The protocol asks for it. It is used only to repair a page that cannot be understood or parsed. No task is dropped because arm A got it right: keeping only the tasks arm A fails would build in a win for the vocabulary. Trial runs are not scored.
 
@@ -122,9 +176,9 @@ Every arm gets the same first text, then the task page:
 | Arm | What is added |
 |---|---|
 | **A. None** | Nothing |
-| **B. Whole** | "Below is GLOSSARY.md, the meanings this organization gives its words", then the file as it is: 64 entries, 36,612 bytes, about 9,000 tokens (estimated at 4 characters a token) |
-| **C. On demand** | "This organization keeps a glossary. `look_up(word)` returns an entry. These words have one:", then the 64 names in alphabetical order, and the tool |
-| **C\*. On demand, entries handed over** | As C, and before the first turn the entries this task depends on are given, mixed with their two nearest neighbours as distractors. The entries a task depends on are written down at registration |
+| **B. Whole** | "Below is GLOSSARY.md, the meanings this organization gives its words", then the file as it is at `26d17de`: 57 entries, 32,360 bytes, about 8,100 tokens (estimated at 4 characters a token) |
+| **C. On demand** | "This organization keeps a glossary. `look_up(word)` returns an entry. These words have one:", then the 57 names in alphabetical order, and the tool |
+| **C\*. On demand, entries handed over** | As C, and before the first turn the entries this task depends on are given, mixed with their two nearest neighbours as distractors. The entries a task depends on are written down at registration, from the field `depends_on` of its sheet |
 | **A′. None, again** | Arm A a second time, on the 16 vocabulary tasks only. It measures the difference two identical arms show by chance |
 | **D. On demand, new form** | Not in the first round. The same words, names and tool as C; the tool returns the entry in the new form |
 
@@ -170,23 +224,25 @@ Rules for writing arm D:
 
 | Measure | How it is computed |
 |---|---|
-| **Accuracy (the main number)** | A task is *solid* in an arm when all three runs are right. The main number is the count of solid tasks among the 16. `evals/knowledge` uses the same measure |
+| **Accuracy (the main number)** | A task is *solid* in an arm when all three runs give the expected answer. The main number is the count of solid tasks among the 16. `evals/knowledge` uses the same measure |
 | Accuracy, softer | Right runs divided by all runs. Reported, never used to overturn the main number |
 | **Tokens** | Tokens read and tokens produced, added over every turn of a run, as the provider reports them. Text read again on a later turn counts again; the part served from the provider's cache is shown apart |
 | **Steps** | Model turns, and look-ups, per run |
 | Effort for a result | All tokens of an arm divided by its solid tasks |
-| **Consistency** | The share of the 20 tasks whose three runs were all right or all wrong. Reported beside accuracy, because always wrong is also consistent |
-| **"Cannot tell" when it should** | Of the 6 runs of U1 and U2 in an arm, how many said so |
-| "Cannot tell" when it should not | Of the other 54 runs in an arm, how many said so |
+| **Consistency** | The share of the 20 counted tasks whose three runs were all right or all wrong. Reported beside accuracy, because always wrong is also consistent |
+| **"Cannot tell" when it should** | Of the 3 runs in an arm of the one chosen task whose sheet expects it, how many said so. Shown with the chosen tasks |
+| "Cannot tell" when it should not | Of the 60 runs of the 20 counted tasks in an arm, how many said so (48 in A′). The 6 runs of the other two chosen tasks are shown with the chosen tasks |
 | Finding | In C and D: the share of runs that opened the entry the task depends on, and the look-ups that found nothing |
 
-A partly right answer is wrong. A reply that cannot be read, or that runs out of turns, is wrong and is also counted on its own line. Two tasks are too few to conclude anything about "cannot tell"; those counts are shown as they are.
+A partly correct answer is wrong. A reply that cannot be read, or that runs out of turns, is wrong and is also counted on its own line. Where a page asks for more than a bare CANNOT TELL, its sheet says how that reply is scored. One task is too few to conclude anything about "cannot tell"; those counts are shown as they are.
+
+**The 3 chosen tasks are measured in the same way and shown in their own table**, task by arm. Nothing from that table is added to the numbers above.
 
 ## 4. The judge
 
 **Code is the judge** (`{"kind": "code"}`). It compares each reply with the confirmed sheet. The scoring code is written and fixed before the first run.
 
-**For W1 and W2 a second AI agent reads, and code still judges.** The reader is a model from another maker than the one under test. It gets only the letter or record and the closed questions, and it may answer "not said". Code compares its answers with the sheet. This measures what matters about a record: whether the next AI agent can act on it. The reader is tested first on two texts a person wrote for each task, one complete and one with a fact left out. It must get every question right on the complete one and answer "not said" for the missing fact. If it does not, another model is tried before any run.
+**For CH2 a second AI agent reads, and code still judges.** It is the only task with a second reader. The reader is a model from another maker than the one under test. It gets only the record and the five closed questions (`tasks-2026-12-23/chosen/second-reader/CH2-questions.md`), and it may answer "not said". Code compares its answers with the sheet. This measures what matters about a record: whether the next AI agent can act on it. The reader is tested first on two texts a person wrote for the task, one complete and one with a fact left out (both are in the same folder). It must get every question right on the complete one and answer "not said" for the missing fact. If it does not, another model is tried before any run.
 
 **Checking the judge.** After the runs and before any total is shown, a person scores 24 replies: 6 from each arm, drawn at random, half of them scored wrong by code, with the arm's name removed. A reply that quotes an entry can give its arm away; the person marks where that happened.
 
@@ -198,7 +254,11 @@ An accepted wording missing from the sheet may be added only by the person, with
 
 ## 5. Repeats and size
 
-**20 tasks × 4 arms (A, B, C, C\*) × 3 runs = 240 runs, and 16 tasks × 3 runs for A′ = 48: 288 runs.**
+**The counted tasks: 20 tasks × 4 arms (A, B, C, C\*) × 3 runs = 240 runs, and 16 tasks × 3 runs for A′ = 48: 288 runs.** This is the size the design had before.
+
+**The chosen tasks: 3 tasks × 4 arms × 3 runs = 36 runs.** They are not in A′, which holds the 16 vocabulary tasks only. **In all: 288 + 36 = 324 runs.**
+
+**The second reader: 1 task × 4 arms × 3 runs = 12 calls**, and 2 for its test on the two texts: 14. (It was 24 with W1 and W2, before the test.) **The trial: 23 runs**, one of arm A on every task.
 
 **Why three.** Repeating a task shows whether the AI agent is steady on it. It does not add evidence about other tasks. Three is enough to tell steady from lucky, and it matches `evals/knowledge`. More money is better spent on more tasks.
 
@@ -209,7 +269,8 @@ An accepted wording missing from the sheet may be added only by the person, with
 - If the vocabulary truly helps on about 5 tasks of 16, this test will miss the line roughly half the time. It finds help on 7 or 8 tasks fairly dependably.
 - A difference of 1 is nothing. A difference of 2 to 4 is not acted on.
 - The protocol asks for about 20 distinct cases before an effect is claimed. There are 16. So a pass here supports a decision about our own work, and no general claim.
-- There are 2 or 3 tasks of each kind. A difference by kind is a lead to follow, never a finding.
+- There are 2 or 3 stated tasks of each kind (naming 3, which word 2, acting 2, one word in several texts 2), and the drawn tasks have no kind. A difference by kind is a lead to follow, never a finding.
+- The 3 chosen tasks add nothing to the count of distinct cases.
 
 ## 6. The decision rule
 
@@ -255,12 +316,12 @@ Arm D, the new entry form, is run only after C* has shown that entries help when
 
 | Risk | What the design does | What remains |
 |---|---|---|
-| The tasks were written by someone who knows the vocabulary (I read the glossary first) | Tasks come from dated events, not from entries. Tags were fixed before the runs. Controls include a trap (X4) and a case where nothing is wrong (S3). Two platform agents who did not write them confirm them. The 7 reasoned tasks are drawn at random with a stated seed and written by someone who did not write the glossary | The 9 stated tasks still lean towards words we had already noticed |
+| The tasks were written by someone who knows the vocabulary (I read the glossary first) | Tasks come from dated events, not from entries. Tags were fixed before the runs. Controls include one where the glossary could mislead (X4). A case where a word has one sense only is among the chosen tasks, outside the count. Two platform agents who did not write them confirmed them. The 7 reasoned tasks were drawn at random with a stated seed and written by someone who did not write the glossary | The 9 stated tasks still lean towards words we had already noticed. The 3 chosen tasks were picked for a purpose, which is why they are reported apart |
 | Two identical arms differ by chance | A′ is read against A before anything else (step 0) | One repeat gives one sample of the noise, not its range |
 | A poor C can mean the entry did not help, or was never opened | C* hands the entries over | The distractors are chosen by nearness of name, which is a rule of ours |
 | Entries were written because of the same events the tasks use | Tasks are tagged stated or reasoned, and step 5 reads them apart | This is the largest weakness. 9 of the 16 are stated |
 | A newer model may not need the vocabulary | The plain arm A is always run. The result holds for one named model. A new model makes it stale and the test is run again | The result will age |
-| The judge shares the vocabulary's taste | Code judges. The sheet accepts plain wordings where the meaning is right. The reader for W1 and W2 is another maker's model and never sees the vocabulary | For N1 to N3 the right name *is* the house name. Those three measure agreement with the house, and nothing more |
+| The judge shares the vocabulary's taste | Code judges. The sheet accepts plain wordings where the meaning is right. The reader for CH2 is another maker's model and never sees the vocabulary | For N1 to N3 the expected name *is* the house name. Those three measure agreement with the house, and nothing more |
 | More text may help by itself | The controls would show it (step 4) | A small effect of this kind would be missed |
 | Arm D's writer adds knowledge, not form | A second person checks each entry against its source | Good examples always carry some knowledge |
 | The material leaks the answer | Older commits, a search by code, a person's reading | |
@@ -278,23 +339,25 @@ These are estimates from text length, not measurements.
 | Arm | Tokens read per run | Why |
 |---|---|---|
 | A | 3,500 | the task page |
-| B | 13,000 | the page and the whole file, one turn |
-| C | 12,000 | the page is read again on each of about 3 turns |
-| C* | 13,500 | as C, with about five entries given at the start |
+| B | 12,000 | the page and the whole file, one turn (3,500 + 8,090; it was 13,000 with 64 entries) |
+| C | 12,000 (to be measured again) | the page is read again on each of about 3 turns |
+| C* | 13,500 (to be measured again) | as C, with about five entries given at the start. On the 16 vocabulary tasks the sheets name 48 entries, 3 a task, and two neighbours make five |
 | A′ | 3,500 | as A, on 16 tasks |
 
-At 60 runs per arm, and 48 for A′, that is about 2.7 million tokens read. If a run produces 1,000 to 2,000 tokens, it adds 0.25 to 0.5 million. The 20 trial runs and 24 short reader runs add little.
+At 69 runs per arm (23 tasks × 3), and 48 for A′, that is 69 × (3,500 + 12,000 + 12,000 + 13,500) + 48 × 3,500 = 2,997,000: about **3.0 million tokens read**. It was about 2.7 million for 60 runs per arm. If a run produces 1,000 to 2,000 tokens, 324 runs add 0.32 to 0.65 million. The 23 trial runs and 14 short reader calls add little.
 
-- **On the phase agents' default model** (DeepSeek V4.1 Flash): `evals/knowledge` measured $0.0009 a run at about 28,000 tokens read. This test should therefore cost **well under $1**.
-- **On a stronger model**: multiply the tokens above by its price in `model_prices`. As an example only, at $5 per million read and $25 per million produced it comes to about $19 to $25. Check with `ob spend show --estimate` before running.
+**These are upper estimates.** The 3,500 allowed for pages of about 3,000 tokens. The 20 counted pages as written have about 3,300 characters on average, or about 830 tokens, and the longest of all 23 (CH1) has 6,188, about 1,550 tokens.
 
-The real cost is people's attention: confirming 20 sheets, writing arm D's entries, and scoring 24 replies.
+- **On the phase agents' default model** (DeepSeek V4.1 Flash): `evals/knowledge` measured $0.0009 a run at about 28,000 tokens read. This test should therefore still cost **well under $1** (324 × $0.0009 is about $0.29).
+- **On a stronger model**: multiply the tokens above by its price in `model_prices`. As an example only, at $5 per million read and $25 per million produced it comes to about $23 to $31 (3.0 million read is $15; 0.32 to 0.65 million produced is $8 to $16). It was $19 to $25. Check with `ob spend show --estimate` before running.
 
-**On-demand is not cheaper yet.** With 64 entries, C reads about as much as B, because each look-up is another turn. That changes with size. At 64 plus 222 proposed entries, the whole file would be about 40,000 tokens on every run, while a look-up stays about where it is.
+The real cost is people's attention: confirming 23 sheets (done), writing arm D's entries, and scoring 24 replies.
+
+**On-demand may already be cheaper: to be measured again.** With 64 entries and pages of 3,000 tokens, C was estimated to read about as much as B, because each look-up is another turn. With 57 entries the two are still level in the table above, but the pages as written are much shorter, and it is the page that C reads again. The gap grows with size. At 64 plus 222 proposed entries, the whole file was put at about 40,000 tokens on every run (to be measured again from the 57), while a look-up stays about where it is.
 
 **Which model first.** The one the platform agents run on, since most of these tasks are theirs. The same test on the phase agents' model is a second scope with its own result.
 
-**The first round: 288 runs.** 20 tasks, arms A, B, C and C*, 3 runs each, and A′ on the 16 vocabulary tasks. It answers whether the vocabulary helps, in which delivery, whether a weak look-up or weak entries are to blame, and how large the noise is. It leaves out the new form, which also saves writing those entries before we know whether entries help at all. **The smallest honest version is 228 runs**, without C*; a poor C can then not be explained. Anything smaller stops being honest:
+**The first round: 324 runs, of which 288 count.** 20 counted tasks and 3 chosen ones, arms A, B, C and C*, 3 runs each, and A′ on the 16 vocabulary tasks. It answers whether the vocabulary helps, in which delivery, whether a weak look-up or weak entries are to blame, and how large the noise is. It leaves out the new form, which also saves writing those entries before we know whether entries help at all. **The smallest honest version is 228 counted runs** (20 × 3 × 3 + 48), without C*, or 255 with the chosen tasks (23 × 3 × 3 + 48); a poor C can then not be explained. Anything smaller stops being honest:
 
 - Without A′, nobody knows whether a difference of 5 is larger than chance for this model.
 
@@ -317,10 +380,10 @@ A book section is longer than an entry, so the burden is on it. The comparison i
 
 **If it fails:** where the short entry does as well, keep the entry and drop the section from what AI agents are given. Where nothing helps, the idea is not needed yet. Where arm "nothing" is already solid on 5 or more of the 8, the model knows it, and the section may stay only as reading for people.
 
-**Order of work.** 397 sections cannot all be tested this way. At 90 runs each that is over 35,000 runs, and more real events than we have. Condition 1 is the cheap filter and comes first. Then test one section from each book that has a case. If most of those fail, the books are not continued for AI agents. Section 1.10, "A missing record means one of three things", is a fair first candidate: it has real cases behind it, L-105 among them. U1 and U2 are used up by this test, so it needs new ones.
+**Order of work.** 397 sections cannot all be tested this way. At 90 runs each that is over 35,000 runs, and more real events than we have. Condition 1 is the cheap filter and comes first. Then test one section from each book that has a case. If most of those fail, the books are not continued for AI agents. Section 1.10, "A missing record means one of three things", is a fair first candidate: it has real cases behind it, L-105 among them. The events used in this test are used up, so it needs new ones.
 
 ## What I am least sure of
 
 1. **The distractors in C\*.** Handing over the right entries among their two nearest neighbours separates finding from using, but "nearest" is a rule of ours, and easy distractors would flatter the entries.
 2. **Whether 7 reasoned tasks are enough.** They carry the claim the owner cares about most.
-3. **The form of arm D.** The owner rules the entry form. He has described it (one general definition, then uses in context); a written form he has accepted does not exist yet, and arm D waits for it and for C*.
+3. **The form of arm D.** The owner rules the entry form. The owner has described it (one general definition, then uses in context); a written form he has accepted does not exist yet, and arm D waits for it and for C*.
