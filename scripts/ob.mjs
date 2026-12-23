@@ -43,7 +43,7 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COMMANDS, commandList, parsePerson, runCommand } from "../lib/commands/index.mjs";
-import { KeyError, busName, hasKey, ownKeys, runWithKeys } from "../lib/keys.mjs";
+import { KeyError, busName, hasKey, loadOwnKeys, runWithKeys } from "../lib/keys.mjs";
 
 const GLOBAL = new Set(["agent", "for", "request-trace"]);
 
@@ -113,6 +113,15 @@ export async function runOb(argv, { env = process.env, connect, now, readFile, w
   });
 }
 
+// The keys one command reads beside the account key: the limited login for a
+// command that touches the platform's database, the experiments database's
+// for one that writes or reads there, OpenRouter's for the spend report.
+export function keysFor(name) {
+  const command = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : null;
+  if (!command) return [];
+  return [...(command.database === false ? [] : ["CALIBRATION_WRITER_DATABASE_URL"]), ...(command.external === "experiments" ? ["EXPERIMENTS_DATABASE_URL"] : []), ...(name === "spend show" ? ["OPENROUTER_API_KEY"] : [])];
+}
+
 // `ob keys has NAME` and `ob keys run --keys A,B -- <command>` (lib/keys.mjs).
 // They are answered here and not through the registry: `run` passes a
 // command's output through as it comes, and neither touches the platform's
@@ -145,11 +154,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     process.exit(keys.envelope ? (keys.envelope.ok ? 0 : 1) : keys.code);
   }
   // ob reads its own keys: the account key of the platform agent this session
-  // is on the agent bus, and the keys its commands use. A variable already
-  // set is left as it is. Help needs none.
+  // is on the agent bus, and the keys this one command uses. A variable
+  // already set is left as it is, and Doppler is asked only when one is
+  // missing. Help needs none.
   if (argv.length > 0 && argv[0] !== "help") {
     try {
-      Object.assign(process.env, await ownKeys({ agent: process.env.AGENTCTL_AGENT ?? busName() }));
+      await loadOwnKeys(process.env, { agent: process.env.AGENTCTL_AGENT ?? busName(), wanted: keysFor(parseArgv(argv).name) });
     } catch (error) {
       console.log(JSON.stringify({ ok: false, command: argv.slice(0, 2).join(" "), error: { code: error instanceof KeyError ? error.code : "failed", message: `ob could not read its own keys: ${error instanceof Error ? error.message : error}` } }, null, 2));
       process.exit(1);

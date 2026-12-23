@@ -7,16 +7,25 @@
 // Reads the hook payload on stdin. Exit 2 blocks the call and shows the
 // reason to the session; exit 0 lets it through. It refuses a call, not a
 // mention: a search for the word, or a commit message that names the host,
-// passes.
+// passes. It reads the command's text, so it stops the plain forms only: a
+// host built from pieces or held in a variable, or a request whose address
+// is in a file, is not seen (docs/commands.md, "Keys", says so).
 
-// A request to Doppler's API by a command-line client.
-const API_CALL = /\b(curl|wget|http|https|xh)\b[^\n;|&]*\bapi\.doppler\.com\b/;
-// Doppler's own command, where a command starts (after variables set for it).
-const CLI_CALL = /(^|[;&|(`]|\$\()\s*(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*(?:\S*\/)?doppler\s+(run|secrets|configs|setup|login|me|open|projects|environments)\b/m;
+// Where a command starts: the line's start, or after ; & | ( ` $( , then any
+// variables set for it and any of the words that only run another command.
+const START = String.raw`(?:^|[;&|(\`]|\$\()\s*(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*(?:(?:env|command|exec|nohup|time|sudo)\s+(?:-\S+\s+|[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*)*(?:\S*\/)?`;
+// A request to Doppler's API by a command-line client, in the same command.
+const API_CALL = new RegExp(`${START}(?:curl|wget|http|https|xh)\\s[^\\n;|&]*\\bapi\\.doppler\\.com\\b`, "m");
+// Doppler's own command.
+const CLI_CALL = new RegExp(`${START}doppler\\s+(?:run|secrets|configs|setup|login|me|open|projects|environments)\\b`, "m");
+// The file that reads the keys, loaded by a one-line program instead of through ob.
+const KEYS_FILE = /\bkeys\.mjs\b/;
+const ONE_LINER = /\bnode\b[^\n;|&]*\s(-e|--eval|-p|--print|--input-type)\b|\bimport\s*\(|\brequire\s*\(/;
 
 export function dopplerCall(toolName, input = {}) {
   if (toolName !== "Bash" || typeof input.command !== "string") return false;
-  return API_CALL.test(input.command) || CLI_CALL.test(input.command);
+  const command = input.command;
+  return API_CALL.test(command) || CLI_CALL.test(command) || (KEYS_FILE.test(command) && ONE_LINER.test(command));
 }
 
 export const REFUSAL =

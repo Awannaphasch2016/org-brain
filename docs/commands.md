@@ -80,10 +80,18 @@ node scripts/ob.mjs keys run --keys NAME[,NAME] -- <command>
 ```
 
 - `keys has` says whether a key exists and where it was looked for (the configs `platform-defaults` and `karant-token` of project `karant`). It reads names only. When Doppler cannot be reached it answers `could_not_look`, never "absent".
-- `keys run` gives one command the named keys as environment variables, each under its own name, and replaces any of their values in what the command prints with the key's name in brackets. Its exit code is the command's. An account key is handed over only to the platform agent it names.
-- A hook (`scripts/keys-guard.mjs`) refuses a direct call to Doppler's API or to Doppler's own command.
+- `keys run` gives one command the named keys as environment variables, each under its own name, and replaces them in what the command prints with the key's name in brackets. Its exit code is the command's. An account key is handed over only to the platform agent it names. What is replaced: a whole value; any run of eight or more characters of a key, so the start of a key and a key wrapped over lines are caught; and, for an address with a password in it (a database's), the password by itself. The address's host and user stay readable.
+- A hook (`scripts/keys-guard.mjs`) refuses a call to Doppler's API with `curl`, `wget` or a like client, Doppler's own command (also behind `env` or `command`), and a one-line program that loads `lib/keys.mjs`. A search for the word, or a commit message with the address in it, passes.
+- `ob` asks Doppler only when a key it needs is not set, and loads only the keys the one command uses. With every key already set, `ob` runs while Doppler cannot be reached.
 
-What this does not do: it does not contain a key. The session's connection to Doppler can read every key of both configs, and a command that is given a key can write it to a file or print it in another form (reversed, encoded). It makes printing a key by accident hard; it does not stop a deliberate act. `keys run` and `keys has` do not check the caller's account key against the platform's database, since they do not touch it.
+What this does not do: it does not contain a key. The session's connection to Doppler can read every key of both configs. It makes showing a key by accident hard; it does not stop a deliberate act. The known ways past it, each pinned by a test so this list stays true:
+
+- A command that is given a key can write it to a file, or print it in another form: reversed, encoded, or fewer than eight characters at a time.
+- The hook reads a command's text. It does not see a host built from pieces, a host held in a variable, or a request whose address is kept in a file (`curl -K`).
+- `lib/keys.mjs` exports no function that returns a value, but any program on the machine can still ask Doppler the way that file does. The hook refuses the one-line form only.
+- "Its own account key" rests on the name the session joined the agent bus under.
+
+`keys run` and `keys has` do not check the caller's account key against the platform's database, since they do not touch it.
 
 ## The limited login
 
