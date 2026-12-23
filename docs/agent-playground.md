@@ -8,6 +8,10 @@ A platform owner picks a phase agent or subagent, sees how it is set up, runs th
 
 Who sees it: platform owners only. Show the nav item when `GET /web/me` has `report.read` in `capabilities`. A 403 from any route below means "not for you": hide the page.
 
+## Contract
+
+The shapes below are written as a schema in `lib/playground-contract.mjs`. `tests/playground-contract.test.mjs` checks every real answer against it, and `docs/contracts/playground.schema.json` is the same contract as JSON Schema, for org-brain-ui to test its page against. The schema wins where this page and the schema differ. Note `agents[].variants[].model`: an object `{ id, reasoning }` or null, never text (the page crashed on 20 Dec 2026 when it was read as text).
+
 ## Routes (Org Brain, under `https://<org-brain>/eve/specification/v1`)
 
 All take the person's Clerk token (`Authorization: Bearer`), like the other `/web` routes.
@@ -22,7 +26,7 @@ All take the person's Clerk token (`Authorization: Bearer`), like the other `/we
     model: { env: ["SPECIFICATION_AGENT_MODEL"], fallback: { id, reasoning }, variants: [{ id, reasoning }] },
     files: { agent, core },                       // repository paths
     tools: ["ask_question", ...],
-    variants: [{ index, workflows: ["iso", ...], model, core, instructions: [path], skills: [{ name, file }], subagents: [name], loop, execution }],
+    variants: [{ index, workflows: ["iso", ...], model: { id, reasoning } | null, core, instructions: [path], skills: [{ name, file }], subagents: [name], loop, execution }],
     subagents: [{
       name: "srs-writer", kind: "fixed" | "harness", description,
       model: { source: "environment", env, fallback } | { source: "harness", definitionModel, variants },
