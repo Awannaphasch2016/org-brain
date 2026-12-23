@@ -1,0 +1,22 @@
+{
+ "J: pipeline vs instr": {
+  "tasks": 16,
+  "stale_endorsed_pipeline": "0/41 = 0.000",
+  "stale_endorsed_comparison": "0/41 = 0.000",
+  "over_withdrawn_pipeline": "0/23 = 0.000",
+  "over_withdrawn_comparison": "0/23 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "J: pipeline vs bare": {
+  "tasks": 16,
+  "stale_endorsed_pipeline": "0/41 = 0.000",
+  "stale_endorsed_comparison": "0/41 = 0.000",
+  "over_withdrawn_pipeline": "0/23 = 0.000",
+  "over_withdrawn_comparison": "0/23 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ }
+}

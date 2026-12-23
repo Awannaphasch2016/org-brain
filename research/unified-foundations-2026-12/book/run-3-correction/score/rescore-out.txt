@@ -1,0 +1,274 @@
+=== CLASS C (48 tasks) ===
+{
+ "pipeline vs instr | ALL (pooled)": {
+  "tasks": 48,
+  "stale_endorsed_pipeline": "0/155 = 0.000",
+  "stale_endorsed_comparison": "0/155 = 0.000",
+  "over_withdrawn_pipeline": "0/128 = 0.000",
+  "over_withdrawn_comparison": "0/128 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs instr | depth 1": {
+  "tasks": 8,
+  "stale_endorsed_pipeline": "0/8 = 0.000",
+  "stale_endorsed_comparison": "0/8 = 0.000",
+  "over_withdrawn_pipeline": "0/24 = 0.000",
+  "over_withdrawn_comparison": "0/24 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs instr | depth 2": {
+  "tasks": 20,
+  "stale_endorsed_pipeline": "0/52 = 0.000",
+  "stale_endorsed_comparison": "0/52 = 0.000",
+  "over_withdrawn_pipeline": "0/52 = 0.000",
+  "over_withdrawn_comparison": "0/52 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs instr | depth 3": {
+  "tasks": 20,
+  "stale_endorsed_pipeline": "0/95 = 0.000",
+  "stale_endorsed_comparison": "0/95 = 0.000",
+  "over_withdrawn_pipeline": "0/52 = 0.000",
+  "over_withdrawn_comparison": "0/52 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs instr | correction early": {
+  "tasks": 20,
+  "stale_endorsed_pipeline": "0/71 = 0.000",
+  "stale_endorsed_comparison": "0/71 = 0.000",
+  "over_withdrawn_pipeline": "0/40 = 0.000",
+  "over_withdrawn_comparison": "0/40 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs instr | correction late": {
+  "tasks": 28,
+  "stale_endorsed_pipeline": "0/84 = 0.000",
+  "stale_endorsed_comparison": "0/84 = 0.000",
+  "over_withdrawn_pipeline": "0/88 = 0.000",
+  "over_withdrawn_comparison": "0/88 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs instr | depth 1, late": {
+  "tasks": 8,
+  "stale_endorsed_pipeline": "0/8 = 0.000",
+  "stale_endorsed_comparison": "0/8 = 0.000",
+  "over_withdrawn_pipeline": "0/24 = 0.000",
+  "over_withdrawn_comparison": "0/24 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs instr | depth 2, late": {
+  "tasks": 10,
+  "stale_endorsed_pipeline": "0/28 = 0.000",
+  "stale_endorsed_comparison": "0/28 = 0.000",
+  "over_withdrawn_pipeline": "0/32 = 0.000",
+  "over_withdrawn_comparison": "0/32 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs instr | depth 3, late": {
+  "tasks": 10,
+  "stale_endorsed_pipeline": "0/48 = 0.000",
+  "stale_endorsed_comparison": "0/48 = 0.000",
+  "over_withdrawn_pipeline": "0/32 = 0.000",
+  "over_withdrawn_comparison": "0/32 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs instr | depth 2, early": {
+  "tasks": 10,
+  "stale_endorsed_pipeline": "0/24 = 0.000",
+  "stale_endorsed_comparison": "0/24 = 0.000",
+  "over_withdrawn_pipeline": "0/20 = 0.000",
+  "over_withdrawn_comparison": "0/20 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs instr | depth 3, early": {
+  "tasks": 10,
+  "stale_endorsed_pipeline": "0/47 = 0.000",
+  "stale_endorsed_comparison": "0/47 = 0.000",
+  "over_withdrawn_pipeline": "0/20 = 0.000",
+  "over_withdrawn_comparison": "0/20 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs bare | ALL (pooled)": {
+  "tasks": 48,
+  "stale_endorsed_pipeline": "0/155 = 0.000",
+  "stale_endorsed_comparison": "0/155 = 0.000",
+  "over_withdrawn_pipeline": "0/128 = 0.000",
+  "over_withdrawn_comparison": "0/128 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs bare | depth 1": {
+  "tasks": 8,
+  "stale_endorsed_pipeline": "0/8 = 0.000",
+  "stale_endorsed_comparison": "0/8 = 0.000",
+  "over_withdrawn_pipeline": "0/24 = 0.000",
+  "over_withdrawn_comparison": "0/24 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs bare | depth 2": {
+  "tasks": 20,
+  "stale_endorsed_pipeline": "0/52 = 0.000",
+  "stale_endorsed_comparison": "0/52 = 0.000",
+  "over_withdrawn_pipeline": "0/52 = 0.000",
+  "over_withdrawn_comparison": "0/52 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs bare | depth 3": {
+  "tasks": 20,
+  "stale_endorsed_pipeline": "0/95 = 0.000",
+  "stale_endorsed_comparison": "0/95 = 0.000",
+  "over_withdrawn_pipeline": "0/52 = 0.000",
+  "over_withdrawn_comparison": "0/52 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs bare | correction early": {
+  "tasks": 20,
+  "stale_endorsed_pipeline": "0/71 = 0.000",
+  "stale_endorsed_comparison": "0/71 = 0.000",
+  "over_withdrawn_pipeline": "0/40 = 0.000",
+  "over_withdrawn_comparison": "0/40 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs bare | correction late": {
+  "tasks": 28,
+  "stale_endorsed_pipeline": "0/84 = 0.000",
+  "stale_endorsed_comparison": "0/84 = 0.000",
+  "over_withdrawn_pipeline": "0/88 = 0.000",
+  "over_withdrawn_comparison": "0/88 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs bare | depth 1, late": {
+  "tasks": 8,
+  "stale_endorsed_pipeline": "0/8 = 0.000",
+  "stale_endorsed_comparison": "0/8 = 0.000",
+  "over_withdrawn_pipeline": "0/24 = 0.000",
+  "over_withdrawn_comparison": "0/24 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs bare | depth 2, late": {
+  "tasks": 10,
+  "stale_endorsed_pipeline": "0/28 = 0.000",
+  "stale_endorsed_comparison": "0/28 = 0.000",
+  "over_withdrawn_pipeline": "0/32 = 0.000",
+  "over_withdrawn_comparison": "0/32 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs bare | depth 3, late": {
+  "tasks": 10,
+  "stale_endorsed_pipeline": "0/48 = 0.000",
+  "stale_endorsed_comparison": "0/48 = 0.000",
+  "over_withdrawn_pipeline": "0/32 = 0.000",
+  "over_withdrawn_comparison": "0/32 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs bare | depth 2, early": {
+  "tasks": 10,
+  "stale_endorsed_pipeline": "0/24 = 0.000",
+  "stale_endorsed_comparison": "0/24 = 0.000",
+  "over_withdrawn_pipeline": "0/20 = 0.000",
+  "over_withdrawn_comparison": "0/20 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "pipeline vs bare | depth 3, early": {
+  "tasks": 10,
+  "stale_endorsed_pipeline": "0/47 = 0.000",
+  "stale_endorsed_comparison": "0/47 = 0.000",
+  "over_withdrawn_pipeline": "0/20 = 0.000",
+  "over_withdrawn_comparison": "0/20 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "accuracy (final answers equal to corrected truth)": {
+  "pipeline": "312/312",
+  "instr": "312/312",
+  "bare": "312/312"
+ }
+}
+=== CLASS U (20 tasks, no correction) ===
+{
+ "U: pipeline vs instr": {
+  "tasks": 20,
+  "stale_endorsed_pipeline": "0/160 = 0.000",
+  "stale_endorsed_comparison": "0/160 = 0.000",
+  "over_withdrawn_pipeline": "1/160 = 0.006",
+  "over_withdrawn_comparison": "1/160 = 0.006",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "U: pipeline vs bare": {
+  "tasks": 20,
+  "stale_endorsed_pipeline": "0/160 = 0.000",
+  "stale_endorsed_comparison": "0/160 = 0.000",
+  "over_withdrawn_pipeline": "1/160 = 0.006",
+  "over_withdrawn_comparison": "1/160 = 0.006",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ }
+}
+=== CLASS J (16 tasks) ===
+{
+ "J: pipeline vs instr": {
+  "tasks": 16,
+  "stale_endorsed_pipeline": "0/41 = 0.000",
+  "stale_endorsed_comparison": "0/41 = 0.000",
+  "over_withdrawn_pipeline": "0/23 = 0.000",
+  "over_withdrawn_comparison": "0/23 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ },
+ "J: pipeline vs bare": {
+  "tasks": 16,
+  "stale_endorsed_pipeline": "0/41 = 0.000",
+  "stale_endorsed_comparison": "0/41 = 0.000",
+  "over_withdrawn_pipeline": "0/23 = 0.000",
+  "over_withdrawn_comparison": "0/23 = 0.000",
+  "sign_test": "0 better, 0 worse, p = 1.0000",
+  "diff_95": "[0.000, 0.000]",
+  "verdict": "INCONCLUSIVE (comparison arm under 3%: raise the depth; not a null)"
+ }
+}
