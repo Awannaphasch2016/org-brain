@@ -1,0 +1,19 @@
+load gate.maude
+select CHECK-A .
+search init =>* S:Proj such that false .
+search init =>* < closed | open | C:Clock | D:Doing | L:Last > .
+red modelCheck(init, [] ~ (isClosed /\ oblOpen)) .
+red modelCheck(init, [] ~ (isClosed /\ oblUnmet)) .
+search [1] init =>* < closed | expired | C:Clock | D:Doing | L:Last > .
+show path 108 .
+red modelCheck(init, <> isClosed) .
+red modelCheck(init, <> (isClosed \/ isStopped)) .
+red modelCheck(init, (<> [] ~ lastRefused /\ <> [] ~ lastFailed /\ <> [] ~ revising) -> <> (isClosed \/ isStopped)) .
+red modelCheck(init, (<> [] ~ lastRefused /\ <> [] ~ lastFailed) -> <> (isClosed \/ isStopped)) .
+red modelCheck(init, (<> [] ~ lastRefused /\ <> [] ~ revising) -> <> (isClosed \/ isStopped)) .
+red modelCheck(init, (<> [] ~ lastFailed /\ <> [] ~ revising) -> <> (isClosed \/ isStopped)) .
+select CHECK-B .
+search init =>* S:Proj such that false .
+red modelCheck(init, [] ~ (isClosed /\ oblOpen)) .
+search [1] init =>* < closed | open | C:Clock | D:Doing | L:Last > .
+show path 65 .

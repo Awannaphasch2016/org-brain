@@ -1,0 +1,90 @@
+*** A minimal executable witness: one project, one gate, one blocking
+*** obligation with a due point. Hugo, 23 Dec 2026. Scratchpad only.
+load model-checker
+
+mod GATE is
+  sorts Phase Obl Clock Outcome Doing Last Proj .
+  ops working atGate closed stopped : -> Phase [ctor] .
+  ops noObl open discharged expired waived : -> Obl [ctor] .
+  ops beforeDue afterDue : -> Clock [ctor] .
+  ops approve reject revise : -> Outcome [ctor] .
+  op idle : -> Doing [ctor] .
+  op pending : Outcome -> Doing [ctor] .        *** allowed; effect not yet confirmed
+  ops nothing refused failed confirmed : -> Last [ctor] .
+  op <_|_|_|_|_> : Phase Obl Clock Doing Last -> Proj [ctor] .
+
+  var P : Phase . var O : Obl . var C : Clock . var D : Doing . var L : Last .
+  var X : Outcome .
+
+  *** the phase agent's work
+  rl [finish-work] : < working | O | C | idle | L > => < atGate | O | C | idle | L > .
+  rl [raise]       : < working | noObl | C | idle | L > => < working | open | C | idle | L > .
+  rl [raise-at-gate] : < atGate | noObl | C | idle | L > => < atGate | open | C | idle | L > .
+
+  *** time and the sweep
+  rl [due-passes]  : < P | O | beforeDue | D | L > => < P | O | afterDue | D | L > .
+  rl [expire]      : < P | open | afterDue | D | L > => < P | expired | afterDue | D | L > .
+
+  *** someone other than the claimant discharges or waives
+  rl [discharge]   : < P | open | C | D | L > => < P | discharged | C | D | L > .
+  rl [waive]       : < P | open | C | D | L > => < P | waived | C | D | L > .
+
+  *** an attempt at the gate: refused (no authority), recorded, nothing else changes
+  rl [refused-no-authority] : < atGate | O | C | idle | L > => < atGate | O | C | idle | refused > .
+  *** an approval while an OPEN obligation blocks: refused (blockingAt: state = open)
+  rl [refused-blocked] : < atGate | open | C | idle | L > => < atGate | open | C | idle | refused > .
+  *** allowed: the three declared outcomes; the effect is pending
+  crl [allow-approve] : < atGate | O | C | idle | L > => < atGate | O | C | pending(approve) | L > if O =/= open .
+  rl [allow-reject]  : < atGate | O | C | idle | L > => < atGate | O | C | pending(reject) | L > .
+  rl [allow-revise]  : < atGate | O | C | idle | L > => < atGate | O | C | pending(revise) | L > .
+
+  *** the effect: confirmed or failed
+  rl [effect-failed]    : < atGate | O | C | pending(X) | L > => < atGate | O | C | idle | failed > .
+  rl [approve-confirmed] : < atGate | O | C | pending(approve) | L > => < closed | O | C | idle | confirmed > .
+  rl [reject-confirmed]  : < atGate | O | C | pending(reject) | L > => < stopped | O | C | idle | confirmed > .
+  rl [revise-confirmed]  : < atGate | O | C | pending(revise) | L > => < working | O | C | idle | confirmed > .
+endm
+
+*** Variant B: an obligation may also be raised while an effect is pending.
+mod GATE-B is
+  including GATE .
+  var C : Clock . var X : Outcome . var L : Last .
+  rl [raise-while-pending] : < atGate | noObl | C | pending(X) | L > => < atGate | open | C | pending(X) | L > .
+endm
+
+mod GATE-PREDS is
+  protecting GATE .
+  including SATISFACTION .
+  subsort Proj < State .
+  ops isClosed isStopped oblOpen oblUnmet approvePending revising lastRefused lastFailed : -> Prop .
+  var P : Phase . var O : Obl . var C : Clock . var D : Doing . var L : Last .
+  eq < closed | O | C | D | L > |= isClosed = true .
+  eq < stopped | O | C | D | L > |= isStopped = true .
+  eq < P | open | C | D | L > |= oblOpen = true .
+  eq < P | open | C | D | L > |= oblUnmet = true .
+  eq < P | expired | C | D | L > |= oblUnmet = true .
+  eq < P | O | C | pending(approve) | L > |= approvePending = true .
+  eq < P | O | C | pending(revise) | L > |= revising = true .
+  eq < P | O | C | D | refused > |= lastRefused = true .
+  eq < P | O | C | D | failed > |= lastFailed = true .
+  eq < P | O | C | D | L > |= lastRefused = false [owise] .
+  eq < P | O | C | D | L > |= lastFailed = false [owise] .
+  eq < P | O | C | D | L > |= isClosed = false [owise] .
+  eq < P | O | C | D | L > |= isStopped = false [owise] .
+  eq < P | O | C | D | L > |= oblOpen = false [owise] .
+  eq < P | O | C | D | L > |= oblUnmet = false [owise] .
+  eq < P | O | C | D | L > |= approvePending = false [owise] .
+  eq < P | O | C | D | L > |= revising = false [owise] .
+endm
+
+mod CHECK-A is
+  protecting GATE-PREDS . including MODEL-CHECKER . including LTL-SIMPLIFIER .
+  op init : -> Proj .
+  eq init = < working | noObl | beforeDue | idle | nothing > .
+endm
+
+mod CHECK-B is
+  protecting GATE-PREDS . including GATE-B . including MODEL-CHECKER . including LTL-SIMPLIFIER .
+  op init : -> Proj .
+  eq init = < working | noObl | beforeDue | idle | nothing > .
+endm

@@ -1,0 +1,90 @@
+==========================================
+search in CHECK-A : init =>* S:Proj such that false = true .
+
+No solution.
+states: 170  rewrites: 561 in 0ms cpu (0ms real) (~ rewrites/second)
+==========================================
+search in CHECK-A : init =>* < closed | open | C:Clock | D:Doing | L:Last > .
+
+No solution.
+states: 170  rewrites: 561 in 0ms cpu (0ms real) (~ rewrites/second)
+==========================================
+reduce in CHECK-A : modelCheck(init, []~ (isClosed /\ oblOpen)) .
+rewrites: 750 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CHECK-A : modelCheck(init, []~ (isClosed /\ oblUnmet)) .
+rewrites: 38 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< working | noObl | beforeDue | idle | nothing >, 'finish-work} {< atGate | noObl | beforeDue | idle | nothing >, 'raise-at-gate} {< atGate | open | beforeDue | idle | nothing >, 'due-passes} {< atGate | open | afterDue | idle | nothing >, 'expire} {< atGate | expired | afterDue | idle | nothing >, 'refused-no-authority} {< atGate | expired | afterDue | idle | refused >, 'allow-approve} {< atGate | expired | afterDue | pending(approve) | refused >, 'effect-failed} {< atGate | expired | afterDue | idle | failed >, 'allow-approve} {< atGate | expired | afterDue | pending(approve) | failed >, 'approve-confirmed}, {< closed | expired | afterDue | idle | confirmed >, deadlock})
+==========================================
+search [1] in CHECK-A : init =>* < closed | expired | C:Clock | D:Doing | L:Last > .
+
+Solution 1 (state 108)
+states: 109  rewrites: 254 in 0ms cpu (0ms real) (~ rewrites/second)
+C:Clock --> afterDue
+D:Doing --> idle
+L:Last --> confirmed
+state 0, Proj: < working | noObl | beforeDue | idle | nothing >
+===[ rl [finish-work] : < working | O:Obl | C:Clock | idle | L:Last > => < atGate | O:Obl | C:Clock | idle | L:Last > . ]===>
+state 1, Proj: < atGate | noObl | beforeDue | idle | nothing >
+===[ rl [raise-at-gate] : < atGate | noObl | C:Clock | idle | L:Last > => < atGate | open | C:Clock | idle | L:Last > . ]===>
+state 4, Proj: < atGate | open | beforeDue | idle | nothing >
+===[ rl [due-passes] : < P:Phase | O:Obl | beforeDue | D:Doing | L:Last > => < P:Phase | O:Obl | afterDue | D:Doing | L:Last > . ]===>
+state 13, Proj: < atGate | open | afterDue | idle | nothing >
+===[ rl [expire] : < P:Phase | open | afterDue | D:Doing | L:Last > => < P:Phase | expired | afterDue | D:Doing | L:Last > . ]===>
+state 33, Proj: < atGate | expired | afterDue | idle | nothing >
+===[ crl [allow-approve] : < atGate | O:Obl | C:Clock | idle | L:Last > => < atGate | O:Obl | C:Clock | pending(approve) | L:Last > if O:Obl =/= open = true . ]===>
+state 64, Proj: < atGate | expired | afterDue | pending(approve) | nothing >
+===[ rl [approve-confirmed] : < atGate | O:Obl | C:Clock | pending(approve) | L:Last > => < closed | O:Obl | C:Clock | idle | confirmed > . ]===>
+state 108, Proj: < closed | expired | afterDue | idle | confirmed >
+==========================================
+reduce in CHECK-A : modelCheck(init, <> isClosed) .
+rewrites: 31 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< working | noObl | beforeDue | idle | nothing >, 'finish-work} {< atGate | noObl | beforeDue | idle | nothing >, 'raise-at-gate} {< atGate | open | beforeDue | idle | nothing >, 'due-passes} {< atGate | open | afterDue | idle | nothing >, 'expire} {< atGate | expired | afterDue | idle | nothing >, 'refused-no-authority} {< atGate | expired | afterDue | idle | refused >, 'allow-approve} {< atGate | expired | afterDue | pending(approve) | refused >, 'effect-failed}, {< atGate | expired | afterDue | idle | failed >, 'allow-approve} {< atGate | expired | afterDue | pending(approve) | failed >, 'effect-failed})
+==========================================
+reduce in CHECK-A : modelCheck(init, <> (isClosed \/ isStopped)) .
+rewrites: 43 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< working | noObl | beforeDue | idle | nothing >, 'finish-work} {< atGate | noObl | beforeDue | idle | nothing >, 'raise-at-gate} {< atGate | open | beforeDue | idle | nothing >, 'due-passes} {< atGate | open | afterDue | idle | nothing >, 'expire} {< atGate | expired | afterDue | idle | nothing >, 'refused-no-authority} {< atGate | expired | afterDue | idle | refused >, 'allow-approve} {< atGate | expired | afterDue | pending(approve) | refused >, 'effect-failed}, {< atGate | expired | afterDue | idle | failed >, 'allow-approve} {< atGate | expired | afterDue | pending(approve) | failed >, 'effect-failed})
+==========================================
+reduce in CHECK-A : modelCheck(init, <> []~ revising /\ (<> []~ lastRefused /\ <> []~ lastFailed) -> <> (isClosed \/ isStopped)) .
+rewrites: 1404 in 0ms cpu (1ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CHECK-A : modelCheck(init, <> []~ lastRefused /\ <> []~ lastFailed -> <> (isClosed \/ isStopped)) .
+rewrites: 168 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< working | noObl | beforeDue | idle | nothing >, 'finish-work} {< atGate | noObl | beforeDue | idle | nothing >, 'raise-at-gate} {< atGate | open | beforeDue | idle | nothing >, 'due-passes} {< atGate | open | afterDue | idle | nothing >, 'expire} {< atGate | expired | afterDue | idle | nothing >, 'allow-revise} {< atGate | expired | afterDue | pending(revise) | nothing >, 'revise-confirmed}, {< working | expired | afterDue | idle | confirmed >, 'finish-work} {< atGate | expired | afterDue | idle | confirmed >, 'allow-revise} {< atGate | expired | afterDue | pending(revise) | confirmed >, 'revise-confirmed})
+==========================================
+reduce in CHECK-A : modelCheck(init, <> []~ revising /\ <> []~ lastRefused -> <> (isClosed \/ isStopped)) .
+rewrites: 129 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< working | noObl | beforeDue | idle | nothing >, 'finish-work} {< atGate | noObl | beforeDue | idle | nothing >, 'raise-at-gate} {< atGate | open | beforeDue | idle | nothing >, 'due-passes} {< atGate | open | afterDue | idle | nothing >, 'expire} {< atGate | expired | afterDue | idle | nothing >, 'allow-approve} {< atGate | expired | afterDue | pending(approve) | nothing >, 'effect-failed}, {< atGate | expired | afterDue | idle | failed >, 'allow-approve} {< atGate | expired | afterDue | pending(approve) | failed >, 'effect-failed})
+==========================================
+reduce in CHECK-A : modelCheck(init, <> []~ revising /\ <> []~ lastFailed -> <> (isClosed \/ isStopped)) .
+rewrites: 135 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< working | noObl | beforeDue | idle | nothing >, 'finish-work} {< atGate | noObl | beforeDue | idle | nothing >, 'raise-at-gate} {< atGate | open | beforeDue | idle | nothing >, 'due-passes} {< atGate | open | afterDue | idle | nothing >, 'expire} {< atGate | expired | afterDue | idle | nothing >, 'refused-no-authority}, {< atGate | expired | afterDue | idle | refused >, 'refused-no-authority})
+==========================================
+search in CHECK-B : init =>* S:Proj such that false = true .
+
+No solution.
+states: 180  rewrites: 631 in 0ms cpu (0ms real) (~ rewrites/second)
+==========================================
+reduce in CHECK-B : modelCheck(init, []~ (isClosed /\ oblOpen)) .
+rewrites: 597 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< working | noObl | beforeDue | idle | nothing >, 'finish-work} {< atGate | noObl | beforeDue | idle | nothing >, 'due-passes} {< atGate | noObl | afterDue | idle | nothing >, 'refused-no-authority} {< atGate | noObl | afterDue | idle | refused >, 'allow-approve} {< atGate | noObl | afterDue | pending(approve) | refused >, 'effect-failed} {< atGate | noObl | afterDue | idle | failed >, 'allow-approve} {< atGate | noObl | afterDue | pending(approve) | failed >, 'raise-while-pending} {< atGate | open | afterDue | pending(approve) | failed >, 'approve-confirmed} {< closed | open | afterDue | idle | confirmed >, 'expire}, {< closed | expired | afterDue | idle | confirmed >, deadlock})
+==========================================
+search [1] in CHECK-B : init =>* < closed | open | C:Clock | D:Doing | L:Last > .
+
+Solution 1 (state 65)
+states: 66  rewrites: 136 in 0ms cpu (0ms real) (~ rewrites/second)
+C:Clock --> beforeDue
+D:Doing --> idle
+L:Last --> confirmed
+state 0, Proj: < working | noObl | beforeDue | idle | nothing >
+===[ rl [finish-work] : < working | O:Obl | C:Clock | idle | L:Last > => < atGate | O:Obl | C:Clock | idle | L:Last > . ]===>
+state 1, Proj: < atGate | noObl | beforeDue | idle | nothing >
+===[ crl [allow-approve] : < atGate | O:Obl | C:Clock | idle | L:Last > => < atGate | O:Obl | C:Clock | pending(approve) | L:Last > if O:Obl =/= open = true . ]===>
+state 7, Proj: < atGate | noObl | beforeDue | pending(approve) | nothing >
+===[ rl [raise-while-pending] : < atGate | noObl | C:Clock | pending(X:Outcome) | L:Last > => < atGate | open | C:Clock | pending(X:Outcome) | L:Last > . ]===>
+state 28, Proj: < atGate | open | beforeDue | pending(approve) | nothing >
+===[ rl [approve-confirmed] : < atGate | O:Obl | C:Clock | pending(approve) | L:Last > => < closed | O:Obl | C:Clock | idle | confirmed > . ]===>
+state 65, Proj: < closed | open | beforeDue | idle | confirmed >
+loaded: True
