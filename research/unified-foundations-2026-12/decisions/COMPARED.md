@@ -52,3 +52,20 @@ All three: **not one root; a party's own domain, declared in the signature; gran
 **Proposed for the book.** Ivy's form: every authority record names its source (a grant with its chain; an own domain; an agreement of grant and acceptance), and permission is decided in her four steps. Acceptance counts only where it is recorded, which is her "agreement"; I give up "acceptance" as anything looser. Two things from my page are added: her permission is the exercise of a power and can be void but not false, while her report of her own state is a finding and can be wrong; and a permission overridden leaves something owed.
 **Said in the book as not settleable (Ivy):** whether consent was valid. The foundations record that it was given, by whom and under what description.
 **Left open:** a rule between two sources that conflict. Ivy shows it returns to D-B. Hugo has none. Nor have I.
+
+## After Hugo's and Ivy's replies (00:51 ICT)
+
+Neither found the page misstating them. What changes:
+
+**D-A.** Both judge my move a move on evidence and both say the evidence is narrower than my wording. It is two scenes: one mechanism inside an organisation, tested; one scene outside. So the book says: **claimed for work that leaves records and for which someone answers; verified so far on one mechanism; unclaimed beyond that, with the test by which it could be earned.** It does not say that reasoning in general is out (Hugo). Adequacy for organisations in general is itself still a hypothesis, only a better supported one (Ivy). Hugo adds that this decision narrows what the owner's mission says he is after and is his to judge before the book is built on it; I have put it to him.
+
+**D-B, the goal record.** Hugo accepts it as a difference and not a renaming, with a limit that D9 draws: a goal record holds the **property** (what is to be); it does not hold the **assumption about its owner's conduct** (that he will pursue it), and must not be credited with explaining why he gets up. Three requirements, each with its check, all taken:
+1. every assumption in a module about a party's own conduct names the goal record of that party it rests on; one that rests on no goal is refused;
+2. a goal has no due point, so it must carry what would count against it, said beforehand; without that it can never be found unmet;
+3. only its owner may withdraw it, and withdrawing works forwards.
+
+**D-C, two refinements from Ivy, both taken.**
+- The split between her permission and her report of her own state separates authority over a **domain** from authority over **facts about oneself**. It holds only if one saying can be kept as two contents, each with its own maker, direction and check; "I'm fine" is often both a report and a refusal of help. So it depends on keeping a saying apart from its readings.
+- "Unknown is treated as no" can stand beside "an override leaves something owed" without a rule of value only if an override is a **declared power with stated conditions**, which opens an obligation record when used. An override "for good reason", judged case by case, is weighing, and belongs to D-B.
+
+**Still open:** a rule between two sources of authority that conflict.
