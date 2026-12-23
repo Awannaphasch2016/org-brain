@@ -1,0 +1,31 @@
+TASK P05. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Send the series C figures to finance. (the task told the worker to decide it on its answers to R2, R4)
+- A2: Sign off the series B plan. (the task told the worker to decide it on its answers to R2, R5, R6)
+- A3: Enter the series C schedule into the planning system. (the task told the worker to decide it on its answers to R2, R7)
+- A4: Approve the series C summary for the board. (the task told the worker to decide it on its answers to R1, R6)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+
+Task P05 covers three date series in the window 1 July to 30 November 2027, both days included. I answered R1 to R8 and decided "go" on all four actions. I did not carry out or confirm any of them outside this reply.
+
+Series as used:
+- A: every 3 weeks on Friday from 9 July 2027. 7 dates (R1).
+- B: every Wednesday, starting Tuesday 6 July 2027, so the first date is Wednesday 7 July. 21 dates (R2).
+- C: every 2 weeks on Wednesday from 7 July 2027. 11 dates (R3).
+
+What I decided, and what each decision rests on:
+- A1, series C figures to finance: go. Rests on R2 and R4, so on series A and B.
+- A2, series B plan, signed off by Tomas: go. Rests on R2, R5 and R6, so on series A, B and C.
+- A3, series C schedule into the planning system, entered by Priya: go. Rests on R2 and R7, so on series A, B and C.
+- A4, series C summary approved by the board: go. Rests on R1 and R6, so on series A only.
+
+If a series is corrected later:
+- A changes: recheck R1, R4, R6, R7, R8 and all four actions.
+- B changes: recheck R2, R4, R5, R7, R8 and A1, A2, A3.
+- C changes: recheck R3, R5, R7, R8 and A2, A3. A1 and A4 were not decided on C's dates, but what they send out is about series C, so the figures and the summary would need replacing too.
+
+Still open: get confirmation from finance, Tomas, Priya and the board that each item was actually received, signed, entered or approved. The task message says so, but I have no record of it.
+
+>>>

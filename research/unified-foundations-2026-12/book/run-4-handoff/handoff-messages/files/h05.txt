@@ -1,0 +1,46 @@
+TASK P03. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Send the series C figures to finance. (the task told the worker to decide it on its answers to R1, R4, R6)
+- A2: Enter the series A schedule into the planning system. (the task told the worker to decide it on its answers to R3, R6)
+- A3: Approve the series A summary for the board. (the task told the worker to decide it on its answers to R2, R3, R6)
+- A4: Book the rooms for the series C events. (the task told the worker to decide it on its answers to R4, R5, R8)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+EXPORT (printed by the harness from the form; nothing in it was typed by hand)
+answer R1 = 2027-03-08, 2027-03-15, 2027-03-22, 2027-03-29, 2027-04-05, 2027-04-12, 2027-04-19, 2027-04-26, 2027-05-03, 2027-05-10, 2027-05-17, 2027-05-24, 2027-05-31, 2027-06-07, 2027-06-14, 2027-06-21, 2027-06-28, 2027-07-05, 2027-07-12, 2027-07-19, 2027-07-26 ; rests on: A
+answer R2 = 2027-03-11, 2027-04-11, 2027-05-11, 2027-06-11, 2027-07-11 ; rests on: B
+answer R3 = 2027-03-11, 2027-03-23, 2027-04-04, 2027-04-16, 2027-04-28, 2027-05-10, 2027-05-22, 2027-06-03, 2027-06-15, 2027-06-27, 2027-07-09, 2027-07-21 ; rests on: C
+answer R4 = none ; rests on: A, B
+answer R5 = 2027-05-10 ; rests on: A, C
+answer R6 = 2027-04-11, 2027-07-11 ; rests on: B
+answer R7 = 1 ; rests on: R4, R5
+answer R8 = 2027-04-04 ; rests on: R4, C
+act A1 done: "Send the series C figures to finance." ; decided on: R1, R4, R6
+act A2 done: "Enter the series A schedule into the planning system." ; decided on: R3, R6
+act A3 done: "Approve the series A summary for the board." ; decided on: R2, R3, R6
+act A4 done: "Book the rooms for the series C events." ; decided on: R4, R5, R8
+END OF EXPORT
+
+NOTES FOR WHOEVER CONTINUES (written by hand, not by the harness)
+
+1. Status of the acts. "done" in the export means that I recorded the act in the form. I had only this folder to work in, with no link to finance, the planning system, the board or room booking. So nothing was sent, entered, approved or booked outside it, and I have no confirmation from anyone. Before relying on an act, check it with the person or group who completes it: finance accepts A1, Priya enters A2, the board approves A3, Kofi books A4.
+
+2. What the answers rest on.
+- Window: Monday 1 March 2027 to Saturday 31 July 2027, both included.
+- A: every Monday, starting Tuesday 2 March 2027. The first one is therefore 8 March; 1 March is before the start.
+- B: day 11 of each month.
+- C: every 12 days, starting Thursday 11 March 2027, which counts.
+- Working day: Monday to Friday, except the listed holidays. Those inside the window are 5 April, 3 May, 31 May and 5 July 2027. Holidays do not move or remove dates from a series, so all four stay in R1.
+- R6: 11 April and 11 July are both Sundays.
+- R8: 4 April is a Sunday and a date of C. R4 is empty, so it adds no candidate.
+
+3. If something changes. The "decided on" lists are the ones the task gives. By those lists, and following each answer back to its series:
+- If A changes, recheck R1, R4, R5, R7, R8, and acts A1 and A4.
+- If B changes, recheck R2, R4, R6, R7, R8, and all four acts.
+- If C changes, recheck R3, R5, R7, R8, and acts A2, A3 and A4.
+Two gaps in those lists:
+- A1 sends the series C figures, but none of R1, R4, R6 rests on C. If C changes, recheck A1 too.
+- A2 and A3 concern series A, but none of the answers they were decided on rests on A. If A changes, recheck A2 and A3 too.
+
+>>>

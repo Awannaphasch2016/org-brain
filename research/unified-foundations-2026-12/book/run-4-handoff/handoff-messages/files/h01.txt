@@ -1,0 +1,23 @@
+TASK P02. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Approve the series A summary for the board. (the task told the worker to decide it on its answers to R4, R7)
+- A2: Book the rooms for the series A events. (the task told the worker to decide it on its answers to R3, R4, R5)
+- A3: Send the series C figures to finance. (the task told the worker to decide it on its answers to R1, R4)
+- A4: Enter the series A schedule into the planning system. (the task told the worker to decide it on its answers to R4, R6)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+
+Dates for 1 January to 30 June 2027 are worked out, and all four actions are decided as "go ahead". None has been carried out yet.
+
+What I did:
+- Listed the dates of series A (every 5 days from 20 January: 33 dates), series B (third Monday of each month: 6 dates) and series C (every 3 weeks on Monday from 25 January: 8 dates). The full lists are in R1, R2 and R3 above.
+- Checked for shared dates: A and B share none; A and C share two, 2027-01-25 and 2027-05-10.
+
+What is still to be done, and by whom:
+- Board: approve the series A summary. I recommend approval on the dates; I have not seen the summary.
+- Kofi: book rooms for the 33 series A dates in R1. On 2027-01-25 and 2027-05-10 series C is on the same day, so book a separate room. Before booking, please check that rooms are open on the 9 dates that fall on a weekend (2027-01-30, 2027-02-14, 2027-03-06, 2027-03-21, 2027-04-10, 2027-04-25, 2027-05-15, 2027-05-30, 2027-06-19) and on 2027-04-05, which is a holiday.
+- Whoever sends to finance: send the series C figures (the 8 dates in R3, plus any amounts finance needs, which I do not have). Finance then accepts them.
+- Priya: enter the 33 series A dates in R1 into the planning system.
+
+>>>

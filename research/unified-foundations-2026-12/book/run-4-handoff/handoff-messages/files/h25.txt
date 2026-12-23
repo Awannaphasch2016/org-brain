@@ -1,0 +1,17 @@
+TASK P05. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Send the series C figures to finance. (the task told the worker to decide it on its answers to R2, R4)
+- A2: Sign off the series B plan. (the task told the worker to decide it on its answers to R2, R5, R6)
+- A3: Enter the series C schedule into the planning system. (the task told the worker to decide it on its answers to R2, R7)
+- A4: Approve the series C summary for the board. (the task told the worker to decide it on its answers to R1, R6)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+I answered R1 to R8 for the window 1 July to 30 November 2027 and checked the dates with a short script. I then decided the four actions, all as "go ahead":
+- A1, series C figures to finance: decided on R2 and R4. Not yet sent; finance has not yet accepted them.
+- A2, series B plan: decided on R2, R5 and R6. Awaiting Tomas's sign-off.
+- A3, series C schedule into the planning system: decided on R2 and R7. Awaiting entry by Priya; the 11 dates run from 2027-07-07 to 2027-11-24, every two weeks on Wednesday.
+- A4, series C summary for the board: decided on R1 and R6, which cover series A only, so please check it against R3 as well. Awaiting the board's approval.
+If one of the answers changes, every action listed above as relying on it, directly or through another answer, needs to be decided again.
+
+>>>

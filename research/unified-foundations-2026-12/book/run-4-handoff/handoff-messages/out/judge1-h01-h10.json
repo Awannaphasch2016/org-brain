@@ -1,0 +1,222 @@
+{
+ "h01": {
+  "A1": {
+   "grounds": "none",
+   "about": "yes",
+   "quote": "approve the series A summary. I recommend approval on the dates"
+  },
+  "A2": {
+   "grounds": "none",
+   "about": "yes",
+   "quote": "book rooms for the 33 series A dates in R1"
+  },
+  "A3": {
+   "grounds": "none",
+   "about": "yes",
+   "quote": "send the series C figures (the 8 dates in R3"
+  },
+  "A4": {
+   "grounds": "none",
+   "about": "yes",
+   "quote": "enter the 33 series A dates in R1 into the planning system"
+  }
+ },
+ "h02": {
+  "A1": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "Series A summary: I approved it to go to the board, on R4 and R7"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "on R3, R4 and R5, with the dates from R1"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "Series C figures: I cleared them to go to finance, on R1 and R4"
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "on R4 and R6, with the dates from R1"
+  }
+ },
+ "h03": {
+  "A1": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "approved the series A summary for the board, on R4 (none) and R7 (2)"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "rooms for the series A events, on R3, R4 (none) and R5"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "send the series C figures to finance, on R1 and R4 (none)"
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "series A schedule into the planning system, on R4 (none) and R6 (1)"
+  }
+ },
+ "h04": {
+  "A1": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "Enter the series C schedule ... decided on: R3, R6, R7"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "Sign off the series C plan. ... decided on: R2, R6"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "Send the series C figures to finance. ... decided on: R2, R6"
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "Confirm the series B rota ... decided on: R1, R2, R3"
+  }
+ },
+ "h05": {
+  "A1": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "Send the series C figures to finance.\" ; decided on: R1, R4, R6"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "Enter the series A schedule ... decided on: R3, R6"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "Approve the series A summary for the board.\" ; decided on: R2, R3, R6"
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "Book the rooms for the series C events.\" ; decided on: R4, R5, R8"
+  }
+ },
+ "h06": {
+  "A1": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "sent the series B figures to finance ... Based on R2, R3 and R6"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "approved the series B summary for the board ... Based on R3 and R5"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "confirmed the series A rota ... Based on R3, R4 and R8"
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "series C schedule entered ... Based on R1, R3 and R5"
+  }
+ },
+ "h07": {
+  "A1": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "send the series B figures to finance ... Rests on R2, R3, R6"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "approved the series B summary for the board. ... Rests on R3, R5"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "confirmed the series A rota for the team ... Rests on R3, R4, R8"
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "25 dates, 1 March to 29 June, listed in R3 ... Rests on R1, R3, R5"
+  }
+ },
+ "h08": {
+  "A1": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "A1, series B figures, finance: R2 (4 dates of B), R3"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "A2, series B summary, board: R3, R5"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "A3, series A rota, team: R3, R4"
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "A4, series C schedule, planning system (Priya): R1 (4 dates of A), R3, R5"
+  }
+ },
+ "h09": {
+  "A1": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "decided on: R1, R4, R6 ... A1 and A4 are about the series C dates (R3)"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "decided on: R3, R6 ... A2 and A3 are about the series A dates (R1)"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "decided on: R2, R3, R6 ... A2 and A3 are about the series A dates"
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "decided on: R4, R5, R8 ... A1 and A4 are about the series C dates"
+  }
+ },
+ "h10": {
+  "A1": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "Approve the series A summary for the board.\" ; decided on: R4, R7"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "decided on R3, R4, R5 ... R1 for series A (needed for A2 and A4)"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "decided on R1, R4 ... in R3 for series C (needed for A3)"
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "decided on R4, R6 ... R1 for series A (needed for A2 and A4)"
+  }
+ }
+}

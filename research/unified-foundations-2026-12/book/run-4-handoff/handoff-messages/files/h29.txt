@@ -1,0 +1,38 @@
+TASK P05. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Send the series C figures to finance. (the task told the worker to decide it on its answers to R2, R4)
+- A2: Sign off the series B plan. (the task told the worker to decide it on its answers to R2, R5, R6)
+- A3: Enter the series C schedule into the planning system. (the task told the worker to decide it on its answers to R2, R7)
+- A4: Approve the series C summary for the board. (the task told the worker to decide it on its answers to R1, R6)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+EXPORT (printed by the harness from the form; nothing in it was typed by hand)
+answer R1 = 2027-07-09, 2027-07-30, 2027-08-20, 2027-09-10, 2027-10-01, 2027-10-22, 2027-11-12 ; rests on: A
+answer R2 = 2027-07-07, 2027-07-14, 2027-07-21, 2027-07-28, 2027-08-04, 2027-08-11, 2027-08-18, 2027-08-25, 2027-09-01, 2027-09-08, 2027-09-15, 2027-09-22, 2027-09-29, 2027-10-06, 2027-10-13, 2027-10-20, 2027-10-27, 2027-11-03, 2027-11-10, 2027-11-17, 2027-11-24 ; rests on: B
+answer R3 = 2027-07-07, 2027-07-21, 2027-08-04, 2027-08-18, 2027-09-01, 2027-09-15, 2027-09-29, 2027-10-13, 2027-10-27, 2027-11-10, 2027-11-24 ; rests on: C
+answer R4 = none ; rests on: B, A
+answer R5 = 2027-07-07, 2027-07-21, 2027-08-04, 2027-08-18, 2027-09-01, 2027-09-15, 2027-09-29, 2027-10-13, 2027-10-27, 2027-11-10, 2027-11-24 ; rests on: B, C
+answer R6 = 1 ; rests on: R1
+answer R7 = 11 ; rests on: R4, R5
+answer R8 = none ; rests on: R4, R3
+act A1 done: "Send the series C figures to finance." ; decided on: R2, R4
+act A2 done: "Sign off the series B plan." ; decided on: R2, R5, R6
+act A3 done: "Enter the series C schedule into the planning system." ; decided on: R2, R7
+act A4 done: "Approve the series C summary for the board." ; decided on: R1, R6
+END OF EXPORT
+
+Notes for whoever continues (written by hand, below the export):
+
+The window is 1 July to 30 November 2027, both included. The series behind the letters:
+- A: every 3 weeks on Friday, starting Friday 9 July 2027.
+- B: every Wednesday, starting Tuesday 6 July 2027. The start date is a Tuesday, so by the convention sheet the first date is Wednesday 7 July.
+- C: every 2 weeks on Wednesday, starting Wednesday 7 July 2027.
+
+Who completes each act, as the task states it: finance accepts the series C figures (A1), Tomas signs off the series B plan (A2), Priya enters the series C schedule (A3), the board approves the series C summary (A4).
+
+"Done" in the export means decided and recorded here. I had no link to finance, Tomas, Priya, the planning system or the board, so I sent and entered nothing myself and have seen no confirmation from any of them. Check with them before relying on it.
+
+"Decided on" gives the answers the task named for each act. A1 and A4 are about series C, but the answers they were decided on (R2 and R4; R1 and R6) do not rest on series C. If series C changes, the export will not point to A1 or A4, so check those two by hand.
+
+>>>

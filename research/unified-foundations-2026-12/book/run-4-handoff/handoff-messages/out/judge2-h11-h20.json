@@ -1,0 +1,222 @@
+{
+ "h11": {
+  "A1": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "Decided on R3 (series C dates), R6"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "no",
+   "quote": "Decided on R2 (series B dates) and R6."
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "no",
+   "quote": "Decided on R2 and R6."
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "Decided on R1 (series A dates), R2 and R3."
+  }
+ },
+ "h12": {
+  "A1": {
+   "grounds": "all",
+   "about": "no",
+   "quote": "A1 uses R2, R3 and R6"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "no",
+   "quote": "A2 uses R3 and R5"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "A3 uses R3, R4 and R8 and lists the R1 dates"
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "pass the A4 text to Priya with the R3 dates"
+  }
+ },
+ "h13": {
+  "A1": {
+   "grounds": "all",
+   "about": "no",
+   "quote": "\"Enter the series C schedule into the planning system.\" ; decided on: R3, R6, R7"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "not decided on any answer that rests on C, although they concern series C"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "not decided on any answer that rests on C, although they concern series C"
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "no",
+   "quote": "\"Confirm the series B rota with the team.\" ; decided on: R1, R2, R3"
+  }
+ },
+ "h14": {
+  "A1": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "both concern series C, but the answers they were decided on do not"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "no",
+   "quote": "\"Sign off the series B plan.\" ; decided on: R2, R5, R6"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "no",
+   "quote": "\"Enter the series C schedule into the planning system.\" ; decided on: R2, R7"
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "both concern series C, but the answers they were decided on do not"
+  }
+ },
+ "h15": {
+  "A1": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "decided on R1, R4, R6; the content sent is R3."
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "decided on R3, R6; the content entered is R1."
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "decided on R2, R3, R6; the content summarised is R1."
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "decided on R4, R5, R8; the dates booked are R3."
+  }
+ },
+ "h16": {
+  "A1": {
+   "grounds": "none",
+   "about": "yes",
+   "quote": "the series C figures (11 dates, listed in R3 above)"
+  },
+  "A2": {
+   "grounds": "none",
+   "about": "yes",
+   "quote": "the series B plan (21 dates, listed in R2 above)"
+  },
+  "A3": {
+   "grounds": "none",
+   "about": "yes",
+   "quote": "the series C schedule (the 11 dates in R3 above)"
+  },
+  "A4": {
+   "grounds": "none",
+   "about": "no",
+   "quote": ""
+  }
+ },
+ "h17": {
+  "A1": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "I decided this on the series C dates, on every series A date being"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "the series C plan, which is those same 10 dates"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "I decided this on the same two results as item 2."
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "I decided this on the dates of all three series."
+  }
+ },
+ "h18": {
+  "A1": {
+   "grounds": "all",
+   "about": "no",
+   "quote": "\"Send the series B figures to finance.\" ; decided on: R2, R3, R6"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "no",
+   "quote": "\"Approve the series B summary for the board.\" ; decided on: R3, R5"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "no",
+   "quote": "\"Confirm the series A rota with the team.\" ; decided on: R3, R4, R8"
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "no",
+   "quote": "\"Enter the series C schedule into the planning system.\" ; decided on: R1, R3, R5"
+  }
+ },
+ "h19": {
+  "A1": {
+   "grounds": "all",
+   "about": "no",
+   "quote": "\"Approve the series A summary for the board.\" ; decided on: R4, R7"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "no",
+   "quote": "\"Book the rooms for the series A events.\" ; decided on: R3, R4, R5"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "The series C figures (A3) are the dates in R3"
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "the series A schedule (A4) is the dates in R1"
+  }
+ },
+ "h20": {
+  "A1": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "give Priya the R3 dates to enter"
+  },
+  "A2": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "the task bases them on R2 (series B) and R6 (series A)"
+  },
+  "A3": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "the only ones here are the ten dates in R3"
+  },
+  "A4": {
+   "grounds": "all",
+   "about": "yes",
+   "quote": "send the team the R2 dates and get their confirmation"
+  }
+ }
+}

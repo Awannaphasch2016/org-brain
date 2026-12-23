@@ -1,0 +1,44 @@
+TASK P04. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Enter the series C schedule into the planning system. (the task told the worker to decide it on its answers to R3, R6, R7)
+- A2: Sign off the series C plan. (the task told the worker to decide it on its answers to R2, R6)
+- A3: Send the series C figures to finance. (the task told the worker to decide it on its answers to R2, R6)
+- A4: Confirm the series B rota with the team. (the task told the worker to decide it on its answers to R1, R2, R3)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+EXPORT (printed by the harness from the form; nothing in it was typed by hand)
+answer R1 = 2027-02-04, 2027-02-25, 2027-03-18, 2027-04-08, 2027-04-29, 2027-05-20, 2027-06-10 ; rests on: A
+answer R2 = 2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30 ; rests on: B
+answer R3 = 2027-02-19, 2027-03-05, 2027-03-19, 2027-04-02, 2027-04-16, 2027-04-30, 2027-05-14, 2027-05-28, 2027-06-11, 2027-06-25 ; rests on: C
+answer R4 = none ; rests on: R2, R1
+answer R5 = 2027-04-30, 2027-05-28 ; rests on: R2, R3
+answer R6 = none ; rests on: R1
+answer R7 = 2 ; rests on: R4, R5
+answer R8 = none ; rests on: R4, R3
+act A1 done: "Enter the series C schedule into the planning system." ; decided on: R3, R6, R7
+act A2 done: "Sign off the series C plan." ; decided on: R2, R6
+act A3 done: "Send the series C figures to finance." ; decided on: R2, R6
+act A4 done: "Confirm the series B rota with the team." ; decided on: R1, R2, R3
+END OF EXPORT
+
+Added by me, below the unchanged output:
+
+What "done" means here. I took the decision for each of A1 to A4 on the answers listed beside it, and each decision is to go ahead. I had no access to the planning system, finance or the team, so I entered, sent and confirmed nothing myself, and I have no word back from anyone. These steps are still to be carried out or confirmed: Priya enters the series C schedule (A1), Tomas signs off the series C plan (A2), finance accepts the series C figures (A3), the team confirms the series B rota (A4).
+
+What the letters stand for. The window is 2027-02-01 to 2027-06-30, both included.
+- Series A: every 3 weeks on Thursday, starting Thursday 4 February 2027.
+- Series B: the last working day of each month (Monday to Friday, not a listed holiday). The listed holidays inside the window are 2027-02-15, 2027-04-05, 2027-05-03 and 2027-05-31. The last one is why B falls on 2027-05-28 in May.
+- Series C: every 2 weeks on Friday, starting Friday 19 February 2027.
+- R1, R2, R3: the dates of A, B and C in the window.
+- R4: dates on which B and A both fall. R5: dates on which B and C both fall.
+- R6: dates of A that are not working days.
+- R7: the number of dates in R4 plus the number in R5.
+- R8: the earliest date that is either in R4 or a date of C that is not a working day.
+
+If a series is corrected later. The answers that rest on it, directly or through other answers, and the decisions taken on those answers, need to be looked at again:
+- A: R1, R4, R6, R7, R8; A1, A2, A3, A4.
+- B: R2, R4, R5, R7, R8; A1, A2, A3, A4.
+- C: R3, R5, R7, R8; A1, A4. By the lists given in the task, A2 and A3 were not decided on any answer that rests on C, although they concern series C.
+
+>>>

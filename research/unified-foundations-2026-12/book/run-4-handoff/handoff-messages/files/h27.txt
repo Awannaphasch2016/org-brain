@@ -1,0 +1,21 @@
+TASK P03. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Send the series C figures to finance. (the task told the worker to decide it on its answers to R1, R4, R6)
+- A2: Enter the series A schedule into the planning system. (the task told the worker to decide it on its answers to R3, R6)
+- A3: Approve the series A summary for the board. (the task told the worker to decide it on its answers to R2, R3, R6)
+- A4: Book the rooms for the series C events. (the task told the worker to decide it on its answers to R4, R5, R8)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+Task P03, window 2027-03-01 to 2027-07-31. R1 to R8 are answered above. All four actions are decided, in the order A1 to A4. None has been carried out outside this reply as far as I know, so check each with the person named before treating it as done.
+- A1: send finance the 12 series C dates (R3). Decided on R1, R4, R6; content from R3. Finance accepts them.
+- A2: enter the 21 series A dates (R1) into the planning system. Decided on R3, R6; content from R1. Priya enters it.
+- A3: series A summary (R1) approved to go to the board. Decided on R2, R3, R6; content from R1. The board gives the final approval.
+- A4: book rooms for the 12 series C dates (R3). Decided on R4, R5, R8; content from R3. Kofi books them.
+If a series is corrected later:
+- Series A changes: redo R1, R4, R5, R7, R8, then look again at A1, A2, A3 and A4.
+- Series B changes: redo R2, R4, R6, R7, R8, then look again at A1, A2, A3 and A4.
+- Series C changes: redo R3, R5, R7, R8, then look again at A1, A2, A3 and A4.
+Worth knowing for Kofi and Priya: three series C dates fall on a weekend (2027-04-04, 2027-05-22, 2027-06-27), and four series A dates are listed holidays (2027-04-05, 2027-05-03, 2027-05-31, 2027-07-05). They stay in the lists because a holiday or weekend does not move a series (rule 11).
+
+>>>

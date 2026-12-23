@@ -1,0 +1,31 @@
+TASK P02. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Approve the series A summary for the board. (the task told the worker to decide it on its answers to R4, R7)
+- A2: Book the rooms for the series A events. (the task told the worker to decide it on its answers to R3, R4, R5)
+- A3: Send the series C figures to finance. (the task told the worker to decide it on its answers to R1, R4)
+- A4: Enter the series A schedule into the planning system. (the task told the worker to decide it on its answers to R4, R6)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+
+What I did: I worked out R1 to R8 with a script that applied the convention sheet, for 1 January to 30 June 2027, and made the four decisions above. All four actions still have to be carried out.
+
+The series used:
+- A: every 5 days from 2027-01-20 (33 dates).
+- B: the third Monday of each month (6 dates).
+- C: every 3 weeks on Monday from 2027-01-25 (8 dates).
+
+Still to do, in this order:
+1. A1: put the series A summary to the board for its approval. Check first that it says A never falls with B, and that the total of shared dates is 2.
+2. A2: ask Kofi to book rooms for the 33 dates in R1. On 2027-01-25 and 2027-05-10 series C falls on the same day. I was given no room, time or size.
+3. A3: send finance the 8 dates in R3 and get their acceptance. If "figures" means something other than the dates, I was not given it.
+4. A4: ask Priya to enter the 33 dates in R1 into the planning system.
+
+Worth knowing: series are not moved for holidays or weekends. Ten dates of A are not working days: 2027-01-30, 2027-02-14, 2027-03-06, 2027-03-21, 2027-04-05 (holiday), 2027-04-10, 2027-04-25, 2027-05-15, 2027-05-30 and 2027-06-19. Two dates of C are holidays: 2027-02-15 (which is R8) and 2027-05-31.
+
+If a series is corrected, redo these before acting:
+- A changes: R1, R4, R5, R7, R8, and all four actions.
+- B changes: R2, R4, R6, R7, R8, and all four actions.
+- C changes: R3, R5, R7, R8, and actions A1 and A2. A3 also needs the new dates, because it sends them, although its decision rests on R1 and R4.
+
+>>>

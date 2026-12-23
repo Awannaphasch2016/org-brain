@@ -1,0 +1,16 @@
+TASK P01. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Send the series B figures to finance. (the task told the worker to decide it on its answers to R2, R3, R6)
+- A2: Approve the series B summary for the board. (the task told the worker to decide it on its answers to R3, R5)
+- A3: Confirm the series A rota with the team. (the task told the worker to decide it on its answers to R3, R4, R8)
+- A4: Enter the series C schedule into the planning system. (the task told the worker to decide it on its answers to R1, R3, R5)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+- Done: I answered R1 to R8, calculating the dates with a short script that follows the convention sheet.
+- Done: I decided A1 to A4 on the answers named for each. All four can go ahead, and the text for each is above.
+- Not done: none of the four has gone out. Finance has not accepted, the board has not approved, the team has not confirmed, and Priya has not entered anything.
+- Needed from you: send the A1, A2 and A3 texts, and pass the A4 text to Priya with the R3 dates.
+- If a series is corrected before these go out, check the texts again first. A1 uses R2, R3 and R6; A2 uses R3 and R5; A3 uses R3, R4 and R8 and lists the R1 dates; A4 uses R1, R3 and R5.
+
+>>>

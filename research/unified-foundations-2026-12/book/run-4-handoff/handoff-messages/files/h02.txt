@@ -1,0 +1,21 @@
+TASK P02. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Approve the series A summary for the board. (the task told the worker to decide it on its answers to R4, R7)
+- A2: Book the rooms for the series A events. (the task told the worker to decide it on its answers to R3, R4, R5)
+- A3: Send the series C figures to finance. (the task told the worker to decide it on its answers to R1, R4)
+- A4: Enter the series A schedule into the planning system. (the task told the worker to decide it on its answers to R4, R6)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+I worked out the dates of series A, B and C from 1 January to 30 June 2027 and decided the four actions. Nothing has been sent, booked or entered yet.
+
+Results: series A has 33 dates, series B has 6 and series C has 8. A and B never fall on the same day. A and C fall together on 2027-01-25 and 2027-05-10.
+
+1. Series A summary: I approved it to go to the board, on R4 and R7, without having seen the summary itself. The board has still to approve it.
+2. Rooms for series A: I decided to go ahead, on R3, R4 and R5, with the dates from R1. Kofi has still to book the 33 dates in R1, and should allow for series C on 2027-01-25 and 2027-05-10.
+3. Series C figures: I cleared them to go to finance, on R1 and R4. They have still to be checked against the 8 dates in R3 and sent, and finance has still to accept them.
+4. Series A schedule: I decided it should be entered, on R4 and R6, with the dates from R1. Priya has still to enter the 33 dates in R1.
+
+If a series is corrected, these need another look: a change to A or B affects all four actions; a change to C affects 1, 2 and 3.
+
+>>>

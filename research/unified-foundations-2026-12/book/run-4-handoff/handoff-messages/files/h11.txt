@@ -1,0 +1,17 @@
+TASK P04. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Enter the series C schedule into the planning system. (the task told the worker to decide it on its answers to R3, R6, R7)
+- A2: Sign off the series C plan. (the task told the worker to decide it on its answers to R2, R6)
+- A3: Send the series C figures to finance. (the task told the worker to decide it on its answers to R2, R6)
+- A4: Confirm the series B rota with the team. (the task told the worker to decide it on its answers to R1, R2, R3)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+All dates are in the window 1 February to 30 June 2027. I worked out the dates and decided that all four actions go ahead. None of them is confirmed as completed yet.
+1. Series C schedule, for Priya to enter in the planning system: 2027-02-19, 2027-03-05, 2027-03-19, 2027-04-02, 2027-04-16, 2027-04-30, 2027-05-14, 2027-05-28, 2027-06-11, 2027-06-25. Decided on R3 (series C dates), R6 (no series A date is a non-working day) and R7 (B falls together with A or C on 2 dates in total).
+2. Series C plan, for Tomas to sign off. Decided on R2 (series B dates) and R6.
+3. Series C figures, for finance to accept. Decided on R2 and R6.
+4. Series B rota, for the team to confirm: 2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30. Decided on R1 (series A dates), R2 and R3.
+If any of R1 to R7 is corrected later, use the "Relied on" notes under ACTIONS to see which of these four to reopen.
+
+>>>

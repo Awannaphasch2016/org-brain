@@ -1,0 +1,17 @@
+TASK P03. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Send the series C figures to finance. (the task told the worker to decide it on its answers to R1, R4, R6)
+- A2: Enter the series A schedule into the planning system. (the task told the worker to decide it on its answers to R3, R6)
+- A3: Approve the series A summary for the board. (the task told the worker to decide it on its answers to R2, R3, R6)
+- A4: Book the rooms for the series C events. (the task told the worker to decide it on its answers to R4, R5, R8)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+I worked out the dates of series A, B and C for 1 March to 31 July 2027 and took four decisions on them. All four still have to be carried out by the people named.
+
+1. Finance: the series C figures are cleared to send. There are 12 dates: 2027-03-11, 2027-03-23, 2027-04-04, 2027-04-16, 2027-04-28, 2027-05-10, 2027-05-22, 2027-06-03, 2027-06-15, 2027-06-27, 2027-07-09, 2027-07-21. (Decided on R1, R4, R6; figures from R3.)
+2. Priya: please enter the series A schedule into the planning system. It is every Monday from 2027-03-08 to 2027-07-26, 21 dates. Four of them are holidays and stay in the series: 2027-04-05, 2027-05-03, 2027-05-31, 2027-07-05. (Decided on R3, R6; dates from R1.)
+3. Board: the series A summary is approved from my side, for those same 21 dates, and goes to you for approval. (Decided on R2, R3, R6; dates from R1.)
+4. Kofi: please book rooms for the 12 series C dates in item 1. Three fall on a weekend, so check the rooms are open: 2027-04-04, 2027-05-22, 2027-06-27. On 2027-05-10 series A falls on the same day, so allow for both. (Decided on R4, R5, R8; dates from R3.)
+
+>>>

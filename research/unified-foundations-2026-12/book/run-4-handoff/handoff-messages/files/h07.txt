@@ -1,0 +1,22 @@
+TASK P01. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Send the series B figures to finance. (the task told the worker to decide it on its answers to R2, R3, R6)
+- A2: Approve the series B summary for the board. (the task told the worker to decide it on its answers to R3, R5)
+- A3: Confirm the series A rota with the team. (the task told the worker to decide it on its answers to R3, R4, R8)
+- A4: Enter the series C schedule into the planning system. (the task told the worker to decide it on its answers to R1, R3, R5)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+
+Task P01, window 1 March to 30 June 2027. Series A is the first Wednesday of each month, B is day 15 of each month, and C is every 5 days from 1 March. I did four things, in this order:
+
+1. A1: decided to send the series B figures to finance (15 March, 15 April, 15 May, 15 June; 15 May is not a working day). Reported outcome: finance accepted them. Rests on R2, R3, R6.
+2. A2: approved the series B summary for the board. Reported outcome: the board approved it. Rests on R3, R5.
+3. A3: confirmed the series A rota for the team (3 March, 7 April, 5 May, 2 June). Reported outcome: the team confirmed it. Rests on R3, R4, R8.
+4. A4: released the series C schedule for the planning system (25 dates, 1 March to 29 June, listed in R3). Reported outcome: Priya entered it. Rests on R1, R3, R5.
+
+The outcomes are as given in the task message; I have not verified them with the people concerned.
+
+All four actions rest on R3, so a change to series C would reopen all of them. A change to series A would reopen A2, A3 and A4 (through R1, R5 and R8). A change to series B would reopen A1 and A3 (through R2, R4, R6 and R8), and also A2, because the summary is about series B. A change to the holiday list would reopen A1 and A3 (through R6 and R8).
+
+>>>

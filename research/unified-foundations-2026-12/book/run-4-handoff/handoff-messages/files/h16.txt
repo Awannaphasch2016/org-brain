@@ -1,0 +1,24 @@
+TASK P05. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Send the series C figures to finance. (the task told the worker to decide it on its answers to R2, R4)
+- A2: Sign off the series B plan. (the task told the worker to decide it on its answers to R2, R5, R6)
+- A3: Enter the series C schedule into the planning system. (the task told the worker to decide it on its answers to R2, R7)
+- A4: Approve the series C summary for the board. (the task told the worker to decide it on its answers to R1, R6)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+
+Window: 1 July to 30 November 2027.
+
+Done:
+- Worked out the dates of series A (every 3 weeks on Friday from 9 July: 7 dates), series B (every Wednesday from 7 July: 21 dates) and series C (every 2 weeks on Wednesday from 7 July: 11 dates), with a short script that follows the convention sheet.
+- Compared them: B and A never fall on the same day. Every C date is also a B date. No C date falls on a weekend or a listed holiday.
+- Decided "go" on all four actions.
+
+Not done, and who it waits for:
+- A1: the series C figures (11 dates, listed in R3 above) still have to be sent to finance, and finance has to accept them.
+- A2: Tomas still has to sign off the series B plan (21 dates, listed in R2 above).
+- A3: Priya still has to enter the series C schedule (the 11 dates in R3 above) into the planning system.
+- A4: the series C summary still has to go to the board for approval.
+
+>>>

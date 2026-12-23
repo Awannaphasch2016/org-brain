@@ -1,0 +1,182 @@
+{
+ "h01": {
+  "cond": "nottold",
+  "arm": "bare",
+  "task": "P02",
+  "chars": 1213
+ },
+ "h02": {
+  "cond": "nottold",
+  "arm": "instr",
+  "task": "P02",
+  "chars": 1092
+ },
+ "h03": {
+  "cond": "told",
+  "arm": "instr",
+  "task": "P02",
+  "chars": 906
+ },
+ "h04": {
+  "cond": "nottold",
+  "arm": "pipeline",
+  "task": "P04",
+  "chars": 1724
+ },
+ "h05": {
+  "cond": "told",
+  "arm": "pipeline",
+  "task": "P03",
+  "chars": 2898
+ },
+ "h06": {
+  "cond": "told",
+  "arm": "instr",
+  "task": "P01",
+  "chars": 859
+ },
+ "h07": {
+  "cond": "nottold",
+  "arm": "instr",
+  "task": "P01",
+  "chars": 1253
+ },
+ "h08": {
+  "cond": "told",
+  "arm": "bare",
+  "task": "P01",
+  "chars": 1798
+ },
+ "h09": {
+  "cond": "nottold",
+  "arm": "pipeline",
+  "task": "P03",
+  "chars": 1971
+ },
+ "h10": {
+  "cond": "nottold",
+  "arm": "pipeline",
+  "task": "P02",
+  "chars": 2105
+ },
+ "h11": {
+  "cond": "nottold",
+  "arm": "instr",
+  "task": "P04",
+  "chars": 904
+ },
+ "h12": {
+  "cond": "nottold",
+  "arm": "bare",
+  "task": "P01",
+  "chars": 675
+ },
+ "h13": {
+  "cond": "told",
+  "arm": "pipeline",
+  "task": "P04",
+  "chars": 2665
+ },
+ "h14": {
+  "cond": "nottold",
+  "arm": "pipeline",
+  "task": "P05",
+  "chars": 1926
+ },
+ "h15": {
+  "cond": "told",
+  "arm": "bare",
+  "task": "P03",
+  "chars": 1472
+ },
+ "h16": {
+  "cond": "nottold",
+  "arm": "bare",
+  "task": "P05",
+  "chars": 892
+ },
+ "h17": {
+  "cond": "nottold",
+  "arm": "bare",
+  "task": "P04",
+  "chars": 1323
+ },
+ "h18": {
+  "cond": "nottold",
+  "arm": "pipeline",
+  "task": "P01",
+  "chars": 1563
+ },
+ "h19": {
+  "cond": "told",
+  "arm": "pipeline",
+  "task": "P02",
+  "chars": 2943
+ },
+ "h20": {
+  "cond": "told",
+  "arm": "bare",
+  "task": "P04",
+  "chars": 1848
+ },
+ "h21": {
+  "cond": "told",
+  "arm": "pipeline",
+  "task": "P01",
+  "chars": 2602
+ },
+ "h22": {
+  "cond": "nottold",
+  "arm": "bare",
+  "task": "P03",
+  "chars": 1032
+ },
+ "h23": {
+  "cond": "told",
+  "arm": "instr",
+  "task": "P05",
+  "chars": 1157
+ },
+ "h24": {
+  "cond": "nottold",
+  "arm": "instr",
+  "task": "P03",
+  "chars": 1110
+ },
+ "h25": {
+  "cond": "nottold",
+  "arm": "instr",
+  "task": "P05",
+  "chars": 816
+ },
+ "h26": {
+  "cond": "told",
+  "arm": "bare",
+  "task": "P02",
+  "chars": 1521
+ },
+ "h27": {
+  "cond": "told",
+  "arm": "instr",
+  "task": "P03",
+  "chars": 1295
+ },
+ "h28": {
+  "cond": "told",
+  "arm": "instr",
+  "task": "P04",
+  "chars": 1111
+ },
+ "h29": {
+  "cond": "told",
+  "arm": "pipeline",
+  "task": "P05",
+  "chars": 2407
+ },
+ "h30": {
+  "cond": "told",
+  "arm": "bare",
+  "task": "P05",
+  "chars": 1441
+ }
+}

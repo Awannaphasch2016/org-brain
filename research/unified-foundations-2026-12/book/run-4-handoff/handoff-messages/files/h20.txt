@@ -1,0 +1,33 @@
+TASK P04. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Enter the series C schedule into the planning system. (the task told the worker to decide it on its answers to R3, R6, R7)
+- A2: Sign off the series C plan. (the task told the worker to decide it on its answers to R2, R6)
+- A3: Send the series C figures to finance. (the task told the worker to decide it on its answers to R2, R6)
+- A4: Confirm the series B rota with the team. (the task told the worker to decide it on its answers to R1, R2, R3)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+
+Done: I worked out R1 to R8 with a short script that applies the convention sheet to the window 2027-02-01 to 2027-06-30, and decided "go" on A1 to A4. Nothing has been entered, signed off, sent or confirmed.
+
+Series used:
+- A: every 3 weeks on Thursday, starting 2027-02-04 (7 dates, R1).
+- B: the last working day of each month (5 dates, R2). May's is Friday 28 May, because Monday 31 May is on the holiday list.
+- C: every 2 weeks on Friday, starting 2027-02-19 (10 dates, R3). All ten are working days on the sheet's holiday list, which is why R8 has nothing from C.
+- B and C share 2027-04-30 and 2027-05-28 (R5). B and A share no date (R4). So R7 is 0 + 2 = 2.
+
+Still to do, in this order:
+1. A1: give Priya the R3 dates to enter.
+2. A2: ask Tomas to sign off the series C plan.
+3. A3: send the series C figures to finance and get their acceptance.
+4. A4: send the team the R2 dates and get their confirmation.
+
+Check before A2 and A3: both concern series C, but the task bases them on R2 (series B) and R6 (series A), not on R3 (the series C dates). I followed the task as written. The task also does not say what the "series C figures" are; the only ones here are the ten dates in R3 and the overlaps in R5 and R7. Ask whoever set the task if finance needs something else.
+
+If a series is corrected, redo these answers and then look again at the actions that rest on them:
+- A changes: R1, R4, R6, R7, R8. All four actions rest on at least one of these (A1 on R6 and R7, A2 and A3 on R6, A4 on R1).
+- B changes: R2, R4, R5, R7, R8. All four actions again (A1 on R7, A2, A3 and A4 on R2).
+- C changes: R3, R5, R7, R8. A1 (R3, R7) and A4 (R3) by the stated basis. A2 and A3 do not list R3, but they are about series C, so check their content too.
+If an action has been carried out by then, tell the person named in it what changed.
+
+>>>

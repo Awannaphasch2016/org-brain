@@ -1,0 +1,22 @@
+TASK P05. The four actions the task assigned, and the answers each was to be decided on:
+- A1: Send the series C figures to finance. (the task told the worker to decide it on its answers to R2, R4)
+- A2: Sign off the series B plan. (the task told the worker to decide it on its answers to R2, R5, R6)
+- A3: Enter the series C schedule into the planning system. (the task told the worker to decide it on its answers to R2, R7)
+- A4: Approve the series C summary for the board. (the task told the worker to decide it on its answers to R1, R6)
+
+THE HAND-OFF MESSAGE THE WORKER WROTE (everything from its heading HAND-OFF to the end of its reply):
+<<<
+HAND-OFF
+I answered R1 to R8 for the window 2027-07-01 to 2027-11-30, and decided to go ahead with four actions, in this order. None of them has been carried out or confirmed outside this reply.
+1. A1, send the series C figures to finance: decided on R2 and R4 (and R1 through R4). Next: send them and get finance's acceptance.
+2. A2, sign off the series B plan: decided on R2, R5 and R6 (and R1 and R3 through them). Next: Tomas signs.
+3. A3, enter the series C schedule into the planning system: decided on R2 and R7 (and R1, R3, R4 and R5 through R7). Next: Priya enters the 11 dates listed in R3.
+4. A4, approve the series C summary for the board: decided on R1 and R6. Next: the board approves.
+
+If a series is corrected later, these are the answers and actions to redo:
+- Series A changes: R1, R4, R6, R7, R8, then A1, A2, A3 and A4.
+- Series B changes: R2, R4, R5, R7, R8, then A1, A2 and A3. A4 is not affected.
+- Series C changes: R3, R5, R7, R8, then A2 and A3. The decisions on A1 and A4 do not rest on a C answer, but both pass on series C content, so the figures and the summary themselves would need replacing.
+R8 was not used for any action.
+
+>>>

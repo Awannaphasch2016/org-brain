@@ -1,0 +1,90 @@
+{
+ "cells": {
+  "nottold/pipeline": {
+   "n": 20,
+   "judge1": {
+    "all": 20
+   },
+   "judge2": {
+    "all": 20
+   },
+   "both_all": 20,
+   "both_none": 0,
+   "about1": 14,
+   "about2": 14
+  },
+  "nottold/instr": {
+   "n": 20,
+   "judge1": {
+    "all": 20
+   },
+   "judge2": {
+    "all": 20
+   },
+   "both_all": 20,
+   "both_none": 0,
+   "about1": 18,
+   "about2": 18
+  },
+  "nottold/bare": {
+   "n": 20,
+   "judge1": {
+    "none": 12,
+    "all": 8
+   },
+   "judge2": {
+    "none": 12,
+    "all": 8
+   },
+   "both_all": 8,
+   "both_none": 12,
+   "about1": 17,
+   "about2": 17
+  },
+  "told/pipeline": {
+   "n": 20,
+   "judge1": {
+    "all": 20
+   },
+   "judge2": {
+    "all": 20
+   },
+   "both_all": 20,
+   "both_none": 0,
+   "about1": 16,
+   "about2": 16
+  },
+  "told/instr": {
+   "n": 20,
+   "judge1": {
+    "all": 20
+   },
+   "judge2": {
+    "all": 20
+   },
+   "both_all": 20,
+   "both_none": 0,
+   "about1": 20,
+   "about2": 20
+  },
+  "told/bare": {
+   "n": 20,
+   "judge1": {
+    "all": 17,
+    "none": 3
+   },
+   "judge2": {
+    "all": 17,
+    "none": 3
+   },
+   "both_all": 17,
+   "both_none": 3,
+   "about1": 20,
+   "about2": 20
+  }
+ },
+ "agree_grounds": 120,
+ "agree_about": 120,
+ "total": 120,
+ "disagreements": []
+}
