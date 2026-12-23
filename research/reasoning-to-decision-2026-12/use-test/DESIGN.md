@@ -4,7 +4,7 @@ Status: a design. Nothing has been run and nothing has been spent. Written on 23
 
 **Do not give this file to any AI agent that does the tasks or writes the texts for arm D.** The expected answers are kept only in the scoring sheets and are not in this file. It still says what the tasks are for, and that is enough to keep it from them.
 
-> **Restated by a reader on 23 Dec 2026 and read by Ivy the same day; Hugo has not yet read it.** The decision rule (section 6) is identical to the text before the restating, checked by comparing the two. That text already held the sentence Ivy asked for after her first reading: step 0 reads A′ by tasks moved as well as by net. The reader's notes are in `tasks-2026-12-23/confirmation/DESIGN-RESTATED-NOTES.md`; that file names expected answers and is kept from anyone who has yet to mark.
+> **Restated by a reader on 23 Dec 2026 and read by Ivy and by Hugo the same day.** The decision rule (section 6) is identical to the text before the restating, checked by comparing the two. That text already held the sentence Ivy asked for after her first reading: step 0 reads A′ by tasks moved as well as by net. The reader's notes are in `tasks-2026-12-23/confirmation/DESIGN-RESTATED-NOTES.md`; that file names expected answers and is kept from anyone who has yet to mark.
 >
 > **Ruled by Ivy on the points the reader left open, for Hugo to agree or not:**
 > 1. **Arm C\* on the four controls** hands over five entries on each, chosen by a rule written at registration: the entries whose names share the most words with the page, ties in alphabetical order. That gives H0 its test: more text, no help. "Two nearest neighbours" means two in all for each task.
@@ -13,6 +13,8 @@ Status: a design. Nothing has been run and nothing has been spent. Written on 23
 > 4. **Where the paper says "a person"** is put to the owner.
 > 5. **C1 holds:** checked in the experiments database.
 > 6. **Accepted in writing:** the 100-word limit of CH2, and "unpause" struck from N1.
+>
+> **Hugo agrees with all six (23 Dec 2026), with three things to be written at registration so that code and not a reader applies them.** For ruling 1: say what a shared word is, because on a control page most entries share no word, the tie rule then decides, and the same first entries in alphabetical order are handed over on all four controls; that is acceptable for distractors but must be known beforehand. For ruling 2: CH2 is free text, so its judge is a second reader and not code; name that reader's kind and what it is shown. For ruling 3: name the seed for the draw of the 24.
 >
 > **On the sizes.** H2 does not change: it is about accuracy only. What changes is how a result would be read: if arm C reads about half of what arm B reads, choosing on demand is cheaper today as well as later. One risk grows with it: a C that reads less may also find less, which is what C\* is there to show. **The cost range in section 8 is not to be quoted.** It still assumes pages of about 3,500 tokens, and the pages as written average about 830. The 23 trial runs measure the tokens before any figure is relied on.
 
@@ -52,7 +54,7 @@ The body below is the account to register from. This section is only the history
 
 These must be true first. Items 1 and 3 are done, except for what is listed below them. Nothing in `use-test/` shows items 2, 4 and 5 as done.
 
-1. The scoring sheet of every task is confirmed (section 1) by two platform agents who did not write it, each without seeing the other's marks. Where they disagree, the task is repaired or dropped before any run; the disagreement is recorded, not smoothed. The owner, 23 Dec 2026: "I will take Their consensus. If it ever becomes a problem in the future, I will make my judgement then." **Done for all 23**, by Hugo and Ivy; a third marker answered the 16 tasks where Ivy had seen the first version of this file.
+1. The scoring sheet of every task is confirmed (section 1) by two platform agents who did not write it, each without seeing the other's marks. Where they disagree, the task is repaired or dropped before any run; the disagreement is recorded, not smoothed. The owner, 23 Dec 2026: "I will take Their consensus. If it ever becomes a problem in the future, I will make my judgement then." **Done, 23 Dec 2026, and who marked what:** R1 and R3 to R7 by Hugo and Ivy, both blind. R2 by Ivy and by a fresh marker, because its sheet names Hugo as a source of its expected answer. The other thirteen of the twenty, and CH2 and CH3, by Hugo and by a third marker with no earlier sight, because the design Ivy had reviewed listed their answers. N3, R6 and CH1 were repaired and then marked by two fresh markers each. Every mark matches its sheet. The account is in `tasks-2026-12-23/confirmation/README.md`. All markers are of one model family, and none is a person.
 2. Four hypotheses are recorded with `ob hypotheses new`, and the experiment with its judge.
 3. The 7 reasoned tasks are drawn and written as "Who is independent of whom" below says. **Done**: R1 to R7.
 4. The task texts, the arm texts, the scoring code and this file are fixed by commit or hash.

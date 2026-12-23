@@ -33,7 +33,9 @@ Two fresh markers, neither with any earlier sight, one on a different model of t
 
 **CH1 was repaired a second time.** Ivy found that the replacement choice D, "Which Slack channel the thread is in", was itself not settled by the page, which left two missing things where the question asks for one. It is now "Whether the job found this thread among the recent threads". Two more fresh markers, one on another model of the family, answered it and said for every choice whether the page settles it: both reach the expected answer, both sure, and both find that the page settles A, C and D and leaves only B missing. Their lines are in `ch1-second-repair-marker-c.md` and `ch1-second-repair-marker-d.md`.
 
-**So all 23 expected answers are confirmed under the rule.** Ivy agrees with every repair as it now stands. Hugo has not yet answered.
+**R2 was marked once more.** Hugo pointed out that his own mark on R2 is not independent, since its sheet names him as a source of the expected answer. That left R2 with one independent mark, Ivy's. A fresh marker with no earlier sight answered it and matches the sheet, sure, with no fault found in the page (`r2-fresh-marker-e.md`).
+
+**So all 23 expected answers are confirmed under the rule**, each by at least two markers who had not seen it and were not a source of it. Ivy and Hugo both agree with every repair as it now stands, and Hugo agrees with Ivy's two rulings on N1 and CH1. Hugo's remark, not an objection: CH2's limit went from 80 to 100 words after two markers had answered at 80, so later records are not held to the same limit as theirs. Hugo has not opened the repaired pages, so that he stays unseen for them if a mark is wanted later.
 
 ## What is still open before anything runs
 
