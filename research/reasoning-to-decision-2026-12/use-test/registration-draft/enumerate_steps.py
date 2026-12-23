@@ -7,7 +7,8 @@ all are gone through, for step 3 with A, C and C*, for step 2 with A, B and C.
 Every line of a step is tested by itself, never "else if", so that a result with no line and a result
 with two lines both show. The one exception is the row "Anything else" of step 2, which the paper itself
 defines as what is left. At the end it counts in how many of the possible states of the 4 controls arm A holds
-fewer than 2 (step 4). It does not check the reading of harm, clearing, or the smaller set.
+fewer than 2 (step 4), so that H0 cannot be tested and no arm is loaded on that round's result. It does not check the
+reading of harm, what counts towards shrinking the work, holding back, clearing, or the smaller set.
 
 Usage:  python3 enumerate_steps.py [path of DESIGN.md]
 With a path, the script also checks that each line it applies stands in that file word for word.
@@ -114,6 +115,11 @@ STEP1_QUOTE = "With A solid on 9 there are 5 ways for an arm to be clearly bette
 STEP1_WAYS = {9: 5, 10: 3, 11: 1, 12: 0}
 CONTROLS = 4
 CONTROLS_QUOTE = "If A holds fewer than 2 of the 4 controls, H0 cannot be tested that round and reads inconclusive for every arm: the controls could not tell. (That is 5 of the 16 possible states of which controls A holds"
+# Sentences that no count here applies. They are looked up so that a change to them is noticed.
+OTHER_QUOTES = ["This harm, on the 16 tasks, counts at least as much as a \"no gain\" towards shrinking the work, but it does not shrink the work at once; harm on the controls never counts towards it (step 4).",
+                "if both arms again show *A clearly better* or *no gain*, in any mix",
+                "No arm is loaded on that round's result either, whatever any other line says",
+                "Harm on the controls never counts towards shrinking the work, in any round"]
 STEP2_QUOTES = ["An arm that A beats clearly (it reads *A clearly better*)", "B is clearly better than A, C is not", "C is clearly better than A, B is not",
                 "Both are, and neither is clearly better than the other", "Both are, and B is clearly better than C",
                 "Both are, and C is clearly better than B", "Both show no gain", "Anything else",
@@ -162,6 +168,9 @@ def main():
         missing = [q for q in quotes if q not in text]
         print(f"Lines applied here that stand word for word in the file given: {len(quotes) - len(missing)} of {len(quotes)}")
         for q in missing: print("    not found:", q)
+        absent = [q for q in OTHER_QUOTES if q not in text]
+        print(f"Sentences on shrinking the work and on loading, not applied here, that stand there word for word: {len(OTHER_QUOTES) - len(absent)} of {len(OTHER_QUOTES)}")
+        for q in absent: print("    not found:", q)
         print()
 
     names3, names2 = ("A", "C", "C*"), ("A", "B", "C")
@@ -215,7 +224,7 @@ def main():
     assert planted["many"] and not planted["none"]
     print()
 
-    print("STEP 2 (no row of it was edited, so before and after are the same)")
+    print("STEP 2 (the words of its first row were edited, not when a row applies)")
     for label, step1 in (("all results", False), ("step 1's first line applied", True)):
         for mp in M_PRIMES:
             out = step2(r2, step1, mp)

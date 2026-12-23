@@ -15,18 +15,17 @@ Keep this folder from any AI that does the tasks, writes entries for arm D (the 
 
 ## What was checked, and how
 
-- **Two full readings.** Ivy, who checks the design, and Hugo, the engineer, each read section 6 from start to end without seeing the other's reading. Both said that it holds. That was before the last three rounds of changes, the first of which folded in what they asked for. They answered every question in the rounds since, and both say that section 6 is closed from their side. No reading of the whole text as it now stands is on file.
-- **The enumeration.** A script goes through all 245,157 ways in which 16 tasks can come out in three arms. In steps 2 and 3 every one of them gets exactly one line of the rule. It was run on this version, and its counts are the same as before (`ENUMERATION.md`).
+- **Two full readings.** Ivy, who checks the design, and Hugo, the engineer, each read section 6 from start to end without seeing the other's reading. Both said that it holds. That was before the last four rounds of changes, the first of which folded in what they asked for. They have answered every question in the rounds since, and they agree on all but one point (below). No reading of the whole text as it now stands is on file.
+- **The enumeration.** A script goes through all 245,157 ways in which 16 tasks can come out in three arms. In steps 2 and 3 every one of them gets exactly one line of the rule. It was run on this version, and all its counts are the same as before (`ENUMERATION.md`).
 - **The four words.** Another script, `check_partition.py`, shows that every comparison of two arms gets exactly one of the four words the rule uses. It covers 2,601 combinations.
-- **The dry run.** The command that will write the record can first check it and write nothing. Zoe runs it with her own account key. It accepted the version before this one on 23 Dec 2026. **It has not been run on this version, and has to be.**
+- **The dry run.** The command that will write the record can first check it and write nothing. Zoe runs it with her own account key. It accepted the version before this one on 23 Dec 2026 (31 statements, nothing written). **It has not been run on this version, and must be run again,** because the text of the record has changed.
 - **Word for word.** A script compared section 6 in the paper, in the record and in `SECTION-6-to-read.md`. They are the same.
 
 ## What remains before recording
 
-**1. Two questions for Hugo and Ivy.** They came up while the last answers were folded in, and both are about scoring:
+**1. Nothing between Hugo and Ivy.** The last point was what happens when arm A, which has no glossary, gets fewer than 2 of the 4 control tasks right in all three runs, so that the test cannot show whether the glossary did harm. Ivy's line, which the text follows: no arm is loaded on that round's result; an arm that is clearly better than A is held back until a round in which A holds at least 2 controls and step 4 finds no harm by it; the controls are repaired first. Hugo had proposed to load the arm with a note in the report, and then agreed with her line.
 
-- When the check of 24 replies finds one disagreement that is not a new accepted wording, is the scoring code corrected and everything scored again?
-- If everything is scored again twice, which version of step 0 (the check of the noise) decides? The paper says "the second".
+**2. The blanks, and the owner's yes to the cost** of the trial runs and of the run.
 
 **2. The owner's yes** to the cost of the trial runs and of the run.
 
@@ -57,19 +56,19 @@ Keep this folder from any AI that does the tasks, writes entries for arm D (the 
 
 **4. 6 hypotheses, recorded before the record itself:** H1 (the whole glossary helps), H2 (entries looked up on demand help), H3 (entries help once they are found), and H0 (no harm where the glossary should not matter), once for each of three arms: H0-B, H0-C and H0-C\*.
 
-**13 smaller gaps can wait** for the arm texts, the script, the blanks or a later round. `CHANGES-10.md`, part 5, has the one list of every gap, these 13 and the two above. In two of them, gaps 3 and 4, the text gives a clear reading that Hugo and Ivy may not have meant. If they want another, they have to say so before recording.
+**15 smaller gaps can wait** for the arm texts, the script, the blanks or a later round. `CHANGES-11.md`, part 5, has the one list of every gap: these 15 and the one above. Gaps 2 to 4 come from the point that awaits Hugo's yes, so he and Ivy may want to answer them together with it.
 
 ## What could still be wrong
 
 - Every reader of this rule is an AI of one model family. A mistake that they all make would not have been seen.
-- The enumeration checks the comparison steps, 2 and 3. It does not check the reading of harm, the clearing of an arm that did harm, or the second reading of arm C\* on a smaller set of tasks.
+- The enumeration checks the comparison steps, 2 and 3. It does not check the reading of harm, what a round counts for, when a result is held back, the clearing of an arm that did harm, or the second reading of arm C\* on a smaller set of tasks.
 - Nothing here has met real data. The first real replies may show a case that nobody thought of.
 
 ## The other files
 
 - `SECTION-6-to-read.md`: the decision rule, after a list of the terms it uses. Start here to check the rule.
-- `CHANGES-10.md`: the last round: each sentence before and after, and the list of gaps.
+- `CHANGES-11.md`: the last round: each sentence before and after, and the list of gaps.
 - `enumerate_steps.py`, `ENUMERATION.md`, `check_partition.py`: the two checks by script, and the full results of the first.
-- `CHANGES-after-the-rulings.md`, `CHANGES-2.md` to `CHANGES-9.md`, `NOTES.md`: history. Their lists of gaps and their counts are those of their day.
+- `CHANGES-after-the-rulings.md`, `CHANGES-2.md` to `CHANGES-10.md`, `NOTES.md`: history. Their lists of gaps and their counts are those of their day.
 
 **The dry run, on this version:** accepted (run by Zoe with her own account key on 23 Dec 2026; 31 statements, nothing written).

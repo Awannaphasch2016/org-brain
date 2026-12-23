@@ -2,9 +2,16 @@
 
 Keep this file from any AI that does the tasks, writes entries for arm D or has yet to mark. It holds no expected answer.
 
-**In short.** Every one of the 245,157 results still gets exactly one line in step 3, and exactly one row for each arm in step 2. None gets no line, and none gets two. **All counts are the same as on the text before this one.** That was expected: step 3 (c) changed only in what its second line says, and not in when it applies.
+**In short.** Every one of the 245,157 results still gets exactly one line in step 3, and exactly one row for each arm in step 2. None gets no line, and none gets two. **All counts are the same as on the text before this one.** That was expected. What changed is what harm counts for, and what is done when A holds fewer than 2 controls. When a row or a line applies did not change.
 
-These are the results on the text folded in `CHANGES-10.md`. Compared line by line, the output differs from the output before it in two places only: the number of lines the script looks up in the paper (21, before 20), and one new count at the end, on the controls.
+These are the results on the text folded in `CHANGES-11.md`. Compared line by line, the output differs from the output before it in two places only, and neither is a count of results: a new second line, on four sentences that the script now looks up in the paper, and the heading of step 2.
+
+**Do the new points touch what the script models?**
+
+- *Harm on the controls never counts towards shrinking the work.* This changes words in the first row of step 2, and not when that row applies: it always applied on *A clearly better* over the 16 tasks alone. The script never counted harm on the controls.
+- *No arm is loaded when A holds fewer than 2 controls.* This stands in step 4 and in the definition of *held back*. No row of step 2 and no line of step 3 reads the controls. The hold comes after the row is read.
+
+So no condition in the script was changed.
 
 Of the 8,814 results that once shared one line of step 3 (c), 7,354 are now the lead that finding the entries is probably the problem, and 1,460 are the lead under which step 3 changes nothing. Neither is acted on.
 
@@ -31,7 +38,7 @@ The 1,460 are 765 where C\* is 1 ahead of C, 356 where the two are level, and 33
 | All results | 245,157 | 245,157 | 0 | 0 |
 | The first line of step 1 applied | 162,591 | 162,591 | 0 | 0 |
 
-No row of step 2 was edited.
+The words of the first row of step 2 were edited, and not when it applies. No line of step 3 was edited.
 
 | Step 1: A is solid on | Ways for an arm to be clearly better |
 |---|---|
@@ -46,7 +53,7 @@ These are the four counts in Hugo's sentence. The script stops if they are not.
 |---|---|
 | none | 1 |
 | exactly 1 | 4 |
-| **fewer than 2, so H0 cannot be tested** | **5 of 16** |
+| **fewer than 2, so H0 cannot be tested and no arm is loaded on that result** | **5 of 16** |
 
 This is a count of states, not a chance: the 4 controls are meant to be easy, so A should hold most of them.
 
@@ -68,14 +75,15 @@ It also counts the states of the 4 controls in which A holds fewer than 2, the t
 - **The second line of step 1** ("no arm is solid on more than 3") needs all four arms, so no result is left out for it.
 - **The effect of the second reading on step 3.** Where it takes a win away, (c) is not read. The script counts how often that can happen, and does not run step 3 on it.
 - **"Anything else" in step 2** is by the paper's own words what is left over. So a result with no row cannot occur in step 2, by construction. What the script tests there is that no arm gets two rows.
-- **The rest:** the reading of harm, on the 16 tasks and on the controls, and what a round then counts for; clearing an arm; step 5, rounds one after the other, and whether another reader would read a line in the same way. The conditions were written by hand from the text. The script checks that the lines it applies stand in `DESIGN.md` word for word (21 of 21), not that they were understood.
+- **The rest:** the reading of harm, on the 16 tasks and on the controls, and what a round then counts for; holding a result back; clearing an arm; step 5, rounds one after the other, and whether another reader would read a line in the same way. The conditions were written by hand from the text. The script checks that the lines it applies stand in `DESIGN.md` word for word (21 of 21), not that they were understood. It also looks up four sentences that it does not apply, on shrinking the work and on loading, so that a change to them is noticed (4 of 4).
 
 ## The full output
 
-The command: `python3 enumerate_steps.py DESIGN.md`, with the new paper. "Before" is an older text, with one second line in (c); it is kept for comparison. The line on harm under step 1 counts harm on the 16 tasks only.
+The command: `python3 enumerate_steps.py DESIGN.md`, with the new paper. "Before" is an older text, with one second line in (c); it is kept for comparison. The line on harm under step 1 counts harm on the 16 tasks only, which is now the only harm that counts towards shrinking the work.
 
 ```
 Lines applied here that stand word for word in the file given: 21 of 21
+Sentences on shrinking the work and on loading, not applied here, that stand there word for word: 4 of 4
 
 Ways to split 16 tasks among 8 patterns: 245,157. With A solid on 10 or more: 82,566
 
@@ -132,7 +140,7 @@ PLANTED FAULTS, ceiling and step 1 applied, M'=0
     example, many: 3 solid in C only; 6 solid in C and C* only; 1 solid in A only; 4 solid in A and C* only; 2 solid in all three. Solid: A 7, C 11, C* 12. C against A: won 9, lost 5. C* against A: won 6, lost 1. C against C*: won 3, lost 4. Lines: ['(b) clearly better', '(c) line 2, net 2 or more', '(c) line 2, net less than 2']
     example, many: 3 solid in C only; 7 solid in C and C* only; 5 solid in A and C* only; 1 solid in A and C only. Solid: A 6, C 11, C* 12. C against A: won 10, lost 5. C* against A: won 7, lost 1. C against C*: won 4, lost 5. Lines: ['(b) clearly better', '(c) line 2, net 2 or more', '(c) line 2, net less than 2']
 
-STEP 2 (no row of it was edited, so before and after are the same)
+STEP 2 (the words of its first row were edited, not when a row applies)
   M'=0, all results: results 245,157; exactly one line 245,157; no line 0; two or more 0
   M'=3, all results: results 245,157; exactly one line 245,157; no line 0; two or more 0
   M'=6, all results: results 245,157; exactly one line 245,157; no line 0; two or more 0
