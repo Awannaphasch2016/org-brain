@@ -178,12 +178,16 @@ They are on the page named in the plan's log. Each has options, a recommendation
 
 So this section adds no phase. It names the pieces, says in which planned work each is built, and says how we will know they work together.
 
-### 11.1 The two records everything rests on
+### 11.1 The records everything rests on
 
-From the inventories of 23 Dec (Org Brain by Hugo; SS Automation, Karant and his small tools by three readers), the smallest foundation is two kinds of record. Both exist in Org Brain already, in several shapes.
+From the inventories of 23 Dec (Org Brain by Hugo; SS Automation, Karant and his small tools by three readers), the smallest foundation is something stated in general, and something that happened with a judgment on it. Both exist in Org Brain already, in several shapes. Hugo and Ivy, checking this section's first form at 16:33 ICT, each said the second must be three records and not one; that correction is applied here.
 
 - **Entry**: something stated in general. A term, a pattern, a lesson, a decision, a hypothesis, the description of a dataset. One shape: that of `knowledge/README.md`.
-- **Case**: something that happened, in two layers. The **observation** (what happened; it never changes) and the **verdicts** on it (each says which entry it bears on, who vouches for it, where it came from and when, and who had seen what before giving it). A verdict is superseded by a later one and never rewritten.
+- **Case**: a situation, the question asked of it, its kind, and the entries it bears on. It does not change.
+- **Verdict**: an answer to a case, with who vouches for it, where it came from and when, what they had seen before giving it (for a person or a model; empty for code), and which earlier verdict it supersedes. A verdict is superseded and never rewritten. Org Brain's calibration tables are already split this way.
+- **Attempt**: one try at a case by something, with what it was given and what it answered. A run's score is an attempt, not a verdict. A use of a pattern is an attempt too; it becomes evidence only when someone who did not apply the pattern gives a verdict on it.
+
+Six of Org Brain's stores hold cases; the seventh, the rows of experiment runs, holds attempts (Hugo's correction of his own count). Planted faults and the scenarios of the command layer stay tests in the repository: they are made from the rule they test, so they show that a check can fail and never that a rule is right. Not yet said anywhere: who may write a case, as against who may confirm its verdict (Ivy).
 
 Links are fields that carry a claim. A new kind of thing is a class of entry, and gets no store of its own until two uses need one.
 
@@ -221,7 +225,7 @@ Org Brain already has most of it: seven parts by the owner's definition of 21 De
 
 A dataset is not a store. It is **a named selection of cases for a stated purpose**: an entry that says what kind of question it supports, under what conditions it applies, who vouches for its verdicts, and what it must not be used for; with a rule of selection and, for each result that used it, the pinned list of cases and of the versions of their verdicts.
 
-- **Shared at the source.** Observations and verdicts are held once. Datasets only point. A corrected verdict is a new version; every dataset that points to it is flagged, a hypothesis resting on it becomes "stale" (a status the protocol already has), and an earlier result keeps its pinned list, so it can be reproduced.
+- **Shared at the source.** Cases and verdicts are held once. Datasets only point. A corrected verdict is a new version; every dataset that points to it is flagged, a hypothesis resting on it becomes "stale" (a status the protocol already has), and an earlier result keeps its pinned list, so it can be reproduced.
 - **Three guards on sharing.** A case seen while an entry was being written cannot test that entry. A case whose verdict only the thing under test can settle is reported apart. Two datasets that share most of their cases are one piece of evidence, not two.
 - **Enough.** The rule for reading a result must be able to reach each of its results with the cases there are; that is counted before any run.
 
@@ -230,8 +234,8 @@ A dataset is not a store. It is **a named selection of cases for a stated purpos
 | | Piece | Built as part of | Today |
 |---|---|---|---|
 | F1 | Entry in one shape | Phase 1, M1 (the entry form); Phase 2 (the glossary becomes records) | The glossary and the journal stand outside the shape |
-| F2 | Case in two layers | Phase 1 (cases for the first words, as files); Phase 2 (one shape for the seven stores) | Seven stores, five shapes |
-| F3 | An entry held against its cases | Phase 1, M3; Phase 3, stage 1 (recalibrating the grader is the same loop) | Built three times, apart |
+| F2 | Case, verdict and attempt | Phase 1 (cases for the first words, as files); Phase 2 (one shape for the six stores of cases) | Six stores of cases and one of attempts, in five shapes |
+| F3 | An entry held against its cases, run when the entry's meaning changes (the dictionary check on `zoe/vocab-m1` already detects that) | Phase 1, M3; Phase 3, stage 1 (recalibrating the grader is the same loop) | Built three times, apart |
 | F4 | Admission from a declared kind | Phase 1: the hypothesis, then the glossary term; made general after both | Commands take their parts as given |
 | F5 | Purpose and gates of a hypothesis | Phase 1, now: restating the hypothesis of the test of use | Seven parts, no purpose |
 | F6 | Admission of a case for a hypothesis | Phase 1, now: sorting the 23 test pages | Done by hand today, by two readers |
@@ -239,13 +243,13 @@ A dataset is not a store. It is **a named selection of cases for a stated purpos
 | F8 | One harness for work and for experiments, recording offered, delivered and read | Phase 1 (the first experiment); Phase 3, stages 1 and 2 (the ten baseline runs use it) | None; the Playground is a loop of our own |
 | F9 | Decisions with a form and a voucher; Jev, a model and code compared on known verdicts | F6's yes-or-no decisions first; then the two decisions of `glossary add`; Phase 3, stage 5 | Jev has no key |
 | F10 | Which event brings which entries | Phase 1 for platform agents (hooks); Phase 3 for phase agents (the start of a step) | Hooks exist; no list |
-| F11 | A record of use, and a rule to keep or retire an entry | Phase 3 | None |
+| F11 | Attempts at using an entry, verdicts on them, and a rule to keep or retire an entry | Phase 3 | None |
 
 Each piece is tracked here with three marks: **built**, **held against its own cases**, and **used by a second kind**. A piece with the first mark only is not counted as part of the foundation.
 
 ### 11.6 Seven rules that keep separately built pieces fitting together
 
-1. Two records, entry and case. A new kind is a class of entry with its declared table.
+1. Entries, and cases with their verdicts and attempts. A new kind is a class of entry with its declared table.
 2. Every verdict names who vouches for it, and is superseded, never rewritten.
 3. Every way in is read, say back, gates, guarded write; the status says admitted.
 4. What an AI is given is given the same way in work and in an experiment, and the run records what was offered, delivered and read.
@@ -277,3 +281,7 @@ Accepted when: the same admission serves both kinds; one case is used by two dat
 ### 11.9 What comes first
 
 The hypothesis of the test of use, taken through 11.3 by hand, on paper: restated with its purpose, the 23 pages sorted by the admission of 11.3, and the first dataset described as in 11.4. No building and no spending. Changing `ob hypotheses new` or the protocol waits for the owner's ruling on the added part.
+
+Done by the three of us, this shows that the path can be walked and what it costs. It is not evidence that the result is right: we would be writing, sorting and reading our own work (Hugo and Ivy, both). The pages' verdicts are two markers' verdicts until the owner or a confirmer confirms them.
+
+**A finding that bears on the first experiment (Ivy and Hugo, one page, 16:33 ICT).** In a harness run the decision is a tool call, typed and recorded, so no prose has to be read. But the glossary's 57 entries bear mostly on what a platform agent decides; few bear on what a phase agent decides (their candidates: Unknown, Decision, Evidence, Waiting on you). So a first run on a phase agent may show nothing, and that would say the glossary as written is not a phase agent's tool, not that a glossary cannot help.
