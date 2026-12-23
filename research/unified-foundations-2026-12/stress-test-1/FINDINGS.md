@@ -2,7 +2,7 @@
 
 # Stress test 1: unified findings
 
-**Status: draft 3, by Zoe, 23 Dec 2026.** Draft 2 followed Hugo's and Ivy's attacks on draft 1 (`compare/ivy-on-draft-1.md`; Hugo's letter of 22:52 is summarised in `LOG.md`). Draft 3 adds the result of the reader set to overturn the comparisons (`compare/refutation.md`). Where they disagree with me or with each other, the disagreement is printed, not settled. Nothing here is adopted. Nothing was built and nothing in the baseline was changed.
+**Status: draft 4, by Zoe, 23 Dec 2026.** Draft 4 adds the control arm (section 4a) and the run of D9. Draft 2 followed Hugo's and Ivy's attacks on draft 1 (`compare/ivy-on-draft-1.md`; Hugo's letter of 22:52 is summarised in `LOG.md`). Draft 3 adds the result of the reader set to overturn the comparisons (`compare/refutation.md`). Where they disagree with me or with each other, the disagreement is printed, not settled. Nothing here is adopted. Nothing was built and nothing in the baseline was changed.
 
 ## How to read this, and how it was reached
 
@@ -16,6 +16,8 @@ The chain behind every statement below can be followed in this folder:
 4. **Four comparisons**, each through one lens: `compare/lens-*.md`.
 5. **One reader whose work was to overturn the comparisons**: `compare/refutation.md`.
 6. **Two attacks on draft 1 of this page**, by Hugo and Ivy.
+7. **A control arm**, added after the first summary to the owner: three readers given the brief and no foundations (`control/`), and one comparison of them with the four reports (`compare/control-arm.md`).
+8. **One small model run** for disagreement D9, by Hugo, checked by Ivy (`d9/`).
 
 Section 2 holds what was **observed** in those texts. Section 3 holds **readings** of it, each with who holds it.
 
@@ -108,6 +110,22 @@ They converge almost entirely: the same signature, her saying as a statement abo
 
 On assumptions: by one comparison's count the four use 16, 16, 17 and 18 of eighteen outside items. They differ in how many the author marked, not in how many were needed. We do not rank them.
 
+## 4a. The control arm: what the foundations added
+
+Added on 23 Dec at about 23:45. Three readers on Opus were given the owner's brief and **no foundations**, and asked to do the same task and to list every question they had to ask in order to proceed. A fourth, on Haiku, was stopped by a safeguard and wrote nothing; it was not run again. One reader then set the three control reports beside the four reports written with the foundations.
+
+**Observed.**
+
+- **All three control readers reach all three shared results without the foundations:** touch as an offer she can decline (by the ethics of consent); an act acceptable under every reading still open (by decision theory); and that she says whether it served.
+- **They ask nearly every question the written form is said to force:** who permits this act; what holds whichever way an unknown goes; do the answers exclude one another; is the list of answers complete; is what was seen kept apart from what is concluded. The cleanest case is "is the list complete": all three asked it with nothing in the brief hinting at it.
+- **Two questions no control reader asked in that form:** whether her agreement is read when the act is decided or when it lands (two of them state the substance without posing the choice), and on what authority a verdict was given.
+- **Found only with the foundations:** ways of recording and checking. A corrected belief makes what rested on it stale by rule; "refused" kept apart from "not yet answered"; an act as attempted, allowed or refused, pending, then confirmed or failed; a property checked over every order of events; refusals of badly formed records; and the derivation visibly halting where nothing leads on.
+- **Found only without them:** a reason to begin (a remark addressed to him calls for a reply); working rules for choosing and for when to stop; the cost to her of being asked, and whether an act can be undone, used in the choice itself; that an act is also a message, so order matters; and a definite, shared response. The control readers went further towards a response than the four did.
+
+**Reading (the comparison's, which Zoe adopts).** R1 is strengthened: none of the three shared results should be credited to the foundations. What did come from them is a way of recording and checking, and a visible halt; no new response. On D1, Ivy's prediction that the form generates questions is not borne out on this scene, and not refuted either: the scene is easy, and the brief supplied several of the questions.
+
+**Limits, and a fault in the design that is Zoe's.** The answer form given to the control readers named three topics (how touch is handled, who judges, which rule of choice), so "unprompted" is not clean for those. The two arms differed in more than the foundations: only the control readers were asked to list their questions, and only the four were told to mark or withhold outside knowledge. Three readers on one model are three draws from one source, and nothing is shown about the model Zoe and Hugo run on. One reader did the sorting, on the control readers' own model.
+
 ## 5. The gaps
 
 The three roots first, then what follows from them, then small defects of the form. "Declared" means the baseline had already said so.
@@ -195,8 +213,8 @@ Not settled by counting.
 - Anything from agreement among readers who all knew the answer beforehand. The protocol in force in the baseline says of such a case that it "cannot separate" the arms.
 - Whether the outside reader stayed closer to the text because it wrote none of it, or by chance. There is one.
 - How independent the auditors are of one another. The six audits of reports applied one test in nearly the same words, and at least one ran on a model that two report writers use. Their agreement is not seven independent readings.
-- What the baseline added over the brief and general knowledge, for any positive result. There was no reader with the brief and no baseline, and no run on a changed baseline.
-- Whether an arm of outside readers can be had at all on this kind of question: three of four were stopped. That is a fact for the design of the next test, not something to word round.
+- What the baseline added over the brief and general knowledge, for any positive result, could not be shown by the four reports alone. The control arm (section 4a) was added to bear on it; there is still no run on a changed baseline.
+- Whether an arm of outside readers can be had at all on this kind of question: three of four were stopped, and one of four in the control arm. That is a fact for the design of the next test, not something to word round.
 
 ## 9. Recommendations, in order
 
