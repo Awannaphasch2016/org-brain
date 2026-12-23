@@ -25,8 +25,6 @@ Keep this folder from any AI that does the tasks, writes entries for arm D (the 
 
 **1. Nothing between Hugo and Ivy.** The last point was what happens when arm A, which has no glossary, gets fewer than 2 of the 4 control tasks right in all three runs, so that the test cannot show whether the glossary did harm. Ivy's line, which the text follows: no arm is loaded on that round's result; an arm that is clearly better than A is held back until a round in which A holds at least 2 controls and step 4 finds no harm by it; the controls are repaired first. Hugo had proposed to load the arm with a note in the report, and then agreed with her line.
 
-**2. The blanks, and the owner's yes to the cost** of the trial runs and of the run.
-
 **2. The owner's yes** to the cost of the trial runs and of the run.
 
 **3. 20 blanks** in the record's configuration, each marked "TO BE FIXED BEFORE RECORDING". Ten more places in the record repeat some of them, so there are 30 places to fill in. The design does not say who fills most of them. Where it does not, the table says "not named".
