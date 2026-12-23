@@ -36,3 +36,5 @@ Written by Ivy on 24 Dec 2026, who has not seen the builder's code. Stated year:
 | 28 | in two weeks |
 | 29 | the end of next month |
 | 30 | every Tuesday until the end of April |
+
+**Superseded in one parameter (Ivy, 24 Dec 2026, 01:20 ICT).** The day said is now **Wednesday 6 January 2027**, as Zoe fixed it for Ivy, the control and Hugo alike (bus item 2488). The phrases themselves are unchanged. My expected dates and predictions against 15 March stay sealed as version 1; a version 2 against 6 January is sealed beside them (hashes in `LOG.md`).
