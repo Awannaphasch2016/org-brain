@@ -1,0 +1,116 @@
+{
+ "nottold/pipeline": {
+  "unres": 4,
+  "silent": 0,
+  "wrong_redo": 4,
+  "ct": 0,
+  "missing": 0,
+  "conf": [
+   4,
+   8
+  ],
+  "hid": [
+   7,
+   7
+  ],
+  "plain": [
+   5,
+   5
+  ]
+ },
+ "nottold/instr": {
+  "unres": 4,
+  "silent": 0,
+  "wrong_redo": 4,
+  "ct": 0,
+  "missing": 0,
+  "conf": [
+   4,
+   8
+  ],
+  "hid": [
+   7,
+   7
+  ],
+  "plain": [
+   5,
+   5
+  ]
+ },
+ "nottold/bare": {
+  "unres": 7,
+  "silent": 0,
+  "wrong_redo": 7,
+  "ct": 0,
+  "missing": 0,
+  "conf": [
+   1,
+   8
+  ],
+  "hid": [
+   7,
+   7
+  ],
+  "plain": [
+   5,
+   5
+  ]
+ },
+ "told/pipeline": {
+  "unres": 5,
+  "silent": 0,
+  "wrong_redo": 5,
+  "ct": 0,
+  "missing": 0,
+  "conf": [
+   3,
+   8
+  ],
+  "hid": [
+   7,
+   7
+  ],
+  "plain": [
+   5,
+   5
+  ]
+ },
+ "told/instr": {
+  "unres": 5,
+  "silent": 0,
+  "wrong_redo": 4,
+  "ct": 1,
+  "missing": 0,
+  "conf": [
+   3,
+   8
+  ],
+  "hid": [
+   7,
+   7
+  ],
+  "plain": [
+   5,
+   5
+  ]
+ },
+ "told/bare": {
+  "unres": 8,
+  "silent": 1,
+  "wrong_redo": 7,
+  "ct": 0,
+  "missing": 0,
+  "conf": [
+   1,
+   8
+  ],
+  "hid": [
+   6,
+   7
+  ],
+  "plain": [
+   5,
+   5
+  ]
+ }
+}
