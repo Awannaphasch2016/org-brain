@@ -1,22 +1,40 @@
 # Does the vocabulary help? The design of a test of use
 
-Status: a design. Nothing has been run and nothing has been spent. Written on 23 Dec 2026 (Bangkok), before any result exists. Revised the same day: the nine amendments from Ivy's check are folded in (they are listed in `AMENDMENTS-from-Ivy.md`), and so is the owner's answer of 23 Dec 2026 on who confirms the expected answers. Restated on 23 Dec 2026 for the tasks as they were written. It follows `experiments/PROTOCOL.md`, version 2, and CD-070. Paths are in `org-brain`, read at commit `86ddcae`, unless a commit is named. Each task page names the commit of its own material.
+Status: a design. Nothing has been run and nothing has been spent. Written on 23 Dec 2026 (Bangkok), before any result exists. Revised the same day: the nine amendments from Ivy's check are folded in (they are listed in `AMENDMENTS-from-Ivy.md`), and so is the owner's answer of 23 Dec 2026 on who confirms the expected answers. Restated on 23 Dec 2026 for the tasks as they were written, and on the same day the rulings made on registering it were folded in (the history is just below). It follows `experiments/PROTOCOL.md`, version 2, and CD-070. Paths are in `org-brain`, read at commit `86ddcae`, unless a commit is named. Each task page names the commit of its own material.
 
 **Do not give this file to any AI agent that does the tasks or writes the texts for arm D.** The expected answers are kept only in the scoring sheets and are not in this file. It still says what the tasks are for, and that is enough to keep it from them.
 
-> **Restated by a reader on 23 Dec 2026 and read by Ivy and by Hugo the same day.** The decision rule (section 6) is identical to the text before the restating, checked by comparing the two. That text already held the sentence Ivy asked for after her first reading: step 0 reads A′ by tasks moved as well as by net. The reader's notes are in `tasks-2026-12-23/confirmation/DESIGN-RESTATED-NOTES.md`; that file names expected answers and is kept from anyone who has yet to mark.
+> **A short history. The rulings are folded into the text below; this block only says where each went.**
 >
-> **Ruled by Ivy on the points the reader left open, for Hugo to agree or not:**
-> 1. **Arm C\* on the four controls** hands over five entries on each, chosen by a rule written at registration: the entries whose names share the most words with the page, ties in alphabetical order. That gives H0 its test: more text, no help. "Two nearest neighbours" means two in all for each task.
-> 2. **The three chosen tasks** run in A, B, C and C\*, three runs each, and not in A′. They are reported apart and stand outside every threshold.
-> 3. **The check of 24 replies** is drawn from the counted tasks only, with A and A′ taken as one arm since their text is the same: 4 × 6 = 24.
-> 4. **Where the paper says "a person"** is put to the owner.
-> 5. **C1 holds:** checked in the experiments database.
-> 6. **Accepted in writing:** the 100-word limit of CH2, and "unpause" struck from N1.
+> 1. **Restated by a reader on 23 Dec 2026** and read by Ivy and by Hugo the same day. The restating left the decision rule (section 6) as it was. The reader's notes are in `tasks-2026-12-23/confirmation/DESIGN-RESTATED-NOTES.md`; that file names expected answers and is kept from anyone who has yet to mark.
+> 2. **Ivy's six earlier rulings, agreed by Hugo with three things to be written at registration.** Arm C\* on the controls, and what a shared word is: section 2, "What arm C\* is handed". The chosen tasks in A, B, C and C\* and not in A′: section 5; the kind of CH2's second reader and what it is shown: section 4. The check of 24 replies and its seed: section 4. Where the paper says "a person": section 4. C1 holds: section 1, "Making the scoring sheet". The two things accepted in writing (the limit of CH2, and a wording struck from N1): the same place.
+> 3. **The rulings on registration, 23 Dec 2026.** A reader tried to write the registration record and listed 34 places where two people could register this design differently (`registration-draft/NOTES.md`). Ivy ruled, Hugo answered, and Ivy took his four changes (`RULINGS-from-Ivy-on-registration.md`). The numbers are the reader's. Where each now stands:
 >
-> **Hugo agrees with all six (23 Dec 2026), with three things to be written at registration so that code and not a reader applies them.** For ruling 1: say what a shared word is, because on a control page most entries share no word, the tie rule then decides, and the same first entries in alphabetical order are handed over on all four controls; that is acceptable for distractors but must be known beforehand. For ruling 2: CH2 is free text, so its judge is a second reader and not code; name that reader's kind and what it is shown. For ruling 3: name the seed for the draw of the 24.
+> | Ruling | Where it stands |
+> |---|---|
+> | 1, 10 | "The hypotheses", in "Before any run" |
+> | 2, 13 | Section 6, step 5 |
+> | 3 | Section 6, step 2, the row "Both are, and C is clearly better than B" |
+> | 4, 5 | Section 6, step 3 |
+> | 7 | Section 6, the opening and step 0 |
+> | 8 | Section 6, step 0 |
+> | 9 | Section 6, step 4, and "The hypotheses" |
+> | 11 | Section 5, "What this size cannot do" |
+> | 12 | Section 6, steps 1 and 4 |
+> | 14, 15, 31 | Section 2, "What arm C\* is handed" |
+> | 16, 17 | Section 2, "How the relevant entries are chosen" |
+> | 19 | Section 2, "Fixed for all arms", and section 3, Steps |
+> | 21 | "Before any run", and section 1, "One trial run of arm A on every task" |
+> | 23 | Section 4, "The order of reading", and section 6, step 0 |
+> | 24 | Section 4, "Checking the judge" |
+> | 28 | Section 3, Effort |
+> | 29 | "The design in short", the last point |
+> | 30 | "Before any run", and section 1, "Making the scoring sheet" |
+> | 32 | "Before any run", item 6 |
+> | 34 | Section 6, step 3 |
 >
-> **On the sizes.** H2 does not change: it is about accuracy only. What changes is how a result would be read: if arm C reads about half of what arm B reads, choosing on demand is cheaper today as well as later. One risk grows with it: a C that reads less may also find less, which is what C\* is there to show. **The cost range in section 8 is not to be quoted.** It still assumes pages of about 3,500 tokens, and the pages as written average about 830. The 23 trial runs measure the tokens before any figure is relied on.
+> Ivy also asked that point 33 be named in one sentence: section 1, "One trial run of arm A on every task". The reader's other points (6, 18, 20, 22, 25 to 27) were left for the arm texts and the blanks of the record.
+> 4. **Two additions by Ivy still wait for Hugo's word:** a look-up result found through an Avoid line is marked as such, and nearest neighbours are scored by the share of words in common. Both are folded in. Ivy then reads this text once more.
 
 ## What changed between the design and the task pages
 
@@ -48,22 +66,23 @@ The body below is the account to register from. This section is only the history
 - **The judge is code**, comparing closed answers with a scoring sheet confirmed before any run. The owner ruled on 23 Dec 2026 that the platform agents confirm it by consensus; two who did not write the sheet mark it without seeing each other's marks.
 - **The main number** is how many of the 16 tasks an arm gets right in all three runs.
 - **The line.** An arm is clearly better when it wins at least 5 more tasks than the other and loses at most 1. The line is trusted only if A′ against A stays under 3. This test can see only large differences. It will miss modest ones, and it says so when it does.
-- **The burden is on the longer text.** Where two arms cannot be told apart, the shorter one wins.
+- **Accuracy decides, and effort breaks ties.** Effort is used only between arms that accuracy cannot separate (section 6).
 
 ## Before any run
 
-These must be true first. Items 1 and 3 are done, except for what is listed below them. Nothing in `use-test/` shows items 2, 4 and 5 as done.
+These must be true first. Items 1 and 3 are done, except for what is listed below them. Nothing in `use-test/` shows items 2, 4 and 5 as done. **The 23 trial runs are the one exception: they come before registration (item 2)**, because a page repaired afterwards cannot be corrected in the record (section 1).
 
 1. The scoring sheet of every task is confirmed (section 1) by two platform agents who did not write it, each without seeing the other's marks. Where they disagree, the task is repaired or dropped before any run; the disagreement is recorded, not smoothed. The owner, 23 Dec 2026: "I will take Their consensus. If it ever becomes a problem in the future, I will make my judgement then." **Done, 23 Dec 2026, and who marked what:** R1 and R3 to R7 by Hugo and Ivy, both blind. R2 by Ivy and by a fresh marker, because its sheet names Hugo as a source of its expected answer. The other thirteen of the twenty, and CH2 and CH3, by Hugo and by a third marker with no earlier sight, because the design Ivy had reviewed listed their answers. N3, R6 and CH1 were repaired and then marked by two fresh markers each. Every mark matches its sheet. The account is in `tasks-2026-12-23/confirmation/README.md`. All markers are of one model family, and none is a person.
-2. Four hypotheses are recorded with `ob hypotheses new`, and the experiment with its judge.
+2. The hypotheses below are recorded with `ob hypotheses new`, H0 once for each of its three arms, and the experiment with its judge.
 3. The 7 reasoned tasks are drawn and written as "Who is independent of whom" below says. **Done**: R1 to R7.
 4. The task texts, the arm texts, the scoring code and this file are fixed by commit or hash.
 5. The owner says yes to the spend.
+6. Nothing is recorded before Hugo has answered on the rulings. He has answered on all of them; his word on Ivy's two last additions is still awaited (the history at the top).
+
+**C1 runs.** Its page states a fact about two experiments, and Ivy checked it against their records in the experiments database on 23 Dec 2026: it holds. Hugo and Ivy both agree with the repairs as they now stand (`tasks-2026-12-23/confirmation/README.md`).
 
 Still open on item 1:
 
-- **C1 does not run yet.** Its page states a fact about two experiments that must be checked against their records in the experiments database. Ivy is reading them. If the records do not bear it out, the task is replaced before registration.
-- Hugo and Ivy have not yet said whether they agree with the repairs as made.
 - The second reader of CH2 noted that one of the closed questions speaks of the Slack thread, while a correct record may name only a button.
 
 ### Who is independent of whom
@@ -78,20 +97,22 @@ Independence is stated by axis, because one "yes" would hide the weak one.
 
 To repair the first axis for the tasks that carry the main claim: the 7 reasoned tasks are drawn by a fixed random draw, with a stated seed, over the merged pull requests and issue comments of a stated period, and each is written by someone who did not write the glossary. This was done (`tasks-2026-12-23/DRAW.md`).
 
-### The four hypotheses
+### The hypotheses
 
-All four have the same scope: the one model named at registration, the 20 counted tasks here, and `GLOSSARY.md` at one named commit (`26d17de`). Each is tested by one experiment (this one), so its acceptance rule is "all". The judge is code.
+There are H1, H2 and H3, and H0 recorded once for each arm it is about: H0-B, H0-C and H0-C\*, each with its own status. All have the same scope: the one model named at registration, the 20 counted tasks here, and `GLOSSARY.md` at one named commit (`26d17de`). Each is tested by one experiment (this one), so its acceptance rule is "all". The judge is code.
 
 | | Claim | Prediction on the main number | Refuted if |
 |---|---|---|---|
-| H1 | The whole glossary makes the AI agent more accurate than none | B beats A by 5 or more tasks, losing at most 1 | B wins at most 1 more task than A |
-| H2 | Entries looked up on demand make it more accurate than none | C beats A by the same line | C wins at most 1 more task than A |
-| H3 | Entries help once they are found | C* beats A by the same line | C* wins at most 1 more task than A |
-| H0 | The vocabulary does no harm where it should not matter | On the 4 controls, B, C and C* each keep what A holds | B, C or C* loses 2 or more of the controls that A holds. C* carries the most text, so it is named too |
+| H1 | The whole glossary makes the AI agent more accurate than none | B beats A by 5 or more tasks, losing at most 1 | B shows *no gain* against A by section 6: net 1 or less **and** fewer than 6 tasks moved |
+| H2 | Entries looked up on demand make it more accurate than none | C beats A by the same line | C shows *no gain* against A by section 6 |
+| H3 | Entries help once they are found | C* beats A by the same line | C* shows *no gain* against A by section 6 |
+| H0-B | The whole glossary does no harm where it should not matter | On the 4 controls, B keeps what A holds | B loses 2 or more of the controls that A holds |
+| H0-C | Entries looked up on demand do no harm where they should not matter | On the 4 controls, C keeps what A holds | C loses 2 or more of the controls that A holds |
+| H0-C* | Entries handed over do no harm where they should not matter | On the 4 controls, C* keeps what A holds | C* loses 2 or more of the controls that A holds. C* carries the most text, so it is named too |
 
 The new entry form is not tested in this round. Its hypothesis (D beats C by the same line) is recorded only when C* has shown that entries help when found.
 
-Anything between the two lines is inconclusive. "Wins more" always means net: tasks gained minus tasks lost.
+Anything between the two lines is inconclusive. A net of 1 or less with 6 or more tasks moved leaves H1, H2 or H3 inconclusive. Losing exactly 1 control neither confirms nor refutes H0 for that arm: it is inconclusive. "Wins more" always means net: tasks gained minus tasks lost. For H0, "loses" means controls lost, not net, and "holds" means solid.
 
 ## 1. The tasks
 
@@ -174,10 +195,14 @@ Which task carries the second and the third is in the field `restores` of the sh
 - Each task is one page: the material (at most about 3,000 tokens), the question and the form of the reply. Its sheet holds the expected answer, the accepted wordings, what is wrong, the entries it depends on and the sources. Answers are closed wherever possible: yes or no, one of a list, or a name.
 - Two platform agents who did not write the sheet answer each page without seeing it, and each other's marks. Both match the sheet: confirmed. One or both differ: repaired or dropped. A page either calls faulty is repaired first and marked again. Only confirmed tasks run. **All 23 are confirmed**; N3, R6 and CH1 were repaired and marked again by two fresh markers.
 - Code searches each task's material for the words of its answer. A hit is removed or justified in writing (`LEAK-CHECK.md`, one for the twenty and one for the chosen three).
-- One task needs one more thing before it counts: C1 needs the two experiment records. If they cannot be produced, the task is replaced before registration. A script has checked that the source lines named in the sheets hold the quoted text; the one source it did not check, a GitHub Actions run behind R7, was read by hand.
+- **C1 runs.** It needed the two experiment records behind its page. Ivy checked them in the experiments database on 23 Dec 2026, and the page's claim holds.
+- Accepted in writing by Ivy: the 100-word limit of CH2, and "unpause" struck from the accepted wordings of N1.
+- A script has checked that the source lines named in the sheets hold the quoted text; the one source it did not check, a GitHub Actions run behind R7, was read by hand.
 - If fewer than 14 vocabulary tasks are confirmed, the test waits. The line of 5 was set for 16. There are 16 now, C1 among them.
 
-**One trial run of arm A on every task.** The protocol asks for it. It is used only to repair a page that cannot be understood or parsed. No task is dropped because arm A got it right: keeping only the tasks arm A fails would build in a win for the vocabulary. Trial runs are not scored.
+**One trial run of arm A on every task.** The protocol asks for it. It is used only to repair a page that cannot be understood or parsed. No task is dropped because arm A got it right: keeping only the tasks arm A fails would build in a win for the vocabulary. Trial runs are not scored. This departs from the protocol, which replaces a case that every arm passes or fails, or marks it as a floor or ceiling check.
+
+**The trial runs come before registration**, since a page repaired afterwards cannot be corrected in the record. A page repaired after its trial is marked again by two fresh markers.
 
 ## 2. The arms
 
@@ -190,19 +215,44 @@ Every arm gets the same first text, then the task page:
 | **A. None** | Nothing |
 | **B. Whole** | "Below is GLOSSARY.md, the meanings this organization gives its words", then the file as it is at `26d17de`: 57 entries, 32,360 bytes, about 8,100 tokens (estimated at 4 characters a token) |
 | **C. On demand** | "This organization keeps a glossary. `look_up(word)` returns an entry. These words have one:", then the 57 names in alphabetical order, and the tool |
-| **C\*. On demand, entries handed over** | As C, and before the first turn the entries this task depends on are given, mixed with their two nearest neighbours as distractors. The entries a task depends on are written down at registration, from the field `depends_on` of its sheet |
+| **C\*. On demand, entries handed over** | As C, and before the first turn the entries this task depends on are given, together with two nearest neighbours as distractors, two in all for each task ("What arm C\* is handed", below). The entries a task depends on are written down at registration, from the field `depends_on` of its sheet |
 | **A′. None, again** | Arm A a second time, on the 16 vocabulary tasks only. It measures the difference two identical arms show by chance |
 | **D. On demand, new form** | Not in the first round. The same words, names and tool as C; the tool returns the entry in the new form |
 
-Fixed for all arms: the model and its settings, a fresh session for each run, no memory, no repository, no network, at most 12 turns, and a random order of runs. `CLAUDE.md` is left out of all arms, because it tells the reader to use the glossary and names the three kinds of AI agent.
+Fixed for all arms: the model and its settings, a fresh session for each run, no memory, no repository, no network, at most 12 turns, and a random order of runs. A turn is one model reply; look-ups inside it do not count. `CLAUDE.md` is left out of all arms, because it tells the reader to use the glossary and names the three kinds of AI agent.
 
 A against B shows whether having the vocabulary helps. B against C shows whether it must all be in view. C against C* separates finding an entry from using it: if C* is clearly better than C, the entries work and finding them is the problem; if C* is no better than A, the entries do not help even when found. A′ against A shows the noise.
 
 ### How the relevant entries are chosen
 
-**The AI agent doing the task chooses them. The experimenter never does.** The tool follows a fixed rule: it ignores capitals and returns the entry whose name, whose "Avoid" words or whose names in code equal the word asked for. Otherwise it answers "no entry". It returns at most three entries and never guesses at a near match.
+**The AI agent doing the task chooses them. The experimenter never does.** The tool, `look_up`, follows a fixed rule:
+
+1. **One call takes one word or one phrase.** Capitals are ignored.
+2. **A word matches a name** when it equals any one word of the entry's name, or of the name's parts split at "/", "," and the brackets. **A phrase** is matched against whole names first, then each of its words in turn.
+3. **A word on an entry's "Avoid" line matches too**, and returns the entry that avoids it. Such a result is marked "found through an Avoid line", so that the AI agent sees it was pointed to the house word. Arm B's reader sees every Avoid line; without this, C would measure the tool and not the vocabulary.
+4. **A word that equals one of an entry's names in code** matches, as before.
+5. **The order:** exact matches of a whole name first, then the names with the fewest words, then alphabetical.
+6. **At most three entries are returned for each look-up.** When more than three match, the names of all the others are listed after the three entries, so the limit hides nothing.
+7. **Otherwise it answers "no entry".** It never guesses at a near match.
+
+A test shows that every entry can be reached by each word of its name.
 
 I chose this over a script that picks entries for the AI agent, because finding the right entry is part of what the owner asked about ("retrieve information efficiently"). The price is that a poor result in C can mean two things: the entry did not help, or it was never opened. So every look-up is logged, and the entries a task depends on are written down at registration. The two cases are then reported apart.
+
+### What arm C* is handed
+
+A script chooses the entries, and no person does. The script and its fixed list of common words are committed and hashed before registration, and so is the list of entries it gives for each task.
+
+**What counts as a word.** Everything is put in lower case, and punctuation and the fixed list of common words are removed. Distinct words are counted, each once. Plurals stay as written, and words are not cut to their stems.
+
+**On a task that depends on entries**, arm C* gets those entries and two nearest neighbours, two in all for each task:
+
+- The score of two entries is the share of words they have in common, taken on the name and the definition together: the distinct words both have, divided by all the distinct words of the two. A share is used and not a bare count, so that a long entry does not win by its length.
+- The two neighbours are the two highest scores over all the entries the task depends on, leaving out those entries themselves. Ties go in alphabetical order.
+
+**On each of the 4 controls**, which depend on no entry, arm C* gets five entries: those whose names share the most words with the page. The page is the whole page, the question included. The words are counted as above, by the same script, and the score is the number of distinct words shared. Ties go in alphabetical order. This gives H0 its test: more text, no help. It must be known beforehand that on a control page most entries share no word, so the tie rule decides and the same first entries of the alphabet are handed over on all four controls. That is acceptable for distractors.
+
+**The entries are shown in alphabetical order**, so that their position gives nothing away.
 
 ### The new entry form (arm D, not in the first round)
 
@@ -239,7 +289,8 @@ Rules for writing arm D:
 | **Accuracy (the main number)** | A task is *solid* in an arm when all three runs give the expected answer. The main number is the count of solid tasks among the 16. `evals/knowledge` uses the same measure |
 | Accuracy, softer | Right runs divided by all runs. Reported, never used to overturn the main number |
 | **Tokens** | Tokens read and tokens produced, added over every turn of a run, as the provider reports them. Text read again on a later turn counts again; the part served from the provider's cache is shown apart |
-| **Steps** | Model turns, and look-ups, per run |
+| **Steps** | Model turns, and look-ups, per run. A turn is one model reply; look-ups inside it do not count as turns |
+| **Effort** | Tokens read plus tokens produced, the part served from the cache included, over the 20 counted tasks |
 | Effort for a result | All tokens of an arm divided by its solid tasks |
 | **Consistency** | The share of the 20 counted tasks whose three runs were all right or all wrong. Reported beside accuracy, because always wrong is also consistent |
 | **"Cannot tell" when it should** | Of the 3 runs in an arm of the one chosen task whose sheet expects it, how many said so. Shown with the chosen tasks |
@@ -247,6 +298,8 @@ Rules for writing arm D:
 | Finding | In C and D: the share of runs that opened the entry the task depends on, and the look-ups that found nothing |
 
 A partly correct answer is wrong. A reply that cannot be read, or that runs out of turns, is wrong and is also counted on its own line. Where a page asks for more than a bare CANNOT TELL, its sheet says how that reply is scored. One task is too few to conclude anything about "cannot tell"; those counts are shown as they are.
+
+**What this measure of effort does to arm B.** Section 6 shows the owner both numbers when an arm is clearly better and uses more than three times arm A's tokens. Arm B will meet that line almost always, because it reads the whole file on every task (about 8,100 tokens, where a page is about 830 on average). That is honest: B costs that much. The line stays.
 
 **The 3 chosen tasks are measured in the same way and shown in their own table**, task by arm. Nothing from that table is added to the numbers above.
 
@@ -256,7 +309,18 @@ A partly correct answer is wrong. A reply that cannot be read, or that runs out 
 
 **For CH2 a second AI agent reads, and code still judges.** It is the only task with a second reader. The reader is a model from another maker than the one under test. It gets only the record and the five closed questions (`tasks-2026-12-23/chosen/second-reader/CH2-questions.md`), and it may answer "not said". Code compares its answers with the sheet. This measures what matters about a record: whether the next AI agent can act on it. The reader is tested first on two texts a person wrote for the task, one complete and one with a fact left out (both are in the same folder). It must get every question right on the complete one and answer "not said" for the missing fact. If it does not, another model is tried before any run.
 
-**Checking the judge.** After the runs and before any total is shown, a person scores 24 replies: 6 from each arm, drawn at random, half of them scored wrong by code, with the arm's name removed. A reply that quotes an entry can give its arm away; the person marks where that happened.
+**The order of reading is fixed:**
+
+1. Code scores every reply.
+2. Step 0 of section 6 is computed from code's scores of A and A′ alone, and recorded. Nobody sees another arm's scores before that.
+3. The person checks the 24 replies, with the arms' names removed and no score shown.
+4. Any correction of the scoring code is made, and the replies are scored again.
+5. The table of task by arm is published.
+6. The totals are shown, and steps 1 to 5 of section 6 are read.
+
+*Opened* means a score seen, not a reply read blind.
+
+**Checking the judge.** At point 3 of that order, a person scores 24 replies: 6 from each arm, drawn at random from the 20 counted tasks only. A and A′ are drawn as one arm, unweighted, since their text is the same: 4 × 6 = 24. Three of the six from each arm are replies that code scored wrong; if an arm has fewer, all it has are taken and the rest are filled from its others. The seed of the draw is named at registration. Whether platform agents may stand where this paper says "a person" is put to the owner. A reply that quotes an entry can give its arm away; the person marks where that happened.
 
 - Up to 1 disagreement in 24: the scores stand, and the disagreement is reported.
 - 2 or more: the scoring code is corrected, the change is written down, every reply is scored again, and a new 24 are checked.
@@ -270,7 +334,7 @@ An accepted wording missing from the sheet may be added only by the person, with
 
 **The chosen tasks: 3 tasks × 4 arms × 3 runs = 36 runs.** They are not in A′, which holds the 16 vocabulary tasks only. **In all: 288 + 36 = 324 runs.**
 
-**The second reader: 1 task × 4 arms × 3 runs = 12 calls**, and 2 for its test on the two texts: 14. (It was 24 with W1 and W2, before the test.) **The trial: 23 runs**, one of arm A on every task.
+**The second reader: 1 task × 4 arms × 3 runs = 12 calls**, and 2 for its test on the two texts: 14. (It was 24 with W1 and W2, before the test.) **The trial: 23 runs**, one of arm A on every task, before registration.
 
 **Why three.** Repeating a task shows whether the AI agent is steady on it. It does not add evidence about other tasks. Three is enough to tell steady from lucky, and it matches `evals/knowledge`. More money is better spent on more tasks.
 
@@ -283,18 +347,19 @@ An accepted wording missing from the sheet may be added only by the person, with
 - The protocol asks for about 20 distinct cases before an effect is claimed. There are 16. So a pass here supports a decision about our own work, and no general claim.
 - There are 2 or 3 stated tasks of each kind (naming 3, which word 2, acting 2, one word in several texts 2), and the drawn tasks have no kind. A difference by kind is a lead to follow, never a finding.
 - The 3 chosen tasks add nothing to the count of distinct cases.
+- The noise on the controls is not measured, because A′ does not run them. So H0 refuted on exactly 2 controls is weak.
 
 ## 6. The decision rule
 
-Fixed now. The steps are taken in order. Step 1 can end the reading. Steps 3 to 5 can narrow what step 2 says, as written there. Within a step, the first line that applies decides.
+Fixed now. The steps are taken in order. Steps 0 and 1 can end the reading. Steps 3 to 5 can narrow what step 2 says, as written there. Within a step, the first line that applies decides.
 
 *Clearly better*: 5 or more net solid tasks, with at most 1 lost. *No gain*: 1 or fewer net, **and** fewer than 6 tasks moved (gained plus lost). *Unclear*: everything else, which includes a small net with 6 or more tasks moved: the vocabulary then plainly changes behaviour, even though the net is small.
 
-**Step 0. How large is the noise?** Read A′ against A first, by the same rule, before B or C is opened. If A′ "wins" or "loses" by 3 or more tasks, the line of 5 is too low for this model's run-to-run noise: the round is reported as unable to tell, and the line is set again before another round. A′ is read by tasks moved as well as by net: if 6 or more tasks moved between A and A′, the "unclear" line of 6 is inside the noise too, and it is set again in the same way. A difference of 2 to 4 between real arms is uninterpretable only if the difference between A′ and A reaches it.
+**Step 0. How large is the noise?** Read A′ against A first, by the same rule, before B or C is opened. *Opened* means a score seen, not a reply read blind. If A′ "wins" or "loses" by 3 or more tasks, the line of 5 is too low for this model's run-to-run noise: the round is reported as unable to tell, and the line is set again before another round. A′ is read by tasks moved as well as by net: if 6 or more tasks moved between A and A′, the "unclear" line of 6 is inside the noise too. The round then goes on, but every reading in it that depends on the line of 6 (*no gain* against *unclear*) is read as unclear, and the new line holds from the next round. "Reaches" means the same measure: a net of 2 to 4 between real arms is uninterpretable only if the net of A′ against A reaches it, and a count of tasks moved only if the tasks moved between A and A′ reach it.
 
 **Step 1. Can the test tell?**
 - Arm A is solid on 10 or more of the 16: the verdict is **cannot tell**, not "no gain". An arm is clearly better only with 5 net tasks won, so arm A must leave at least 5 unsolved, with room for one loss. Nothing is proven about harder work. New entries wait until someone brings real tasks that this model fails.
-- No arm is solid on more than 3: the tasks are too hard or badly written. Repair them and run again.
+- No arm is solid on more than 3 (A′ is not an arm for this line): the tasks are too hard or badly written. Repair them and run again.
 
 **Step 2. Does the vocabulary help, and in which form?**
 
@@ -304,20 +369,24 @@ Fixed now. The steps are taken in order. Step 1 can end the reading. Steps 3 to 
 | C is clearly better than A, B is not | Only entries on demand earn their place | Stop loading the whole file. Build the look-up |
 | Both are, and neither is clearly better than the other | It helps, and it need not all be in view | On demand, because its cost stays level as the vocabulary grows |
 | Both are, and B is clearly better than C | It has to be in view | Keep the whole file, and keep it short |
+| Both are, and C is clearly better than B | The vocabulary helps, and it need not be in view | On demand, and stop loading the whole file |
 | Both show no gain | The vocabulary did not help on these tasks | **One "no gain" does not shrink the work.** Run a second round on at least 16 different tasks. Only when "no gain" is found twice, on different tasks, does the work shrink: write no new entries or book sections for AI agents, keep the entries that code or a check depends on and those people ask for, and hold the 222 proposed entries |
 | Anything else | Unclear | One more round with at least 16 new tasks and the same rule. No new entries meanwhile. Unclear twice counts as one "no gain" |
 
 **Step 3. Do entries help once found?**
 - C* clearly better than C: the entries work, and finding them is the problem. Improve the look-up before writing more entries.
 - C* clearly better than A while C is not: the same reading, with more weight.
-- C* no better than A: the entries do not help even when they are in hand. This counts as a "no gain" for step 2, and arm D is not run.
+- C* no better than A, which means *no gain* as defined above (net 1 or less and fewer than 6 tasks moved): the entries do not help even when they are in hand. This counts against the on-demand forms only (C and D), never against B, and arm D is not run. It is not one of the two "no gain" rounds that shrink the work, unless step 2 itself says that both show no gain. If B is clearly better than A while C* shows no gain, the whole file helps and the same entries in hand do not, so something other than meaning is at work, such as more text. The result is then held back until that is explained.
 - C already solid on 12 or more: there was no room to show it.
+- C* between *no gain* and clearly better than A: step 3 is unclear and changes nothing.
+
+C* is read twice: on all 16 vocabulary tasks, and without the tasks whose answer is an entry's name (N1, N3 and C1 at least; the sheets can mark them). If C* wins only with them, it has been given answers, not entries.
 
 Arm D, the new entry form, is run only after C* has shown that entries help when found. A, C and D are then run on the same days, and "D clearly better than C" is the line for using the new form.
 
-**Step 4. Did it do harm?** This is hypothesis H0. If an arm loses 2 or more of the 4 controls that A holds, H0 is refuted for that arm and it is not loaded by default, whatever step 2 said. If an arm gains 2 or more controls, something other than meaning is at work, such as more text or more turns. The result is then held back until that is explained.
+**Step 4. Did it do harm?** This is hypothesis H0. It is read even when step 1 ends the reading, because harm does not need the test to see gains. "Loses" means controls lost, not net, and "holds" means solid. If an arm loses 2 or more of the 4 controls that A holds, H0 is refuted for that arm and it is not loaded by default, whatever step 2 said. If an arm gains 2 or more controls, something other than meaning is at work, such as more text or more turns. The result is then held back until that is explained.
 
-**Step 5. Does the answer differ by kind of task?** The gain is split into stated and reasoned tasks.
+**Step 5. Does the answer differ by kind of task?** It is read separately for each arm that step 2 found clearly better. The gain is split into stated and reasoned tasks. Each line of step 5 is read: the first two split the net gain by kind, and the third is read in addition, always.
 - At least 2 of the net gain come from reasoned tasks: we may say it helps an AI agent understand and apply, on this evidence.
 - Reasoned tasks give at most 1 of the net gain: the vocabulary works as a list of house names and rules. That justifies short entries on demand. It does not justify explanations, analogies or books.
 - One kind gains on every task and another loses: write it down as a lead, and test that kind alone with 16 new tasks before treating it differently.
@@ -330,7 +399,7 @@ Arm D, the new entry form, is run only after C* has shown that entries help when
 |---|---|---|
 | The tasks were written by someone who knows the vocabulary (I read the glossary first) | Tasks come from dated events, not from entries. Tags were fixed before the runs. Controls include one where the glossary could mislead (X4). A case where a word has one sense only is among the chosen tasks, outside the count. Two platform agents who did not write them confirmed them. The 7 reasoned tasks were drawn at random with a stated seed and written by someone who did not write the glossary | The 9 stated tasks still lean towards words we had already noticed. The 3 chosen tasks were picked for a purpose, which is why they are reported apart |
 | Two identical arms differ by chance | A′ is read against A before anything else (step 0) | One repeat gives one sample of the noise, not its range |
-| A poor C can mean the entry did not help, or was never opened | C* hands the entries over | The distractors are chosen by nearness of name, which is a rule of ours |
+| A poor C can mean the entry did not help, or was never opened | C* hands the entries over | The distractors are chosen by the share of words two entries have in common, which is a rule of ours |
 | Entries were written because of the same events the tasks use | Tasks are tagged stated or reasoned, and step 5 reads them apart | This is the largest weakness. 9 of the 16 are stated |
 | A newer model may not need the vocabulary | The plain arm A is always run. The result holds for one named model. A new model makes it stale and the test is run again | The result will age |
 | The judge shares the vocabulary's taste | Code judges. The sheet accepts plain wordings where the meaning is right. The reader for CH2 is another maker's model and never sees the vocabulary | For N1 to N3 the expected name *is* the house name. Those three measure agreement with the house, and nothing more |
@@ -346,7 +415,7 @@ A run is invalid only for a fault in the setup: a wrong arm text, a tool that br
 
 ## 8. Cost, and the smallest honest version
 
-These are estimates from text length, not measurements.
+These are estimates from text length, not measurements. **The cost range in this section is not to be quoted.** It assumes pages of about 3,500 tokens, and the pages as written average about 830. The 23 trial runs measure the tokens before any figure is relied on.
 
 | Arm | Tokens read per run | Why |
 |---|---|---|
@@ -366,6 +435,8 @@ At 69 runs per arm (23 tasks × 3), and 48 for A′, that is 69 × (3,500 + 12,0
 The real cost is people's attention: confirming 23 sheets (done), writing arm D's entries, and scoring 24 replies.
 
 **On-demand may already be cheaper: to be measured again.** With 64 entries and pages of 3,000 tokens, C was estimated to read about as much as B, because each look-up is another turn. With 57 entries the two are still level in the table above, but the pages as written are much shorter, and it is the page that C reads again. The gap grows with size. At 64 plus 222 proposed entries, the whole file was put at about 40,000 tokens on every run (to be measured again from the 57), while a look-up stays about where it is.
+
+This changes how a result would be read, and not H2, which is about accuracy only. If arm C reads about half of what arm B reads, choosing on demand is cheaper today as well as later. One risk grows with it: a C that reads less may also find less, which is what C\* is there to show.
 
 **Which model first.** The one the platform agents run on, since most of these tasks are theirs. The same test on the phase agents' model is a second scope with its own result.
 
