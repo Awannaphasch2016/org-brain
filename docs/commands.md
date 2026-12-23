@@ -88,7 +88,7 @@ What this does not do: it does not contain a key. The session's connection to Do
 
 - A command that is given a key can write it to a file, or print it in another form: reversed, encoded, or fewer than eight characters at a time.
 - The hook reads a command's text. It does not see a host built from pieces, a host held in a variable, or a request whose address is kept in a file (`curl -K`).
-- `lib/keys.mjs` exports no function that returns a value, but any program on the machine can still ask Doppler the way that file does. The hook refuses the one-line form only.
+- `lib/keys.mjs` exports no function that returns a value, but `loadOwnKeys` writes the values into the environment object it is given, so a script file that calls it and prints that object shows them. Any program on the machine can also ask Doppler the way that file does (a script in Node or Python). The hook refuses the one-line form only.
 - "Its own account key" rests on the name the session joined the agent bus under.
 
 `keys run` and `keys has` do not check the caller's account key against the platform's database, since they do not touch it.

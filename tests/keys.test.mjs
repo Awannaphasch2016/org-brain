@@ -93,6 +93,9 @@ test("the start of a key, a key wrapped over lines, and the password of a databa
   assert.equal(await run([url], `console.log(new URL(process.env.${url}).password)`), `[${url}]\n`);
   const parsed = await run([url], `const u = new URL(process.env.${url}); console.log(JSON.stringify({ host: u.host, user: u.username, password: u.password }))`);
   assert.equal(parsed, `{"host":"host","user":"writer","password":"[${url}]"}\n`);
+  // A password given after the "?" is replaced by itself too.
+  const out = replacer(new Map([["DB", "postgres://host/db?user=x&password=query-pw-98765&sslmode=require"]]));
+  assert.equal(out.write("pw is query-pw-98765, mode require") + out.end(), "pw is [DB], mode require");
   // The address's host and the word "postgres" are not secret and stay readable.
   assert.equal(await run([url], "console.log('connecting to postgres at host')"), "connecting to postgres at host\n");
 });
