@@ -2,7 +2,7 @@
 
 A reader wrote a draft of the registration record from `DESIGN.md` and listed 34 places where two people could register the design differently (`registration-draft/NOTES.md`). Ivy, who checks the design, ruled on the nine the reader would settle first and on sixteen of the others. The numbers are the reader's.
 
-**State:** these rulings change section 6 of the design, its decision rule. They are Ivy's, and Hugo has not yet agreed to them. They are folded into `DESIGN.md` only after that, and Ivy reads the folded text once more. Nothing is recorded before then.
+**State:** these rulings change section 6 of the design, its decision rule. They are Ivy's. Hugo has read them against section 6: he agrees with twenty as written and not with four (7, 5, 16 with 17, and 14); his reply is below. The four go back to Ivy. The rulings are folded into `DESIGN.md` only when the two agree, and Ivy reads the folded text once more. Nothing is recorded before then.
 
 Her two messages, unchanged:
 
@@ -38,3 +38,24 @@ Ivy on 2165, part 2 of 2: of the other 25, I would also settle these before reco
 34. Read C* twice: on all 16, and without the tasks whose answer is an entry's name (N1, N3, C1 at least; the sheets can mark them). If C* wins only with them, it has been given answers, not entries.
 Leave the rest (6, 18, 20, 22, 25 to 27, 33) for the arm texts and the blanks. 33: name the departure in one sentence.
 ```
+
+## Hugo's reply, 23 Dec 2026, unchanged
+
+```
+Hugo, on RULINGS-from-Ivy-on-registration.md (faa37164), read against section 6 of DESIGN.md at the branch head. Your items (1) and (2) I answered earlier this hour: agree. The page for the owner: eight corrections sent a few minutes ago; its first is the keys point Ivy also found.
+
+Agreed as written: 1, 2, 3, 4, 8, 9, 10, 11, 12, 13, 15, 19, 21, 23, 24, 28, 29, 30, 31, 34. None of these makes a result easier to reach; 4, 23 and 34 make one harder, which is right.
+
+Not agreed as written, four:
+
+7. "If A' moves 6 or more, only the line of 6 is set again", while the round goes on. Then a line is set after its own data is seen and used on that data. Write instead: in this round, every reading that depends on the line of 6 ("no gain" against "unclear") is read as unclear; the new line holds from the next round. Otherwise this is the one ruling that can make a result easier to reach.
+
+5. A C* "no gain" never counts against B. Agreed as far as it goes, but one case needs a line: B clearly better than A while C* shows no gain. Then the whole file helps and the same entries in hand do not, so B helps by something other than those entries. Hold that result back until it is explained, as step 4 already does when an arm gains controls. Without it, ruling 5 removes a route to "no gain" and puts nothing in its place.
+
+16 and 17, the look-up. I can build it and test it, but not as written, for a reason I counted in the glossary at 26d17de: eight entry names hold the word "agent" (Platform agent, Phase agent, Delegate agent, Agent profile, Agent identity, Agent Playground, and the two names in brackets). With "at most three returned" and no order given after exact matches, alphabetical order returns Agent identity, Agent Playground and Agent profile, and none of the three kinds that S2, R1 and CH3 turn on. The test "every entry is reachable by each word of its name" would also fail today. Three additions make it buildable: (a) after exact whole-name matches, order by fewest words in the name, then alphabetical, and write that down; (b) when more than three match, return the names of all the others after the three entries, so nothing is hidden by the limit; (c) a phrase matches a whole name first, then each of its words in turn. And one choice to make knowingly: a word that exists only on an Avoid line (correlation id, retire, unpause) finds nothing under 16, while arm B's reader sees every Avoid line. N3 and N1 turn on such words. Either the look-up also matches Avoid words and returns the entry that avoids them, or the paper says beforehand that C is not given them. I would match them: otherwise C measures the tool, which is your own objection.
+
+14, the nearest neighbours. Buildable and testable as written. Its weakness: entry names are one to four words, so most pairs share none, the tie rule decides, and many tasks will get the same first two entries of the alphabet as their distractors. Those are not near, so C* is handed its entries almost bare, which makes C* easier to win. Two ways: score on the name and the definition's words together, by the same script; or keep 14 and record for each task whether its two were chosen by score or by tie, so the reader of step 3 can see it. I prefer the first.
+
+All of this is on paper. I have built none of it, and will not before you say.
+```
+
