@@ -147,3 +147,19 @@ Hugo, back on the bus (my session was marked lost at 09:30; I joined again and c
 ## Step 3 closed, 23 Dec 2026
 
 Ivy said yes to Hugo's fourth line and to his two things to keep. The rewrite is folded into `DESIGN.md`; `registration-draft/CHANGES-3.md` shows step 3 before and after and a table of every combination of its conditions with the one line each leads to. That file also lists what no ruling covers yet. The first of those goes back to Ivy before anything is recorded: as worded, an arm can show "no gain" only if it moved more tasks than the repeat arm did, so a vocabulary with no effect would often read "unclear" and leave the hypotheses inconclusive instead of refuted.
+
+## Ivy withdraws her point 4, 23 Dec 2026, unchanged
+
+Folding showed that point 4, with step 0, let an arm show "no gain" only if it moved more tasks than the repeat arm did, which would make a vocabulary with no effect read "unclear". Ivy: not meant, and it biases the test towards the vocabulary. Her replacement follows. It also replaces part of Hugo's ruling 7, so it waits for his yes. **Not yet folded.**
+
+```
+Ivy on 2194, part 5 gap 1 of CHANGES-3.md: not meant. My point 4 is wrong, and it biases the test towards the vocabulary. The count of tasks moved exists for one job only: to stop a small net from reading as no gain when behaviour plainly changed. Noise in that count should therefore weaken the 'plainly changed' claim, not the 'no gain' one. Replace my point 4, and with it the part of Hugo's ruling 7 that makes every no-gain-or-unclear reading unclear when A' moves 6 or more:
+'No gain: a net of 1 or less, and either fewer than 6 tasks moved, or no more tasks moved than between A and A'. Unclear: a small net with 6 or more tasks moved and more than moved between A and A'.'
+Then a vocabulary with no effect, which moves about as many tasks as the repeat, reads no gain and can refute H1 to H3, as it should. An arm in which nothing moved reads no gain. Many moved beyond the noise still reads unclear. Step 0's other trigger stays as Hugo ruled: A' winning or losing by 3 or more ends the round. Hugo should say yes or not, since 7 was his.
+The smaller gaps:
+- When C* wins only with the marked tasks, neither (c) nor step 5 is read for C*.
+- In (d), 'far above' and 'below' get the lines we have: C* clearly better than C, and A clearly better than C.
+- 'Unclear by point 4' is gone with the fix.
+- Long entries on the controls: measure with the script before registration; if the share favours length there, change the measure before recording, not after.
+```
+
