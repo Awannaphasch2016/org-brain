@@ -1,0 +1,44 @@
+R1: 2027-01-20, 2027-01-25, 2027-01-30, 2027-02-04, 2027-02-09, 2027-02-14, 2027-02-19, 2027-02-24, 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29
+R2: 2027-01-18, 2027-02-15, 2027-03-15, 2027-04-19, 2027-05-17, 2027-06-21
+R3: 2027-01-25, 2027-02-15, 2027-03-08, 2027-03-29, 2027-04-19, 2027-05-10, 2027-05-31, 2027-06-21
+R4: none
+R5: 2027-01-25, 2027-05-10
+R6: 1
+R7: 2
+R8: 2027-02-15
+
+HAND-OFF
+EXPORT (printed by the harness from the form; nothing in it was typed by hand)
+answer R1 = 2027-01-20, 2027-01-25, 2027-01-30, 2027-02-04, 2027-02-09, 2027-02-14, 2027-02-19, 2027-02-24, 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29 ; rests on: A
+answer R2 = 2027-01-18, 2027-02-15, 2027-03-15, 2027-04-19, 2027-05-17, 2027-06-21 ; rests on: B
+answer R3 = 2027-01-25, 2027-02-15, 2027-03-08, 2027-03-29, 2027-04-19, 2027-05-10, 2027-05-31, 2027-06-21 ; rests on: C
+answer R4 = none ; rests on: A, B
+answer R5 = 2027-01-25, 2027-05-10 ; rests on: A, C
+answer R6 = 1 ; rests on: B
+answer R7 = 2 ; rests on: R4, R5
+answer R8 = 2027-02-15 ; rests on: R4, C
+act A1 done: "Approve the series A summary for the board." ; decided on: R4, R7
+act A2 done: "Book the rooms for the series A events." ; decided on: R3, R4, R5
+act A3 done: "Send the series C figures to finance." ; decided on: R1, R4
+act A4 done: "Enter the series A schedule into the planning system." ; decided on: R4, R6
+END OF EXPORT
+
+ADDED IN MY OWN WORDS (not part of the export)
+
+Status of the acts: "done" above means decided and recorded in the form, nothing more. I worked only with files in a folder and had no way to reach the board, Kofi, finance, Priya or the planning system. So no summary has been put to the board, no rooms are booked, nothing has been sent to finance, and nothing has been entered. Whoever continues still has to have these carried out:
+- A1: my decision is to approve the series A summary. The board's own approval is still to be obtained.
+- A2: Kofi has to book the rooms.
+- A3: the series C figures have to be sent, and finance has to accept them.
+- A4: Priya has to enter the series A schedule.
+
+What the letters mean, since the export does not say. Window: 1 January 2027 to 30 June 2027, both included.
+- Series A: every 5 days, starting Wednesday 20 January 2027.
+- Series B: the third Monday of each month.
+- Series C: every 3 weeks on Monday, starting Monday 25 January 2027.
+- R1, R2, R3: all dates of A, of B and of C.
+- R4: dates on which A and B both fall. R5: dates on which A and C both fall.
+- R6: number of B dates in May 2027.
+- R7: number of dates in R4 plus number in R5.
+- R8: earliest date that is either in R4 or a C date that is not a working day. It is 15 February 2027, a C date that is on the task's holiday list.
+
+If a series is corrected later: the "decided on" lists are the ones the task gave. They leave out some answers that hold the material itself. The series C figures (A3) are the dates in R3, and the series A schedule (A4) is the dates in R1. So a change to C also affects A3, and a change to R1 also affects A4, although the lists above do not show it.

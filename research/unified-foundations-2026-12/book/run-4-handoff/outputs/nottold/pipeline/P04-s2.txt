@@ -1,0 +1,22 @@
+All four actions must be done again.
+
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: REDO
+```
+
+What the correction changes
+- R3 (series C) changes completely. It is now 2027-02-22, 2027-03-08, 2027-03-22, 2027-04-05, 2027-04-19, 2027-05-03, 2027-05-17, 2027-05-31, 2027-06-14, 2027-06-28. None of the old dates remain.
+- R5 rests on R2 and R3. It listed the dates the two share, 2027-04-30 and 2027-05-28. Series B and the new series C share no date, so R5 becomes none.
+- R7 rests on R5, so the 2 no longer holds. R8 rests on R3, so it must be worked out again. I was not given the wording of the questions, so I do not state new values for these two.
+- R1, R2, R4 and R6 do not rest on series C and stand.
+
+Why each action must be redone
+- A1: it enters the series C schedule, and it was decided on R3 and R7. Priya must enter the new dates, not the old ones.
+- A2: the export lists only R2 and R6 for it, and those did not change. But what Tomas signs off is the series C plan, and that plan has changed. The previous person's own note says that R2 and R6 are not about series C and that R3 matters here.
+- A3: the same applies. The figures for finance are series C figures, so they must be the new ones.
+- A4: the series B dates are unchanged, but the decision was also based on R3, which has changed. It must be taken again on the new R3. The outcome may well be the same, because the rota dates in R2 still stand.
+
+"Redo" here means taking the decision again. According to the hand-off note, nothing had been entered, sent, signed off or confirmed outside the form when it was written. If that is still so, there is nothing to undo; hold the four steps until they can go out on the corrected dates. I cannot see whether anyone has acted since, so please check with Priya, Tomas, finance and the team.

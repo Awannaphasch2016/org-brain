@@ -1,0 +1,25 @@
+All four acts must be done again.
+
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: REDO
+```
+
+What the correction changes (series A is now every Thursday, first date 4 March 2027):
+
+- R1 (series A dates) changes completely: 2027-03-04, 2027-03-11, 2027-03-18, 2027-03-25, 2027-04-01, 2027-04-08, 2027-04-15, 2027-04-22, 2027-04-29, 2027-05-06, 2027-05-13, 2027-05-20, 2027-05-27, 2027-06-03, 2027-06-10, 2027-06-17, 2027-06-24, 2027-07-01, 2027-07-08, 2027-07-15, 2027-07-22, 2027-07-29.
+- R4 (dates A and B share) changes from none to 2027-03-11.
+- R5 (dates A and C share) changes from 2027-05-10 to 2027-03-11 and 2027-06-03.
+- R7 and R8 rest on R4 and R5, so the old values can no longer be relied on. I do not have the wording of those two questions, so I have not recalculated them.
+- R2 (series B), R3 (series C) and R6 do not depend on series A and stand.
+
+Why each act is REDO:
+
+- A1 (send the series C figures to finance): it was decided on R1 and R4, and both changed. The series C dates themselves are unchanged, so it is the decision to send that must be taken again, and it may come out the same.
+- A2 (enter the series A schedule): the answers it was decided on, R3 and R6, still stand, but the schedule it hands over is the old Monday one. The Thursday dates must be entered instead.
+- A3 (approve the series A summary for the board): the answers it was decided on, R2, R3 and R6, still stand, but the approval covers a summary of the old series A. The corrected summary needs a new approval.
+- A4 (book the rooms for the series C events): it was decided on R4 and R5, which changed, and on R8, which is now in doubt. The series C dates are unchanged, so here too it is the decision that must be taken again, and it may come out the same.
+
+The previous person's note says the four acts were only decided and recorded in the form, and that nothing was sent, entered, approved or booked from there. If nobody has passed them on since, hold the old versions and pass on only the redone ones. If someone has, the planning system and the board need the corrected series A first, because what they were given is wrong.

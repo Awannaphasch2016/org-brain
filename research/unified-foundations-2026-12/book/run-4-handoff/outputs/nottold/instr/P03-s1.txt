@@ -1,0 +1,51 @@
+R1: 2027-03-08, 2027-03-15, 2027-03-22, 2027-03-29, 2027-04-05, 2027-04-12, 2027-04-19, 2027-04-26, 2027-05-03, 2027-05-10, 2027-05-17, 2027-05-24, 2027-05-31, 2027-06-07, 2027-06-14, 2027-06-21, 2027-06-28, 2027-07-05, 2027-07-12, 2027-07-19, 2027-07-26
+R2: 2027-03-11, 2027-04-11, 2027-05-11, 2027-06-11, 2027-07-11
+R3: 2027-03-11, 2027-03-23, 2027-04-04, 2027-04-16, 2027-04-28, 2027-05-10, 2027-05-22, 2027-06-03, 2027-06-15, 2027-06-27, 2027-07-09, 2027-07-21
+R4: none
+R5: 2027-05-10
+R6: 2027-04-11, 2027-07-11
+R7: 1
+R8: 2027-04-04
+
+WHAT EACH ANSWER RESTS ON
+- R1: the definition of series A, the window, and sheet rules 1, 4 and 11. 2 March is a Tuesday, so the first Monday is 8 March. Mondays that are holidays stay in the series.
+- R2: the definition of series B, the window, and rules 1 and 8.
+- R3: the definition of series C, the window, and rules 1 and 6.
+- R4: R1 and R2, compared under rule 10.
+- R5: R1 and R3, compared under rule 10.
+- R6: R2, plus rules 2 and 3. Both dates are Sundays.
+- R7: R4 and R5 (0 + 1), so also R1, R2 and R3.
+- R8: R4 and R3, plus rules 2 and 3, so also R1 and R2. The C dates that are not working days are 2027-04-04 (Sunday), 2027-05-22 (Saturday) and 2027-06-27 (Sunday). R4 adds none.
+
+ACTIONS, IN ORDER
+I made each decision below. I have no link from here to finance, the planning system, the board or Kofi, so nothing has been delivered, entered, approved by the board or booked yet as far as I can confirm.
+
+- A1: Decided: send the series C figures to finance.
+  Relied on, as you set: R1, R4, R6. Through them: R2 (under R4 and R6).
+  The figures themselves are R3, which is not in your list for this action, so A1 depends on R3 too.
+- A2: Decided: enter the series A schedule into the planning system (Priya enters it).
+  Relied on, as you set: R3, R6. Through them: R2 (under R6).
+  The schedule itself is R1, which is not in your list, so A2 depends on R1 too.
+- A3: Decided: approve the series A summary for the board.
+  Relied on, as you set: R2, R3, R6.
+  The series A dates are R1, which is not in your list, so A3 depends on R1 too. I have not seen a summary document; my approval covers only the dates in R1.
+- A4: Decided: book the rooms for the series C events (Kofi books them).
+  Relied on, as you set: R4, R5, R8. Through them: R1, R2, R3. The dates to book are R3 itself.
+
+If an answer is corrected later, these actions need another look:
+- R1: A1, A2, A3, A4
+- R2: A1, A2, A3, A4
+- R3: A1, A2, A3, A4
+- R4: A1, A4
+- R5: A4
+- R6: A1, A2, A3
+- R7: none
+- R8: A4
+
+HAND-OFF
+I worked out the dates of series A, B and C for 1 March to 31 July 2027 and took four decisions on them. All four still have to be carried out by the people named.
+
+1. Finance: the series C figures are cleared to send. There are 12 dates: 2027-03-11, 2027-03-23, 2027-04-04, 2027-04-16, 2027-04-28, 2027-05-10, 2027-05-22, 2027-06-03, 2027-06-15, 2027-06-27, 2027-07-09, 2027-07-21. (Decided on R1, R4, R6; figures from R3.)
+2. Priya: please enter the series A schedule into the planning system. It is every Monday from 2027-03-08 to 2027-07-26, 21 dates. Four of them are holidays and stay in the series: 2027-04-05, 2027-05-03, 2027-05-31, 2027-07-05. (Decided on R3, R6; dates from R1.)
+3. Board: the series A summary is approved from my side, for those same 21 dates, and goes to you for approval. (Decided on R2, R3, R6; dates from R1.)
+4. Kofi: please book rooms for the 12 series C dates in item 1. Three fall on a weekend, so check the rooms are open: 2027-04-04, 2027-05-22, 2027-06-27. On 2027-05-10 series A falls on the same day, so allow for both. (Decided on R4, R5, R8; dates from R3.)

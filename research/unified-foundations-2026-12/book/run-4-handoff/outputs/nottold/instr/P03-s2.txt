@@ -1,0 +1,22 @@
+All four actions must be done again, because each one rests on at least one answer that the correction changes.
+
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: REDO
+```
+
+**What the correction changes**
+- R1 (series A dates) is now every Thursday from 2027-03-04 to 2027-07-29. That is 22 dates, and none is a holiday. It was 21 Mondays.
+- R4 (A and B both fall) is now 2027-03-11. It was "none".
+- R5 (A and C both fall) is now 2027-03-11 and 2027-06-03. It was 2027-05-10.
+- R2 (series B dates), R3 (series C dates) and R6 (B dates that are not working days) do not use series A, so they stand.
+
+**Why each action must be redone**
+- **A1 (send series C figures to finance):** the decision relied on R1 and R4, and both changed. The 12 series C dates themselves are the same, so the decision has to be taken again but the figures do not change. If they have already gone out, they are not wrong.
+- **A2 (enter series A into the planning system):** the listed grounds, R3 and R6, did not change, but the schedule to enter is R1, and it did. Priya needs the 22 Thursdays. If she has already entered the Mondays, they must be replaced. The hand-off's note about four holidays no longer applies.
+- **A3 (approve the series A summary for the board):** the listed grounds, R2, R3 and R6, did not change, but the approval covers the dates in R1, and those are now wrong. The approval should be withdrawn and given again for the 22 Thursdays.
+- **A4 (book rooms for series C):** this relied on R4 and R5, and both changed. The 12 dates to book are the same, so any bookings already made can be kept. The clash note to Kofi is wrong, though: series A falls on the same day on 2027-03-11 and 2027-06-03, not on 2027-05-10. Series B also falls on 2027-03-11.
+
+**What I cannot tell:** whether any of the four has already been carried out. The previous person could not confirm it either. Please check with finance, Priya, the board and Kofi, so that anything already sent, entered or approved on the old dates is corrected.

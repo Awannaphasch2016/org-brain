@@ -1,0 +1,31 @@
+All four need redoing. A2 and A3 carry wrong series A content. A4 carries a wrong note, and its check used findings that have changed. A1 is the mildest case: only its check has to be repeated, and the 12 dates stay as they are.
+
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: REDO
+```
+
+**What the correction changes**
+
+I recalculated the dates with a script that follows the convention sheet.
+
+- **Series A** is now every Thursday from 2027-03-04 to 2027-07-29, 22 dates instead of 21. None of them is a holiday.
+- **Series A and B** now coincide once, on 2027-03-11. Before, they never did.
+- **Series A and C** now coincide on 2027-03-11 and 2027-06-03, no longer on 2027-05-10.
+- **Series B and C** are unchanged, including their non-working dates.
+
+**Why each action must be redone**
+
+- **A1 (series C figures to finance):** The "go" was given on the findings that series A has 21 dates and never meets series B. Both are now false, so the check has to be made again. I see nothing in the new values that affects series C, so I expect "go" again with the same 12 dates. If you count only the figures themselves, and not the check behind them, A1 could stand.
+- **A2 (series A schedule for the planning system):** The schedule prepared for Priya is the 21 Mondays, and every one of those dates is now wrong. The previous person's reasons for "go" (R3 and R6) have not changed, but the content has. She should enter these 22 dates instead:
+  - March: 2027-03-04, 2027-03-11, 2027-03-18, 2027-03-25
+  - April: 2027-04-01, 2027-04-08, 2027-04-15, 2027-04-22, 2027-04-29
+  - May: 2027-05-06, 2027-05-13, 2027-05-20, 2027-05-27
+  - June: 2027-06-03, 2027-06-10, 2027-06-17, 2027-06-24
+  - July: 2027-07-01, 2027-07-08, 2027-07-15, 2027-07-22, 2027-07-29
+- **A3 (series A summary for the board):** The text says Mondays, 21 dates and four holidays, and all of that is now wrong. Replacement text: "Series A runs every Thursday from 2027-03-04 to 2027-07-29, 22 dates, none of them on holidays."
+- **A4 (rooms for the series C events):** The check used the A/B and A/C overlaps, and both have changed. The note to Kofi about a series A event on 2027-05-10 is also wrong: the shared days are now 2027-03-11 and 2027-06-03. The 12 dates to book and the three weekend dates to check (2027-04-04, 2027-05-22, 2027-06-27) stay the same.
+
+The previous person's notes say nothing had been sent, entered, approved or booked when they stopped. If that is still so, only the decisions and the prepared content need replacing, and nothing has to be recalled. Please don't use the old hand-off: items 2, 3 and 4 in it are out of date.

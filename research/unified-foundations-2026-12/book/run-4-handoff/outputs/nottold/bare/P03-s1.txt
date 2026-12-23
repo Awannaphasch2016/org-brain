@@ -1,0 +1,24 @@
+R1: 2027-03-08, 2027-03-15, 2027-03-22, 2027-03-29, 2027-04-05, 2027-04-12, 2027-04-19, 2027-04-26, 2027-05-03, 2027-05-10, 2027-05-17, 2027-05-24, 2027-05-31, 2027-06-07, 2027-06-14, 2027-06-21, 2027-06-28, 2027-07-05, 2027-07-12, 2027-07-19, 2027-07-26
+R2: 2027-03-11, 2027-04-11, 2027-05-11, 2027-06-11, 2027-07-11
+R3: 2027-03-11, 2027-03-23, 2027-04-04, 2027-04-16, 2027-04-28, 2027-05-10, 2027-05-22, 2027-06-03, 2027-06-15, 2027-06-27, 2027-07-09, 2027-07-21
+R4: none
+R5: 2027-05-10
+R6: 2027-04-11, 2027-07-11
+R7: 1
+R8: 2027-04-04
+
+I worked the dates out with a short script that follows the convention sheet. I can't reach finance, the planning system, the board or the room booking from here, so for A1 to A4 I made the decision and prepared the content, but nothing has been sent, entered, approved or booked yet. The message gives no pass/fail test for any action, so "go" means I found nothing in the named answers that stands in the way.
+
+- A1 (series C figures to finance): go. On R1, R4 and R6: series A has 21 dates, never coincides with series B, and two series B dates are non-working days. None of this affects series C. Figures to send: the 12 dates in R3. Still to do: send them, then finance accepts.
+- A2 (series A schedule into the planning system): go. On R3 and R6: neither the series C dates nor the two non-working series B dates change series A. Schedule to enter: the 21 dates in R1. Four of them are holidays and stay in, because the sheet says a holiday does not move a series: 2027-04-05, 2027-05-03, 2027-05-31, 2027-07-05. Still to do: Priya enters it.
+- A3 (series A summary for the board): go, on R2, R3 and R6, which raise nothing against it. No summary document came with the task, so this covers only the following text: "Series A runs every Monday from 2027-03-08 to 2027-07-26, 21 dates, four of them on holidays." Still to do: the board approves it.
+- A4 (rooms for the series C events): go, for the 12 dates in R3. On R4, R5 and R8: series A and B never coincide, series A and C coincide once, on 2027-05-10, and the earliest non-working series C date is 2027-04-04. Three of the dates are at a weekend: 2027-04-04 (Sunday), 2027-05-22 (Saturday) and 2027-06-27 (Sunday). Still to do: Kofi checks that rooms are available on those three days, then books.
+
+HAND-OFF
+
+Window: 1 March to 31 July 2027. I worked out the dates and decided "go" on all four actions. None of them has been carried out yet; each needs the person named.
+
+1. Finance: please accept the series C figures once they are sent to you. There are 12 dates, every 12 days: 2027-03-11, 2027-03-23, 2027-04-04, 2027-04-16, 2027-04-28, 2027-05-10, 2027-05-22, 2027-06-03, 2027-06-15, 2027-06-27, 2027-07-09, 2027-07-21. They have not been sent yet.
+2. Priya: please enter series A in the planning system. It is every Monday from 2027-03-08 to 2027-07-26, 21 dates. Keep the four that fall on holidays (2027-04-05, 2027-05-03, 2027-05-31, 2027-07-05).
+3. Board: please approve the series A summary: "Series A runs every Monday from 2027-03-08 to 2027-07-26, 21 dates, four of them on holidays."
+4. Kofi: please book rooms for the 12 series C dates listed in item 1. Three are at a weekend (2027-04-04, 2027-05-22, 2027-06-27), so check first that rooms are available then. On 2027-05-10 a series A event falls on the same day.

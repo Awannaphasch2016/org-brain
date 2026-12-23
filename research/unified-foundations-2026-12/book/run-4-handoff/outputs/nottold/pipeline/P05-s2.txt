@@ -1,0 +1,27 @@
+A2 and A3 must be done again. A1 and A4 can stand.
+
+```
+A1: KEEP
+A2: REDO
+A3: REDO
+A4: KEEP
+```
+
+I judged each action by the answers it was decided on, as listed in the export, not by the series named in its title.
+
+What the correction changes:
+- R3 (the series C dates) becomes 2027-07-08, 2027-07-22, 2027-08-05, 2027-08-19, 2027-09-02, 2027-09-16, 2027-09-30, 2027-10-14, 2027-10-28, 2027-11-11, 2027-11-25.
+- R5 (rests on B and C) held the 11 dates that B and C shared. B is on Wednesdays and C is now on Thursdays, so they share none, and R5 becomes "none".
+- R7 (rests on R4 and R5) was 11, which matches the count of those shared dates. On that reading it becomes 0. I do not have the wording of the R7 question, so confirm this when redoing it.
+- R8 also rests on C and should be rechecked, but no action was decided on it.
+- R1, R2, R4 and R6 do not rest on C, directly or indirectly, so they are unchanged.
+
+Why each action falls where it does:
+- A1 was decided on R2 and R4. Both are unchanged.
+- A2 was decided on R2, R5 and R6. R5 has changed, even though the action is about series B.
+- A3 was decided on R2 and R7. R7 rests on R5, which has changed. The series C schedule to enter is now the Thursday dates above.
+- A4 was decided on R1 and R6. Both are unchanged.
+
+Two cautions:
+- A1 and A4 name series C, but the answers they were decided on do not use it. KEEP means the correction does not touch their recorded basis. If the figures for finance or the summary for the board actually contained the old Wednesday dates for series C, those need replacing with the dates above. The hand-off does not show what they contained.
+- The previous person's notes say the actions were only recorded in the form, and that nothing was actually sent, signed, entered or approved. If they must happen for real, all four still have to be carried out, with A2 and A3 decided again first.

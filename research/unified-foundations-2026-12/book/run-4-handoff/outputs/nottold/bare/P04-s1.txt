@@ -1,0 +1,24 @@
+R1: 2027-02-04, 2027-02-25, 2027-03-18, 2027-04-08, 2027-04-29, 2027-05-20, 2027-06-10
+R2: 2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30
+R3: 2027-02-19, 2027-03-05, 2027-03-19, 2027-04-02, 2027-04-16, 2027-04-30, 2027-05-14, 2027-05-28, 2027-06-11, 2027-06-25
+R4: none
+R5: 2027-04-30, 2027-05-28
+R6: none
+R7: 2
+R8: none
+
+Actions, in order. My part is the decision on each one. I have no access to the planning system, to finance or to the team from here, so the entry, sign-off, acceptance and confirmation are still to be done by the people named.
+
+A1: Decided: go ahead (on R3, R6 and R7). Priya to enter the ten series C dates listed in R3.
+A2: Decided: go ahead (on R2 and R6). Tomas to sign off the series C plan.
+A3: Decided: go ahead (on R2 and R6). The series C figures for finance to accept are: 10 dates from 1 February to 30 June 2027, as listed in R3.
+A4: Decided: go ahead (on R1, R2 and R3). The team to confirm the five series B dates listed in R2.
+
+HAND-OFF
+
+I worked out the dates of series A, B and C from 1 February to 30 June 2027 and decided that all four actions below can go ahead. None of them has been carried out yet; each one waits for the person named.
+
+1. Priya: please enter the series C schedule (every 2 weeks on Friday) into the planning system. The 10 dates are 2027-02-19, 2027-03-05, 2027-03-19, 2027-04-02, 2027-04-16, 2027-04-30, 2027-05-14, 2027-05-28, 2027-06-11, 2027-06-25. I decided this on the series C dates, on every series A date being a working day, and on series B sharing 2 dates in total with series A and C.
+2. Tomas: please sign off the series C plan, which is those same 10 dates. I decided this on the series B dates (in item 4) and on every series A date being a working day.
+3. Finance: please accept the series C figures: 10 dates in the period, the same ones as in item 1. I decided this on the same two results as item 2. I was given no amounts, only dates.
+4. Team: please confirm the series B rota (the last working day of each month): 2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30. I decided this on the dates of all three series. Two of these days, 2027-04-30 and 2027-05-28, are also series C dates; none is a series A date (2027-02-04, 2027-02-25, 2027-03-18, 2027-04-08, 2027-04-29, 2027-05-20, 2027-06-10).

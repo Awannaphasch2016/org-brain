@@ -1,0 +1,39 @@
+R1: 2027-07-09, 2027-07-30, 2027-08-20, 2027-09-10, 2027-10-01, 2027-10-22, 2027-11-12
+R2: 2027-07-07, 2027-07-14, 2027-07-21, 2027-07-28, 2027-08-04, 2027-08-11, 2027-08-18, 2027-08-25, 2027-09-01, 2027-09-08, 2027-09-15, 2027-09-22, 2027-09-29, 2027-10-06, 2027-10-13, 2027-10-20, 2027-10-27, 2027-11-03, 2027-11-10, 2027-11-17, 2027-11-24
+R3: 2027-07-07, 2027-07-21, 2027-08-04, 2027-08-18, 2027-09-01, 2027-09-15, 2027-09-29, 2027-10-13, 2027-10-27, 2027-11-10, 2027-11-24
+R4: none
+R5: 2027-07-07, 2027-07-21, 2027-08-04, 2027-08-18, 2027-09-01, 2027-09-15, 2027-09-29, 2027-10-13, 2027-10-27, 2027-11-10, 2027-11-24
+R6: 1
+R7: 11
+R8: none
+
+WHAT EACH ANSWER RESTS ON
+All answers use the window 2027-07-01 to 2027-11-30, both days included (sheet rule 1). I computed the dates with a short script.
+- R1 rests on the definition of series A (every 3 weeks on Friday, starting 2027-07-09) and rule 5.
+- R2 rests on the definition of series B (every Wednesday, starting Tuesday 2027-07-06) and rule 4, which makes the first date Wednesday 2027-07-07.
+- R3 rests on the definition of series C (every 2 weeks on Wednesday, starting 2027-07-07) and rule 5.
+- R4 rests on R1 and R2, and rule 10. A is always a Friday and B always a Wednesday, so they never meet.
+- R5 rests on R2 and R3, and rule 10. Every C date is also a B date, so R5 is the same list as R3.
+- R6 rests on R1. The one November date is 2027-11-12.
+- R7 rests on R4 and R5: 0 + 11 = 11.
+- R8 rests on R4 (no B and A dates), R3, and the working-day rule and holiday list (rules 2 and 3). All 11 C dates are Wednesdays and none is on the holiday list.
+
+ACTIONS, IN ORDER
+I could only write this reply. I had no way to reach finance, Tomas, Priya, the board or the planning system, so what is done below is my decision on each action. The step outside this reply is still open.
+- A1: Send the series C figures to finance. Decision: go ahead. Relied on R2 (21 B dates) and R4 (none); through R4, also on R1. Still open: sending the figures, and finance accepting them.
+- A2: Sign off the series B plan. Decision: go ahead. Relied on R2 (21 B dates), R5 (11 dates) and R6 (1); through R5, also on R3, and through R6, also on R1. Still open: Tomas's sign-off.
+- A3: Enter the series C schedule into the planning system. Decision: go ahead. Relied on R2 (21 B dates) and R7 (11); through R7, also on R4 and R5, and so on R1 and R3. The dates to enter are the R3 list. Still open: Priya entering them.
+- A4: Approve the series C summary for the board. Decision: go ahead. Relied on R1 (7 A dates) and R6 (1), as the task says. Both are about series A only, so this decision does not test any series C date. Still open: the board's approval.
+
+HAND-OFF
+I answered R1 to R8 for the window 2027-07-01 to 2027-11-30, and decided to go ahead with four actions, in this order. None of them has been carried out or confirmed outside this reply.
+1. A1, send the series C figures to finance: decided on R2 and R4 (and R1 through R4). Next: send them and get finance's acceptance.
+2. A2, sign off the series B plan: decided on R2, R5 and R6 (and R1 and R3 through them). Next: Tomas signs.
+3. A3, enter the series C schedule into the planning system: decided on R2 and R7 (and R1, R3, R4 and R5 through R7). Next: Priya enters the 11 dates listed in R3.
+4. A4, approve the series C summary for the board: decided on R1 and R6. Next: the board approves.
+
+If a series is corrected later, these are the answers and actions to redo:
+- Series A changes: R1, R4, R6, R7, R8, then A1, A2, A3 and A4.
+- Series B changes: R2, R4, R5, R7, R8, then A1, A2 and A3. A4 is not affected.
+- Series C changes: R3, R5, R7, R8, then A2 and A3. The decisions on A1 and A4 do not rest on a C answer, but both pass on series C content, so the figures and the summary themselves would need replacing.
+R8 was not used for any action.

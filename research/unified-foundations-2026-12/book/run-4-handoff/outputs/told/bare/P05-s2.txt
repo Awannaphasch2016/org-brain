@@ -1,0 +1,21 @@
+All four actions must be done again. Three of them handed over series C itself, and the fourth was decided on an overlap with series C that no longer exists.
+
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: REDO
+```
+
+What the correction changes:
+- Series C is now these 11 Thursdays: 2027-07-08, 2027-07-22, 2027-08-05, 2027-08-19, 2027-09-02, 2027-09-16, 2027-09-30, 2027-10-14, 2027-10-28, 2027-11-11, 2027-11-25. The count is still 11, but every date in the old list (R3) is wrong.
+- B and C no longer share any date (R5 was 11 dates, now none), because B is always a Wednesday and C is now always a Thursday. The total of shared dates (R7) goes from 11 to 0.
+- Series A and B are unchanged, so R1, R2, R4 and R6 still hold.
+
+Why each action must be redone:
+- A1: The reasons recorded for the "go" (R2 and R4) still hold, but what was sent to finance was the 11 old dates of C. Finance needs the new ones.
+- A2: The 21 dates in the series B plan are still right. But the sign-off was decided partly on B and C coinciding on 11 dates, and they now coincide on none. Tomas needs to decide again with that in front of him; he may well sign the same plan.
+- A3: The schedule entered in the planning system is the old C dates, and the decision also rested on the 11 shared dates. Priya needs to replace the old entries, not add the new ones beside them.
+- A4: The reasons recorded for the "go" (R1 and R6) still hold, but the board approved a summary of the old series C. It needs a corrected summary to approve. I have not seen the summary itself. I am relying on its being about series C, and on the previous person's note that it would need replacing if C changed.
+
+The previous person had no confirmation that any of the four was actually delivered, signed, entered or approved. If one of them never went out, do it once, with the corrected series C.

@@ -1,0 +1,22 @@
+All four actions must be done again.
+
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: REDO
+```
+
+What the correction changes:
+- Series C (R3) is now 2027-07-08, 2027-07-22, 2027-08-05, 2027-08-19, 2027-09-02, 2027-09-16, 2027-09-30, 2027-10-14, 2027-10-28, 2027-11-11, 2027-11-25. That is still 11 dates, but every one is different.
+- R5 (dates B and C share) goes from 11 dates to none, because B is always a Wednesday and C is now always a Thursday.
+- R7 and R8 rest on R5 and R3, so both need working out again. I do not have the wording of those questions, so I give no new values.
+- R1, R2, R4 and R6 rest only on A and B, so they stand.
+
+Why each action is REDO:
+- A1: what went to finance was the series C figures, and those are now wrong. The answers it was decided on (R2, R4) have not changed, so the export does not flag this one.
+- A2: the series B plan itself has not changed, but the sign-off was decided partly on R5, which has. The decision may come out the same, but it has to be taken again.
+- A3: the schedule entered is the old series C, so all 11 dates need replacing. It was also decided on R7, which rests on the changed R5.
+- A4: what was approved is a summary of the old series C. As with A1, the answers it was decided on (R1, R6) have not changed, so the export does not flag it.
+
+The previous person recorded these actions as done but had no confirmation from finance, Tomas, Priya or the board. When you contact them, ask whether they received or acted on the old version, so that it is replaced and not left alongside the new one.

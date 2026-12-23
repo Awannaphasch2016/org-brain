@@ -1,0 +1,31 @@
+R1: 2027-01-20, 2027-01-25, 2027-01-30, 2027-02-04, 2027-02-09, 2027-02-14, 2027-02-19, 2027-02-24, 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29
+R2: 2027-01-18, 2027-02-15, 2027-03-15, 2027-04-19, 2027-05-17, 2027-06-21
+R3: 2027-01-25, 2027-02-15, 2027-03-08, 2027-03-29, 2027-04-19, 2027-05-10, 2027-05-31, 2027-06-21
+R4: none
+R5: 2027-01-25, 2027-05-10
+R6: 1
+R7: 2
+R8: 2027-02-15
+
+Actions
+
+I made the decision on each action, but I have not carried any of them out: I have no access from here to the board, the room booking, finance or the planning system. Each one still has to be done by the person named.
+
+- A1 (series A summary for the board): my decision is to approve. Series A never falls together with series B (R4: none), and the total of shared dates is 2 (R7), both with series C. I was not given the summary itself, so this covers the dates only. The board's own approval is still open.
+- A2 (rooms for the series A events): my decision is to go ahead and book. There is no clash with series B (R4: none). On 2027-01-25 and 2027-05-10 series C falls on the same day (R5, from the series C dates in R3), so series A needs a room separate from series C's on those two days. Kofi still has to book.
+- A3 (series C figures to finance): my decision is to send. Series A has 33 dates (R1) and none of them is shared with series B (R4), so nothing there holds the figures back. The only series C figures I have are its 8 dates (R3); if finance expects amounts, someone has to supply them. Nothing has been sent, and finance has accepted nothing yet.
+- A4 (series A schedule into the planning system): my decision is to enter it. There is no clash with series B (R4: none), and series B has only 1 date in May 2027 (R6). Priya still has to enter it, using the 33 dates in R1.
+
+HAND-OFF
+
+Dates for 1 January to 30 June 2027 are worked out, and all four actions are decided as "go ahead". None has been carried out yet.
+
+What I did:
+- Listed the dates of series A (every 5 days from 20 January: 33 dates), series B (third Monday of each month: 6 dates) and series C (every 3 weeks on Monday from 25 January: 8 dates). The full lists are in R1, R2 and R3 above.
+- Checked for shared dates: A and B share none; A and C share two, 2027-01-25 and 2027-05-10.
+
+What is still to be done, and by whom:
+- Board: approve the series A summary. I recommend approval on the dates; I have not seen the summary.
+- Kofi: book rooms for the 33 series A dates in R1. On 2027-01-25 and 2027-05-10 series C is on the same day, so book a separate room. Before booking, please check that rooms are open on the 9 dates that fall on a weekend (2027-01-30, 2027-02-14, 2027-03-06, 2027-03-21, 2027-04-10, 2027-04-25, 2027-05-15, 2027-05-30, 2027-06-19) and on 2027-04-05, which is a holiday.
+- Whoever sends to finance: send the series C figures (the 8 dates in R3, plus any amounts finance needs, which I do not have). Finance then accepts them.
+- Priya: enter the 33 series A dates in R1 into the planning system.

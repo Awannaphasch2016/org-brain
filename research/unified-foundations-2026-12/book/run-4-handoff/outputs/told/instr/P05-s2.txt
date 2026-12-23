@@ -1,0 +1,23 @@
+```
+A1: KEEP
+A2: REDO
+A3: REDO
+A4: KEEP
+```
+
+I judged each action by the answers its decision relied on, not by the series named in its title.
+
+What the correction changes:
+- R3 (series C dates) is now 2027-07-08, 2027-07-22, 2027-08-05, 2027-08-19, 2027-09-02, 2027-09-16, 2027-09-30, 2027-10-14, 2027-10-28, 2027-11-11, 2027-11-25. That is still 11 dates, but every one is different.
+- R5 (dates B and C share) goes from 11 dates to none, because B is always a Wednesday and C is now always a Thursday.
+- R7 (R4 count plus R5 count) goes from 11 to 0.
+- R8 also has to be redone, because 2027-11-25 is on the holiday list. No action used R8.
+- R1, R2, R4 and R6 do not use series C, so they are unchanged.
+
+Why each action falls where it does:
+- A1 (send the series C figures to finance) relied on R2 and R4, and through R4 on R1. None of these changed, so the decision stands.
+- A2 (sign off the series B plan) relied on R5, which changed from 11 dates to none. The decision must be made again before Tomas signs.
+- A3 (enter the series C schedule) relied on R7, which changed from 11 to 0, and the R3 dates to be entered are all wrong now. The decision must be made again, and Priya should not enter the old list. If she already has, those entries need replacing.
+- A4 (approve the series C summary for the board) relied on R1 and R6. Neither changed, so the decision stands.
+
+One caution on A1 and A4: KEEP covers the decision to go ahead, not any series C dates in the material itself. The notes say nothing had been sent or approved outside the previous reply, and I have not seen the figures or the summary. If either one contains the old Wednesday dates, or counts based on them, put in the corrected ones before it goes out.

@@ -1,0 +1,32 @@
+R1: 2027-07-09, 2027-07-30, 2027-08-20, 2027-09-10, 2027-10-01, 2027-10-22, 2027-11-12
+R2: 2027-07-07, 2027-07-14, 2027-07-21, 2027-07-28, 2027-08-04, 2027-08-11, 2027-08-18, 2027-08-25, 2027-09-01, 2027-09-08, 2027-09-15, 2027-09-22, 2027-09-29, 2027-10-06, 2027-10-13, 2027-10-20, 2027-10-27, 2027-11-03, 2027-11-10, 2027-11-17, 2027-11-24
+R3: 2027-07-07, 2027-07-21, 2027-08-04, 2027-08-18, 2027-09-01, 2027-09-15, 2027-09-29, 2027-10-13, 2027-10-27, 2027-11-10, 2027-11-24
+R4: none
+R5: 2027-07-07, 2027-07-21, 2027-08-04, 2027-08-18, 2027-09-01, 2027-09-15, 2027-09-29, 2027-10-13, 2027-10-27, 2027-11-10, 2027-11-24
+R6: 1
+R7: 11
+R8: none
+
+I have made the decision on each of the four actions, but none of them has been carried out. From here I can only write this reply: I have no channel to finance, Tomas, Priya or the board, and no access to the planning system.
+
+A1: Decision: go, send the series C figures to finance. R2 gives 21 dates for B, and R4 shows B and A never fall together, so nothing there holds it back. Figures to send: series C has 11 dates in the window, those listed in R3. Not sent; finance has not accepted anything yet.
+A2: Decision: go, the series B plan is ready to sign off. It has 21 dates (R2), 11 of them shared with C (R5), and A has one date in November (R6). Not signed off; that is for Tomas.
+A3: Decision: go, enter the series C schedule. R7 is 11, all from B with C, which matches the 11 dates of C: every C date is also one of the B dates in R2. Not entered; Priya needs to enter the 11 dates in R3.
+A4: Decision: go, put the series C summary to the board. A has 7 dates (R1), one of them in November (R6). Not approved; that is for the board.
+
+The message names the answers each decision rests on but gives no pass mark for them. I read "go" as: the answers are complete and nothing in them speaks against the step. Note also that A1 and A4 rest on answers that say nothing about series C itself; the C dates come from R3.
+
+HAND-OFF
+
+Window: 1 July to 30 November 2027.
+
+Done:
+- Worked out the dates of series A (every 3 weeks on Friday from 9 July: 7 dates), series B (every Wednesday from 7 July: 21 dates) and series C (every 2 weeks on Wednesday from 7 July: 11 dates), with a short script that follows the convention sheet.
+- Compared them: B and A never fall on the same day. Every C date is also a B date. No C date falls on a weekend or a listed holiday.
+- Decided "go" on all four actions.
+
+Not done, and who it waits for:
+- A1: the series C figures (11 dates, listed in R3 above) still have to be sent to finance, and finance has to accept them.
+- A2: Tomas still has to sign off the series B plan (21 dates, listed in R2 above).
+- A3: Priya still has to enter the series C schedule (the 11 dates in R3 above) into the planning system.
+- A4: the series C summary still has to go to the board for approval.

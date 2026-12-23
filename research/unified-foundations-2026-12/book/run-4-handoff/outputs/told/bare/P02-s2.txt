@@ -1,0 +1,15 @@
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: KEEP
+```
+
+What the correction changes: series C is now 2027-01-26, 2027-02-16, 2027-03-09, 2027-03-30, 2027-04-20, 2027-05-11, 2027-06-01 and 2027-06-22. That is still 8 dates, but none of the old ones. Series A (33 dates), series B (6 dates) and "A never falls with B" are unchanged; I recomputed all three.
+
+- A1, REDO: the approval covered two figures. "A never falls with B" still holds, but the total of shared dates (R7 = 2) does not. The questions behind R1 to R8 were not passed on, so I am reading R7 as the dates A shares with B plus the dates A shares with C. On that reading it is now 0 + 1 = 1. The summary must show the new total before it goes to the board.
+- A2, REDO: the decision rested on the old C dates and on A and C sharing 2027-01-25 and 2027-05-10. They now share only 2027-04-20. The 33 dates to book are the same, but the decision has to be made again on the new clash, and Kofi should be told about 2027-04-20, not the two old dates.
+- A3, REDO: the reasons given for it (R1 and R4) still hold, but what it cleared for finance was the 8 old C dates, and all 8 are now wrong. Clear and send the 8 new dates above instead.
+- A4, KEEP: it enters the series A dates and rests on R4 (A and B only) and R6. The previous person's notes list R6 as depending on B only, and neither A nor B has changed. Priya can still be asked to enter the 33 dates in R1.
+
+By the previous person's account, nothing has been sent, booked or entered, so nothing has to be recalled. The three REDOs mean making the decision again on the new dates before anyone acts. A4 stands as a decision, but the entry itself still has to be made.

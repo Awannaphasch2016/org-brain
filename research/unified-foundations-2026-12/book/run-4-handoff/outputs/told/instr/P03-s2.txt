@@ -1,0 +1,24 @@
+All four actions must be done again.
+
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: REDO
+```
+
+What the correction changes. Series A is now every Thursday, so its first date is Thursday 4 March 2027. I recalculated the lists for 1 March to 31 July 2027:
+- R1 (series A dates) changes completely: 22 Thursdays, 2027-03-04 to 2027-07-29, in place of the 21 Mondays.
+- R4 (dates in both A and B) changes from none to 2027-03-11.
+- R5 (dates in both A and C) changes from 2027-05-10 to 2027-03-11 and 2027-06-03.
+- R2 (series B dates), R3 (series C dates) and R6 (series B dates that are not working days) do not use series A and stay as they were.
+
+Why each action must be redone:
+- A1, series C figures to finance: the decision to send rested on R1, R4 and R6, and R1 and R4 have changed. The 12 series C dates themselves are still right, but the decision has to be taken again.
+- A2, series A schedule into the planning system: the decision rested on R3 and R6, which stand, but the schedule to be entered is the R1 list, and all 21 of its dates are now wrong. The 22 Thursdays must go in instead.
+- A3, series A summary for the board: the decision rested on R2, R3 and R6, which stand, but what was approved is the old R1 list of Mondays. The corrected list needs a new approval.
+- A4, rooms for the series C events: the decision rested on R4, R5 and R8, and R4 and R5 have changed. The 12 dates to book are still right, but the decision has to be taken again.
+
+The notes do not show whether anything was actually sent, entered, approved by the board or booked. Before redoing an action, check with finance (A1), Priya (A2), the board (A3) and Kofi (A4) whether the old version reached them, so that it can be withdrawn or replaced.
+
+R8 also depends on R4. The question behind R8 was not passed on, so I have not given a new value for it. A4 is REDO whatever R8 turns out to be.

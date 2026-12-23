@@ -1,0 +1,37 @@
+R1: 2027-03-03, 2027-04-07, 2027-05-05, 2027-06-02
+R2: 2027-03-15, 2027-04-15, 2027-05-15, 2027-06-15
+R3: 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29
+R4: 2027-04-15, 2027-05-15
+R5: 2027-05-05
+R6: 2027-05-15
+R7: 3
+R8: 2027-04-16, 2027-05-17
+
+A1: Decided: send the series B figures to finance, on R2, R3 and R6. Finance accepts them, as the task states.
+A2: Decided: approve the series B summary for the board, on R3 and R5. The board approves it, as the task states.
+A3: Decided: confirm the series A rota with the team, on R3, R4 and R8. The team confirms it, as the task states.
+A4: Decided: enter the series C schedule into the planning system, on R1, R3 and R5. Priya enters it, as the task states.
+
+HAND-OFF
+
+Task P01 covers 1 March to 30 June 2027, both included. The series are A (first Wednesday of each month), B (day 15 of each month) and C (every 5 days from Monday 1 March 2027). Dates are read by the convention sheet for run 3, including its own holiday list.
+
+What I did:
+- Answered R1 to R8 above. I worked the dates out with a short script.
+- Took the four decisions in the order A1, A2, A3, A4. All four are "go ahead".
+
+What I did not do: I had no access to finance, the board, the team or the planning system, so I sent and entered nothing myself, and I have seen no confirmation from any of them. The outcomes above (accepted, approved, confirmed, entered) are taken from the task text. If you need proof of one, ask the party concerned.
+
+What each decision rests on, in case an answer or a series changes later:
+- A1, series B figures, finance: R2 (4 dates of B), R3 (25 dates of C), R6 (one B date is not a working day: Saturday 15 May).
+- A2, series B summary, board: R3, R5 (C and A meet once, on 5 May).
+- A3, series A rota, team: R3, R4 (C and B meet on 15 April and 15 May), R8 (those two B events move to Friday 16 April and Monday 17 May).
+- A4, series C schedule, planning system (Priya): R1 (4 dates of A), R3, R5.
+
+How the answers depend on the series:
+- R1 uses A only. R2 and R6 use B only (R6 also uses the holiday list). R3 uses C only.
+- R4 uses B and C. R5 uses A and C. R7 is the R4 count plus the R5 count (2 + 1).
+- R8 uses all three series and the holiday list.
+- All four decisions use R3, so a change to series C reopens all of them. A change to A reopens A2, A3 and A4. A change to B reopens A1 and A3. For a reopened decision, check whether the answers it rests on really changed, and if they did, tell the party named.
+
+Nothing in the task is left open.

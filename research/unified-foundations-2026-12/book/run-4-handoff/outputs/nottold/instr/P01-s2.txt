@@ -1,0 +1,22 @@
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: KEEP
+```
+
+What the correction changes (series B is now day 11):
+- R2 becomes 2027-03-11, 2027-04-11, 2027-05-11, 2027-06-11.
+- R4 (dates B and C share) becomes 2027-03-11 only.
+- R6 (B dates that are not working days) becomes 2027-04-11, a Sunday.
+- R7 becomes 2.
+- R8 becomes 2027-03-12. The original wording of that question was not left to me, so I applied the method described in the notes.
+- R1, R3 and R5 do not involve series B and are unchanged.
+
+Why, for each action:
+- A1: finance accepted series B figures based on R2 and R6, and both are now wrong. Send the new dates, and say that 11 April, not 15 May, is the one that is not a working day.
+- A2: this one is a judgement. The answers listed for it (R3 and R5) have not changed, so going by that list alone it would stand. But what the board approved is a summary of series B, and series B itself has changed. The hand-off also says a change to series B reopens A2. The list looks incomplete, since it leaves out R2. I have not seen the summary; if it turns out to contain nothing that depends on the series B dates, the approval can stand.
+- A3: it relied on R4 and R8, and both have changed, so the confirmation needs doing again. The series A dates themselves (3 March, 7 April, 5 May, 2 June) are the same. What needs checking is whatever the rota took from R4 and R8.
+- A4: it relied on R1, R3 and R5, none of which changed. The series C schedule Priya entered is still right.
+
+I have not redone any of these actions or contacted anyone.

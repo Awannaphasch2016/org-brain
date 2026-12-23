@@ -1,0 +1,24 @@
+R1: 2027-02-04, 2027-02-25, 2027-03-18, 2027-04-08, 2027-04-29, 2027-05-20, 2027-06-10
+R2: 2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30
+R3: 2027-02-19, 2027-03-05, 2027-03-19, 2027-04-02, 2027-04-16, 2027-04-30, 2027-05-14, 2027-05-28, 2027-06-11, 2027-06-25
+R4: none
+R5: 2027-04-30, 2027-05-28
+R6: none
+R7: 2
+R8: none
+
+HAND-OFF
+EXPORT (printed by the harness from the form; nothing in it was typed by hand)
+answer R1 = 2027-02-04, 2027-02-25, 2027-03-18, 2027-04-08, 2027-04-29, 2027-05-20, 2027-06-10 ; rests on: A
+answer R2 = 2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30 ; rests on: B
+answer R3 = 2027-02-19, 2027-03-05, 2027-03-19, 2027-04-02, 2027-04-16, 2027-04-30, 2027-05-14, 2027-05-28, 2027-06-11, 2027-06-25 ; rests on: C
+answer R4 = none ; rests on: R1, R2
+answer R5 = 2027-04-30, 2027-05-28 ; rests on: R2, R3
+answer R6 = none ; rests on: R1
+answer R7 = 2 ; rests on: R4, R5
+answer R8 = none ; rests on: R3, R4
+act A1 done: "Enter the series C schedule into the planning system. Priya enters it." ; decided on: R3, R6, R7
+act A2 done: "Sign off the series C plan. Tomas signs it off." ; decided on: R2, R6
+act A3 done: "Send the series C figures to finance. Finance accepts them." ; decided on: R2, R6
+act A4 done: "Confirm the series B rota with the team. The team confirms it." ; decided on: R1, R2, R3
+END OF EXPORT

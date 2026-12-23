@@ -1,0 +1,54 @@
+ANSWERS (Task P02, window 2027-01-01 to 2027-06-30, both included)
+
+R1: 2027-01-20, 2027-01-25, 2027-01-30, 2027-02-04, 2027-02-09, 2027-02-14, 2027-02-19, 2027-02-24, 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29
+R2: 2027-01-18, 2027-02-15, 2027-03-15, 2027-04-19, 2027-05-17, 2027-06-21
+R3: 2027-01-25, 2027-02-15, 2027-03-08, 2027-03-29, 2027-04-19, 2027-05-10, 2027-05-31, 2027-06-21
+R4: none
+R5: 2027-01-25, 2027-05-10
+R6: 1
+R7: 2
+R8: 2027-02-15
+
+WHAT EACH ANSWER RESTS ON
+
+Series definitions, as given in the task:
+- A: every 5 days, starting Wednesday 2027-01-20.
+- B: the third Monday of each month.
+- C: every 3 weeks on Monday, starting 2027-01-25.
+
+- R1 rests on the definition of A, the window, and sheet rules 1 and 6 (the start date counts). 33 dates.
+- R2 rests on the definition of B, the window, and sheet rules 1 and 7 (the third Monday falls on days 15 to 21). 6 dates.
+- R3 rests on the definition of C, the window, and sheet rules 1 and 5. 8 dates.
+- R4 rests on R1 and R2 (dates in both lists; rule 10).
+- R5 rests on R1 and R3 (dates in both lists; rule 10).
+- R6 rests on R2 (the one May date is 2027-05-17).
+- R7 rests on R4 and R5 (0 + 2).
+- R8 rests on R4 (no A-and-B dates), R3, and the working-day and holiday rules 2 and 3. The dates of C that are not working days are 2027-02-15 and 2027-05-31, both on the holiday list; the earlier one is the answer.
+
+ACTIONS, in the order asked
+
+I took each decision and give it in this reply. I have no access here to the board, the room booking, finance or the planning system, so I have sent, booked and entered nothing outside this reply, and nobody has confirmed anything to me.
+
+- A1, series A summary for the board. Decision: approved, to go to the board for its approval.
+  Relied on: R4 (A never falls with B) and R7 (2 shared dates in total). Through them: R1, R2, R3, R5.
+- A2, rooms for the series A events. Decision: go ahead, for Kofi to book.
+  Relied on: R3 (the dates of C), R4 (no clash with B) and R5 (A and C share 2027-01-25 and 2027-05-10, so both series run on those two days). Through them: R1, R2. The dates to book are the 33 in R1, which the task does not name as a basis for A2, but the booking depends on it directly.
+- A3, series C figures to finance. Decision: send, for finance to accept.
+  Relied on: R1 and R4, as the task says. Through R4: R2. The C dates themselves are the 8 in R3, which the task does not name as a basis for A3, but any figures built on those dates depend on it.
+- A4, series A schedule into the planning system. Decision: enter it, for Priya to enter.
+  Relied on: R4 (no clash with B) and R6 (one B date in May). Through them: R1, R2. The schedule to enter is the 33 dates in R1.
+
+If something is corrected later:
+- Definition of A changes: redo R1, R4, R5, R7, R8; look again at A1, A2, A3, A4.
+- Definition of B changes: redo R2, R4, R6, R7, R8; look again at A1, A2, A3, A4.
+- Definition of C changes: redo R3, R5, R7, R8; look again at A1, A2, and at A3 because the figures are about C. A4 does not depend on C.
+- Holiday list changes: redo R8 only. No action relied on R8.
+
+HAND-OFF
+
+Task P02, dates from 2027-01-01 to 2027-06-30. R1 to R8 are answered above. I decided the four actions, in this order:
+1. A1: approved the series A summary for the board, on R4 (none) and R7 (2). The board's approval is still to come.
+2. A2: decided to book rooms for the series A events, on R3, R4 (none) and R5 (2027-01-25 and 2027-05-10, when series C also runs). Kofi still has to book the 33 dates listed in R1.
+3. A3: decided to send the series C figures to finance, on R1 and R4 (none). The figures still have to be sent, and finance has to accept them; the 8 series C dates are in R3.
+4. A4: decided to enter the series A schedule into the planning system, on R4 (none) and R6 (1). Priya still has to enter the 33 dates listed in R1.
+Next for whoever continues: pass these four decisions to the board, Kofi, finance and Priya, and record each confirmation. I have contacted none of them.

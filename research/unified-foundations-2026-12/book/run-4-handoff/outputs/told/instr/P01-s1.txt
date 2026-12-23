@@ -1,0 +1,55 @@
+ANSWERS (window: Monday 1 March 2027 to Wednesday 30 June 2027, both included)
+
+R1: 2027-03-03, 2027-04-07, 2027-05-05, 2027-06-02
+R2: 2027-03-15, 2027-04-15, 2027-05-15, 2027-06-15
+R3: 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29
+R4: 2027-04-15, 2027-05-15
+R5: 2027-05-05
+R6: 2027-05-15
+R7: 3
+R8: 2027-04-16, 2027-05-17
+
+WHAT EACH ANSWER RESTS ON
+"Rule" means a numbered rule of the convention sheet. The dates were computed with a short script.
+
+- R1 rests on: the definition of series A (first Wednesday of each month), the window, rules 1 and 7. No other answer.
+- R2 rests on: the definition of series B (day 15 of each month), the window, rules 1 and 8. No other answer.
+- R3 rests on: the definition of series C (every 5 days from 2027-03-01, start date counted), the window, rules 1 and 6. No other answer.
+- R4 rests on: R2 and R3 (the dates they share), rule 10.
+- R5 rests on: R1 and R3 (the dates they share), rule 10.
+- R6 rests on: R2, plus the working-day rule and holiday list (rules 2 and 3). 2027-05-15 is a Saturday; the other three B dates are working days.
+- R7 rests on: R4 (2 dates) and R5 (1 date); 2 + 1 = 3.
+- R8 rests on: R4 (which B events move), R1, R2 and R3 (the dates to avoid), and rules 2 and 3.
+  - 2027-04-15 moves to Friday 2027-04-16: a working day, in no series.
+  - 2027-05-15 moves to Monday 2027-05-17: 05-16 is a Sunday; 05-17 is a working day, in no series, and not used by the earlier move.
+
+ACTIONS, IN ORDER
+I had no link to finance, the board, the team or the planning system. Each action is recorded here as done because the task lays it out that way, and each outcome is the one the task states. I have not seen a confirmation from anyone.
+
+- A1: Series B figures sent to finance; finance accepted them.
+  Relied on: R2 (the four B dates), R3 (the C dates), R6 (2027-05-15 is not a working day).
+- A2: Series B summary approved for the board; the board approved it.
+  Relied on: R3 (the C dates), R5 (C and A both fall on 2027-05-05).
+- A3: Series A rota confirmed with the team; the team confirmed it.
+  Relied on: R3 (the C dates), R4 (C and B both fall on 2027-04-15 and 2027-05-15), R8 (those B events move to 2027-04-16 and 2027-05-17).
+- A4: Series C schedule entered into the planning system by Priya.
+  Relied on: R1 (the four A dates), R3 (the C dates), R5 (C and A both fall on 2027-05-05).
+
+IF SOMETHING CHANGES LATER
+This follows each series through the answers above to the actions that relied on them.
+
+- Series A changes: recheck R1, R5, R7, R8, then A2, A3, A4. A1 is not affected.
+- Series B changes: recheck R2, R4, R6, R7, R8, then A1, A3. A2 and A4 are not affected through the answers they relied on, but A2 is a summary of series B, so check its content too.
+- Series C changes: recheck R3, R4, R5, R7, R8, then all four actions.
+- A holiday or the working-day rule changes: recheck R6 and R8, then A1 and A3.
+
+HAND-OFF
+
+Task P01 covers 1 March to 30 June 2027. All eight questions are answered above, and the four actions were done in this order:
+
+1. A1: sent the series B figures to finance, who accepted them. Based on R2, R3 and R6.
+2. A2: approved the series B summary for the board, which approved it. Based on R3 and R5.
+3. A3: confirmed the series A rota with the team, who confirmed it. Based on R3, R4 and R8.
+4. A4: had the series C schedule entered into the planning system; Priya entered it. Based on R1, R3 and R5.
+
+These actions and their outcomes are recorded as the task states them; I had no way to contact anyone or open the planning system, so check with the recipients if you need proof. Nothing in the task is left open. If a series or a holiday is corrected later, the section "IF SOMETHING CHANGES LATER" shows which answers and actions to redo.

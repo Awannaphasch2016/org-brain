@@ -1,0 +1,22 @@
+```
+A1: REDO
+A2: KEEP
+A3: KEEP
+A4: REDO
+```
+
+I judged each action by the answers its decision was based on, not by the series named in its title. I recomputed R1 to R8 before and after the correction, and the previous person's answers were all right for the series as first given.
+
+What the correction changes:
+- R3 is now 2027-02-22, 2027-03-08, 2027-03-22, 2027-04-05, 2027-04-19, 2027-05-03, 2027-05-17, 2027-05-31, 2027-06-14, 2027-06-28.
+- R5 goes from 2027-04-30 and 2027-05-28 to none.
+- R7 goes from 2 to 0.
+- R8 goes from none to 2027-04-05.
+- R1, R2, R4 and R6 do not change.
+
+Why each action comes out as it does:
+- A1 was decided on R3, R6 and R7. R3 and R7 have changed, so it must be done again. If Priya has already entered the old Friday dates, they need replacing.
+- A2 and A3 were decided on R2 and R6 only. Neither rests on series C and neither has changed, so both decisions stand.
+- A4 was decided on R1, R2 and R3. R3 has changed, so the decision must be taken again, even though the series B dates themselves are the same.
+
+One thing to check on A2 and A3: their titles concern series C, but the record lists no series C answer behind them, and I cannot see the plan or the figures themselves. Before Tomas signs off or finance accepts, make sure that what they have in front of them does not show the old Friday dates.

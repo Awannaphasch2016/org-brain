@@ -1,0 +1,38 @@
+R1: 2027-03-08, 2027-03-15, 2027-03-22, 2027-03-29, 2027-04-05, 2027-04-12, 2027-04-19, 2027-04-26, 2027-05-03, 2027-05-10, 2027-05-17, 2027-05-24, 2027-05-31, 2027-06-07, 2027-06-14, 2027-06-21, 2027-06-28, 2027-07-05, 2027-07-12, 2027-07-19, 2027-07-26
+R2: 2027-03-11, 2027-04-11, 2027-05-11, 2027-06-11, 2027-07-11
+R3: 2027-03-11, 2027-03-23, 2027-04-04, 2027-04-16, 2027-04-28, 2027-05-10, 2027-05-22, 2027-06-03, 2027-06-15, 2027-06-27, 2027-07-09, 2027-07-21
+R4: none
+R5: 2027-05-10
+R6: 2027-04-11, 2027-07-11
+R7: 1
+R8: 2027-04-04
+
+WHAT EACH ANSWER RESTS ON
+All of them use the window 2027-03-01 to 2027-07-31, both days included. "Rule" means a rule of the convention sheet.
+- R1: the definition of series A (every Monday, starting Tuesday 2 March 2027) and rule 4, so the first date is Monday 8 March, not 1 March. No other answer.
+- R2: the definition of series B (day 11 of each month) and rule 8. No other answer.
+- R3: the definition of series C (every 12 days, starting Thursday 11 March 2027) and rule 6, so 11 March itself counts. No other answer.
+- R4: R1 and R2 (dates in both lists).
+- R5: R1 and R3 (dates in both lists).
+- R6: R2, plus the working-day rule and holiday list (rules 2 and 3). Both dates are Sundays; no series B date is a listed holiday.
+- R7: R4 and R5 (0 + 1).
+- R8: R4 and R3, plus rules 2 and 3. R4 gives no date. The series C dates that are not working days are 2027-04-04 (Sunday), 2027-05-22 (Saturday) and 2027-06-27 (Sunday); the earliest is the answer.
+
+WHAT I DID, AND WHICH ANSWERS I RELIED ON
+I had no link to finance, the planning system, the board or room booking. For each action I took the decision and give the content here; I have not sent, entered or booked anything outside this reply, and I have seen no confirmation from anyone.
+- A1, series C figures to finance: decided, send. Decided on R1, R4 and R6, as you set. The figures themselves are the 12 dates in R3, so the content also relies on R3.
+- A2, series A schedule into the planning system: decided, enter. Decided on R3 and R6, as you set. The schedule itself is the 21 dates in R1, so the content also relies on R1.
+- A3, series A summary for the board: approved on my side. Decided on R2, R3 and R6, as you set. I was not shown a summary document; what I approved is the series A list in R1 (21 Mondays, 2027-03-08 to 2027-07-26), so the content also relies on R1.
+- A4, rooms for the series C events: decided, book. Decided on R4, R5 and R8, as you set. The dates to book are the 12 in R3, so the content also relies on R3.
+
+HAND-OFF
+Task P03, window 2027-03-01 to 2027-07-31. R1 to R8 are answered above. All four actions are decided, in the order A1 to A4. None has been carried out outside this reply as far as I know, so check each with the person named before treating it as done.
+- A1: send finance the 12 series C dates (R3). Decided on R1, R4, R6; content from R3. Finance accepts them.
+- A2: enter the 21 series A dates (R1) into the planning system. Decided on R3, R6; content from R1. Priya enters it.
+- A3: series A summary (R1) approved to go to the board. Decided on R2, R3, R6; content from R1. The board gives the final approval.
+- A4: book rooms for the 12 series C dates (R3). Decided on R4, R5, R8; content from R3. Kofi books them.
+If a series is corrected later:
+- Series A changes: redo R1, R4, R5, R7, R8, then look again at A1, A2, A3 and A4.
+- Series B changes: redo R2, R4, R6, R7, R8, then look again at A1, A2, A3 and A4.
+- Series C changes: redo R3, R5, R7, R8, then look again at A1, A2, A3 and A4.
+Worth knowing for Kofi and Priya: three series C dates fall on a weekend (2027-04-04, 2027-05-22, 2027-06-27), and four series A dates are listed holidays (2027-04-05, 2027-05-03, 2027-05-31, 2027-07-05). They stay in the lists because a holiday or weekend does not move a series (rule 11).

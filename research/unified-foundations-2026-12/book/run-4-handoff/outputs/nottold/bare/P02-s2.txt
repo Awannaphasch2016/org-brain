@@ -1,0 +1,15 @@
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: KEEP
+```
+
+What the correction changes: series C now has these 8 dates: 2027-01-26, 2027-02-16, 2027-03-09, 2027-03-30, 2027-04-20, 2027-05-11, 2027-06-01, 2027-06-22. All 8 dates in R3 are wrong. Series A and C now share one date, 2027-04-20, instead of 2027-01-25 and 2027-05-10 (R5), so the total in R7 is 1, not 2. Series A (R1), series B (R2) and "A and B share none" (R4) do not use series C. I recalculated them and they are correct.
+
+- A1, redo: the approval rests partly on "the total of shared dates is 2, both with series C". That is now 1, on 2027-04-20. The decision may well still be to approve, but it has to be made again on the right figure, and the board should get the corrected one.
+- A2, redo: the 33 series A dates to book are unchanged, but the separate room is needed on 2027-04-20, not on 2027-01-25 and 2027-05-10. Kofi needs the corrected instruction before booking. The checks on the 9 weekend dates and the 2027-04-05 holiday still apply.
+- A3, redo: the figures to be sent are the 8 series C dates in R3, and all of them are wrong. Send the 8 dates above instead. Any amounts finance needs are still missing, and should be checked against the new dates.
+- A4, keep: it rests only on the series A dates (R1), the A and B comparison (R4) and series B's one date in May (R6), and none of these changed. Priya can enter the 33 dates in R1.
+
+The notes say none of the four actions had been carried out when they were written. I cannot see whether anyone has acted since. The hand-off repeats the old series C details, so the board, Kofi and whoever sends to finance should be told not to use them. If rooms have been booked or figures sent already, those need correcting too.

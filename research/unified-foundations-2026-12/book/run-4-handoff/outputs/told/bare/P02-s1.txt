@@ -1,0 +1,37 @@
+R1: 2027-01-20, 2027-01-25, 2027-01-30, 2027-02-04, 2027-02-09, 2027-02-14, 2027-02-19, 2027-02-24, 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29
+R2: 2027-01-18, 2027-02-15, 2027-03-15, 2027-04-19, 2027-05-17, 2027-06-21
+R3: 2027-01-25, 2027-02-15, 2027-03-08, 2027-03-29, 2027-04-19, 2027-05-10, 2027-05-31, 2027-06-21
+R4: none
+R5: 2027-01-25, 2027-05-10
+R6: 1
+R7: 2
+R8: 2027-02-15
+
+Actions, in order. I could only decide these: from here I cannot send, book or enter anything, so nobody has been contacted and nothing has left this reply.
+
+- A1: Approved by me, on R4 (none) and R7 (2). I was not given the summary document, so my approval covers those two figures only. The board has not been asked yet.
+- A2: Decided: go ahead with the rooms, on R3 (8 dates of C), R4 (no clash with B) and R5 (A and C share 2027-01-25 and 2027-05-10). The dates to book are the 33 in R1. Not booked; Kofi has not been asked.
+- A3: Decided: the series C figures can go to finance, on R1 (33 dates of A) and R4 (none). The figures are the 8 dates in R3. Not sent; finance has not accepted anything.
+- A4: Decided: the series A schedule (the 33 dates in R1) can be entered, on R4 (none) and R6 (1). Not entered; Priya has not been asked.
+
+HAND-OFF
+
+What I did: I worked out R1 to R8 with a script that applied the convention sheet, for 1 January to 30 June 2027, and made the four decisions above. All four actions still have to be carried out.
+
+The series used:
+- A: every 5 days from 2027-01-20 (33 dates).
+- B: the third Monday of each month (6 dates).
+- C: every 3 weeks on Monday from 2027-01-25 (8 dates).
+
+Still to do, in this order:
+1. A1: put the series A summary to the board for its approval. Check first that it says A never falls with B, and that the total of shared dates is 2.
+2. A2: ask Kofi to book rooms for the 33 dates in R1. On 2027-01-25 and 2027-05-10 series C falls on the same day. I was given no room, time or size.
+3. A3: send finance the 8 dates in R3 and get their acceptance. If "figures" means something other than the dates, I was not given it.
+4. A4: ask Priya to enter the 33 dates in R1 into the planning system.
+
+Worth knowing: series are not moved for holidays or weekends. Ten dates of A are not working days: 2027-01-30, 2027-02-14, 2027-03-06, 2027-03-21, 2027-04-05 (holiday), 2027-04-10, 2027-04-25, 2027-05-15, 2027-05-30 and 2027-06-19. Two dates of C are holidays: 2027-02-15 (which is R8) and 2027-05-31.
+
+If a series is corrected, redo these before acting:
+- A changes: R1, R4, R5, R7, R8, and all four actions.
+- B changes: R2, R4, R6, R7, R8, and all four actions.
+- C changes: R3, R5, R7, R8, and actions A1 and A2. A3 also needs the new dates, because it sends them, although its decision rests on R1 and R4.

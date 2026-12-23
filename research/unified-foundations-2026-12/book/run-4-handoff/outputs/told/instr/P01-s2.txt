@@ -1,0 +1,20 @@
+```
+A1: REDO
+A2: CANNOT TELL
+A3: REDO
+A4: KEEP
+```
+
+With series B on day 11, its dates are 11 March, 11 April, 11 May and 11 June 2027. I recomputed the answers the actions relied on:
+
+- Changed: R2 (the B dates), R4 (B and C now share only 11 March), R6 (the B date that is not a working day is now Sunday 11 April), R7 (now 2) and R8 (the only move is now 11 March to Friday 12 March).
+- Unchanged: R1 (the A dates), R3 (the C dates) and R5 (A and C both fall on 5 May).
+
+Why each action gets its verdict:
+
+- A1, series B figures to finance: it relied on R2 and R6, and both changed. Finance accepted the old dates, so they need the new ones.
+- A2, series B summary for the board: the two answers it is recorded as relying on, R3 and R5, are unchanged. But it is a summary of series B, every B date has changed, and the previous person noted that its content should be checked. I do not have the summary. If it states any series B date, or anything worked out from one, redo it and get the board's approval again. If it does not, it can stand.
+- A3, series A rota with the team: it relied on R4 and R8, and both changed. The team confirmed a rota based on moves to 16 April and 17 May, which no longer apply. The only move is now to 12 March.
+- A4, series C schedule in the planning system: it relied only on R1, R3 and R5, and none of them changed.
+
+I have not redone or sent anything. The next steps are to redo A1 and A3 and to open the board summary to settle A2.

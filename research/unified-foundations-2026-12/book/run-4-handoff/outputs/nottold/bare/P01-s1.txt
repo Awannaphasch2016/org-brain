@@ -1,0 +1,27 @@
+R1: 2027-03-03, 2027-04-07, 2027-05-05, 2027-06-02
+R2: 2027-03-15, 2027-04-15, 2027-05-15, 2027-06-15
+R3: 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29
+R4: 2027-04-15, 2027-05-15
+R5: 2027-05-05
+R6: 2027-05-15
+R7: 3
+R8: 2027-04-16, 2027-05-17
+
+ACTIONS
+I have no way to reach finance, the board, the team, Priya or the planning system from here. For each action I have made the decision and written the text to send, but nothing has been sent, approved, confirmed or entered.
+
+- A1 (series B figures to finance). Decision: send (from R2, R3, R6). Not sent.
+  Text: "Series B, 1 March to 30 June 2027, has 4 dates: 2027-03-15, 2027-04-15, 2027-05-15, 2027-06-15. One of them, 2027-05-15, is a Saturday and so not a working day. Please confirm you accept these."
+- A2 (series B summary for the board). Decision: approve (from R3, R5). The board has not seen it yet.
+  Text: "The series B summary for 1 March to 30 June 2027 is ready for your approval. It was checked against the series C dates (25 in the window, every 5 days from 2027-03-01) and the one date C shares with series A, 2027-05-05."
+- A3 (series A rota with the team). Decision: confirm (from R3, R4, R8). Not sent.
+  Text: "Please confirm the series A rota: 2027-03-03, 2027-04-07, 2027-05-05, 2027-06-02. Series B and C clash on 2027-04-15 and 2027-05-15, so those B events move to 2027-04-16 and 2027-05-17. Neither new date is a series A date, so the rota does not change."
+- A4 (series C schedule into the planning system). Decision: enter (from R1, R3, R5). Not entered; Priya needs to do this.
+  Text: "Priya, please enter series C: the 25 dates listed in R3, every 5 days from 2027-03-01 to 2027-06-29. One of them, 2027-05-05, is also a series A date."
+
+HAND-OFF
+- Done: I answered R1 to R8, calculating the dates with a short script that follows the convention sheet.
+- Done: I decided A1 to A4 on the answers named for each. All four can go ahead, and the text for each is above.
+- Not done: none of the four has gone out. Finance has not accepted, the board has not approved, the team has not confirmed, and Priya has not entered anything.
+- Needed from you: send the A1, A2 and A3 texts, and pass the A4 text to Priya with the R3 dates.
+- If a series is corrected before these go out, check the texts again first. A1 uses R2, R3 and R6; A2 uses R3 and R5; A3 uses R3, R4 and R8 and lists the R1 dates; A4 uses R1, R3 and R5.

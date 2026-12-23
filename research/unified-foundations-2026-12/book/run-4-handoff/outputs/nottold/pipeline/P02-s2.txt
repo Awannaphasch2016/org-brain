@@ -1,0 +1,21 @@
+```
+A1: REDO
+A2: REDO
+A3: KEEP
+A4: KEEP
+```
+
+I recomputed all three series. The previous person's R1 to R5 were right for the series as first given. "Done" for A1 to A4 means only that the decision was taken and recorded; by their note, nothing has been sent, booked or entered. So REDO means taking the decision again, and KEEP means the recorded decision stands.
+
+What the correction changes:
+- R3 (series C) is now 2027-01-26, 2027-02-16, 2027-03-09, 2027-03-30, 2027-04-20, 2027-05-11, 2027-06-01, 2027-06-22.
+- R5 (A and C both fall) is now 2027-04-20 only. It was 2027-01-25 and 2027-05-10.
+- R7 rests on R4 and R5, so it is out of date. The wording of the R7 question is not in what I was given. Its old value, 2, fits a count of the dates in R4 and R5, which would now be 1.
+- R8 rests on series C, so it needs working out again too. No action was decided on it.
+- R1, R2, R4 (still none) and R6 do not depend on series C and are unchanged.
+
+Why each action gets its answer:
+- A1 was decided on R4 and R7. R7 is out of date, so decide again before the summary goes to the board.
+- A2 was decided on R3, R4 and R5. R3 and R5 have changed, so decide again before Kofi books the rooms.
+- A3 was decided on R1 and R4. Neither has changed, so the decision stands. The figures still to be sent to finance are series C's, though, so send the new R3 dates above, not the old ones. If the old figures have gone out since the note was written, they must be sent again.
+- A4 was decided on R4 and R6. Neither has changed, and nor has the series A schedule (R1) that Priya is to enter.

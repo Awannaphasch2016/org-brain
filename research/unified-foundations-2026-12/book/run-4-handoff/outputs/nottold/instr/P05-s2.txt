@@ -1,0 +1,23 @@
+```
+A1: KEEP
+A2: REDO
+A3: REDO
+A4: KEEP
+```
+
+Do not send the old series C dates to anyone. For A1 and A4, KEEP means only that the decision to go ahead stands, because the answers it was recorded as resting on have not changed. The series C content that goes out under both must be the corrected version.
+
+**What the correction changes**
+- R3 (series C) is now 2027-07-08, 2027-07-22, 2027-08-05, 2027-08-19, 2027-09-02, 2027-09-16, 2027-09-30, 2027-10-14, 2027-10-28, 2027-11-11, 2027-11-25. That is still 11 dates, but every one is different.
+- R5 (dates B and C share) goes from 11 dates to none, because B falls only on Wednesdays and C now falls only on Thursdays.
+- R7 goes from 11 to 0 (0 + 0).
+- R8 needs working out again. It rests on R3, and one new C date, 25 November, is a listed holiday. I don't have the wording of that question, so I can't give the new answer. No action relies on R8.
+- R1, R2, R4 and R6 do not involve series C and are unchanged. I recomputed R1, R2 and R4, and they are correct.
+
+**Why each action comes out as it does**
+- A1 (series C figures to finance): it was decided on R2 and R4, and both are unchanged. The figures themselves are R3, so replace the 11 old dates with the ones above before sending. The notes say nothing has been sent yet.
+- A2 (series B plan ready to sign off): it relied on R5, which has changed. Decide it again before Tomas signs off.
+- A3 (series C schedule into the planning system): it relied on R7, which has changed, and the dates to enter have changed too. Decide it again, and make sure Priya does not enter the old dates.
+- A4 (series C summary to the board): it was decided on R1 and R6, and both are unchanged. I have not seen the summary. If it states series C's dates or weekday, correct it before the board sees it.
+
+**One thing for you to confirm:** the recorded basis for A1 and A4 leaves out R3, although both are about series C. The previous person flagged this as well. I followed the basis as recorded. If either decision was really meant to rest on the series C dates, treat it as REDO.

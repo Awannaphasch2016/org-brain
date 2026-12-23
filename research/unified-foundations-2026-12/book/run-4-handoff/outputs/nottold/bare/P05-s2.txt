@@ -1,0 +1,27 @@
+All four actions must be done again. The correction moves series C from Wednesdays to Thursdays, and each action either sends out C's dates or rests on an answer about them.
+
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: REDO
+```
+
+**What the correction changes** (I recomputed all three series)
+- A (R1, 7 dates) and B (R2, 21 dates) are unchanged. They still never fall together (R4), and A still has one date in November (R6).
+- C (R3) is now: 2027-07-08, 2027-07-22, 2027-08-05, 2027-08-19, 2027-09-02, 2027-09-16, 2027-09-30, 2027-10-14, 2027-10-28, 2027-11-11, 2027-11-25. There are still 11 dates, but every one is different, so the matching count does not mean the old list is still good.
+- B and C now share no dates. Before, they shared 11 (R5). C and A share none either.
+- One C date, Thursday 25 November, is a listed holiday. The hand-off's statement that no C date falls on a weekend or listed holiday is no longer true. The series does not move because of it (rule 11).
+
+**Why, action by action**
+- **A1:** The reasons given for "go" (R2 and R4) still hold. But the figures to send are the 11 dates in R3, and all of them are now wrong. Finance needs the new list.
+- **A2:** Series B's own 21 dates are still right. But the decision also rests on "11 of them shared with C" (R5), which is now 0. The decision has to be made again on that basis before Tomas signs off.
+- **A3:** The reason given was that every C date is also a B date. Now none is. The 11 dates Priya was to enter are also wrong.
+- **A4:** The reasons given (R1 and R6) are about series A and still hold. But what goes to the board is a summary of series C, and that series has been replaced. The summary has to be redone from the new dates. I have not seen the summary itself, so I am judging from its description.
+
+If you only want to know whether the stated reasons for "go" survive, they do for A1 and A4 and do not for A2 and A3. I marked A1 and A4 REDO because what they deliver is out of date.
+
+**What to do now**
+According to the hand-off, nothing had been sent, signed off, entered or approved, so on that record there is nothing to recall. Please make sure the old R3 list and the old hand-off are not used. I have not contacted finance, Tomas, Priya or the board.
+
+The previous person's notes give the answers R1 to R8 but not the questions. I read R4, R5 and R6 from how the notes use them. I cannot say for certain what R7 and R8 asked, and no verdict above depends on that.

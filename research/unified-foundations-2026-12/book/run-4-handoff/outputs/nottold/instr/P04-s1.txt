@@ -1,0 +1,36 @@
+R1: 2027-02-04, 2027-02-25, 2027-03-18, 2027-04-08, 2027-04-29, 2027-05-20, 2027-06-10
+R2: 2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30
+R3: 2027-02-19, 2027-03-05, 2027-03-19, 2027-04-02, 2027-04-16, 2027-04-30, 2027-05-14, 2027-05-28, 2027-06-11, 2027-06-25
+R4: none
+R5: 2027-04-30, 2027-05-28
+R6: none
+R7: 2
+R8: none
+
+WHAT EACH ANSWER RESTS ON
+All answers use the window 2027-02-01 to 2027-06-30 (rule 1).
+- R1: the definition of series A (every 21 days from 2027-02-04; rule 5).
+- R2: the definition of series B, the working-day rule and the holiday list (rules 2, 3, 9). The 31 May holiday is why May's date is 2027-05-28.
+- R3: the definition of series C (every 14 days from 2027-02-19; rule 5).
+- R4: R1 and R2.
+- R5: R2 and R3.
+- R6: R1, the working-day rule and the holiday list.
+- R7: R4 (0 dates) and R5 (2 dates), so through them R1, R2 and R3.
+- R8: R4 and R3, the working-day rule and the holiday list. No date of C is a non-working day, and R4 is empty.
+
+ACTIONS, IN ORDER
+I made the four decisions below. I have no access here to the planning system, finance or the team, so the last step of each is still with the person named, and I have no confirmation that any of them has happened.
+- A1: Decided: go ahead, enter the series C schedule (the ten dates in R3). Relied on R3, R6 and R7 (R7 brings in R4 and R5, and so R1 and R2). Priya to enter it.
+- A2: Decided: the series C plan is ready for sign-off. Relied on R2 and R6 (R6 brings in R1). Tomas to sign it off.
+- A3: Decided: the series C figures can go to finance. Relied on R2 and R6 (R6 brings in R1). Finance to accept them.
+- A4: Decided: the series B rota (the five dates in R2) is ready to confirm. Relied on R1, R2 and R3. The team to confirm it.
+
+One thing to check: A2 and A3 concern series C, but the answers you named for them, R2 and R6, are about series B and series A. The series C dates are in R3. I kept to the basis you gave. If R3 should count for A2 and A3 as well, it does not change either decision.
+
+HAND-OFF
+All dates are in the window 1 February to 30 June 2027. I worked out the dates and decided that all four actions go ahead. None of them is confirmed as completed yet.
+1. Series C schedule, for Priya to enter in the planning system: 2027-02-19, 2027-03-05, 2027-03-19, 2027-04-02, 2027-04-16, 2027-04-30, 2027-05-14, 2027-05-28, 2027-06-11, 2027-06-25. Decided on R3 (series C dates), R6 (no series A date is a non-working day) and R7 (B falls together with A or C on 2 dates in total).
+2. Series C plan, for Tomas to sign off. Decided on R2 (series B dates) and R6.
+3. Series C figures, for finance to accept. Decided on R2 and R6.
+4. Series B rota, for the team to confirm: 2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30. Decided on R1 (series A dates), R2 and R3.
+If any of R1 to R7 is corrected later, use the "Relied on" notes under ACTIONS to see which of these four to reopen.

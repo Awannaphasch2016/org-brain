@@ -1,0 +1,26 @@
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: KEEP
+```
+
+The correction replaces series C from the beginning. Series A and B do not change.
+
+**What changes in the results**
+- R3 (series C) is now: 2027-02-22, 2027-03-08, 2027-03-22, 2027-04-05, 2027-04-19, 2027-05-03, 2027-05-17, 2027-05-31, 2027-06-14, 2027-06-28. There are still ten dates, but none of the old ones remains.
+- R5 (dates B and C share) is now none. It was 2027-04-30 and 2027-05-28.
+- R7 (the two overlap counts added together) is now 0. It was 2.
+- R8 needs redoing. Three of the new C dates are on the holiday list: 5 April, 3 May and 31 May. None of the old ones was. The wording of question R8 was not passed on, but the hand-off suggests it lists dates that are not working days. If so, R8 is now those three dates.
+- R1, R2, R4 and R6 stand, because they use only A and B.
+
+**Why, for each action**
+- **A1, REDO:** Priya would be entering the old R3 dates, and all ten are wrong. The decision also rested on R7, which has changed. Give her the new list instead.
+- **A2, REDO:** Its stated basis (R2, R6) has not changed, but Tomas would be signing off the series C plan, and that plan is now different. Decide again, then ask him to sign off the corrected plan.
+- **A3, REDO:** The reason is the same as for A2. The stated basis stands, but the figures are series C figures. Any that were prepared from the old dates, or from the old R5 or R7, are out of date.
+- **A4, KEEP:** The team is confirming the series B rota, which is the five dates in R2: 2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28 and 2027-06-30. None of them changes. R3 is listed in the basis, but the rota contains nothing from series C.
+
+**Before anyone acts**
+- According to the hand-off, none of the four actions has been carried out. If that is still true, nothing has to be undone: just do not use the old C dates. If any of A1 to A3 has gone out since, tell Priya, Tomas or finance what changed.
+- A4 can stand as decided, but the team has not confirmed the rota yet, so that still has to be done.
+- Ask whoever set the task whether series C should really fall on the three holidays. By the convention sheet the dates do not move, so I have left them in. It is best to settle this before A1 and A2.

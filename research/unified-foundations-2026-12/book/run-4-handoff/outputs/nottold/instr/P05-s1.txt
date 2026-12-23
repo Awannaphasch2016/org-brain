@@ -1,0 +1,36 @@
+R1: 2027-07-09, 2027-07-30, 2027-08-20, 2027-09-10, 2027-10-01, 2027-10-22, 2027-11-12
+R2: 2027-07-07, 2027-07-14, 2027-07-21, 2027-07-28, 2027-08-04, 2027-08-11, 2027-08-18, 2027-08-25, 2027-09-01, 2027-09-08, 2027-09-15, 2027-09-22, 2027-09-29, 2027-10-06, 2027-10-13, 2027-10-20, 2027-10-27, 2027-11-03, 2027-11-10, 2027-11-17, 2027-11-24
+R3: 2027-07-07, 2027-07-21, 2027-08-04, 2027-08-18, 2027-09-01, 2027-09-15, 2027-09-29, 2027-10-13, 2027-10-27, 2027-11-10, 2027-11-24
+R4: none
+R5: 2027-07-07, 2027-07-21, 2027-08-04, 2027-08-18, 2027-09-01, 2027-09-15, 2027-09-29, 2027-10-13, 2027-10-27, 2027-11-10, 2027-11-24
+R6: 1
+R7: 11
+R8: none
+
+What each answer rests on
+- R1: the definition of series A, the window, and sheet rules 1 and 5.
+- R2: the definition of series B, the window, and sheet rules 1 and 4. The start date, 6 July, is a Tuesday, so the first date is Wednesday 7 July.
+- R3: the definition of series C, the window, and sheet rules 1 and 5.
+- R4: R1 and R2 (sheet rule 10). A falls only on Fridays and B only on Wednesdays.
+- R5: R2 and R3 (sheet rule 10). Every date of C is also a date of B.
+- R6: R1. The one date is 2027-11-12.
+- R7: R4 and R5 (0 + 11).
+- R8: R4 and R3, with the working-day rule and holiday list (sheet rules 2 and 3). R4 is empty, and every date of C is a Wednesday that is not a listed holiday.
+
+Actions
+I can only write this reply from here. For each action I made the decision and recorded it below. I have not contacted finance, Tomas, Priya or the board, or opened the planning system, so those steps are still to be done.
+
+- A1: Decision: send the series C figures to finance. Relied on R2 and R4 (and through R4, on R1). The figures themselves are R3: 11 dates. Still open: passing them to finance, and finance's acceptance.
+- A2: Decision: the series B plan is ready to sign off. Relied on R2, R5 and R6 (and through them, on R3 and R1). Still open: Tomas's sign-off.
+- A3: Decision: enter the series C schedule into the planning system. Relied on R2 and R7 (and through R7, on R4, R5, R1 and R3). The dates to enter are those in R3. Still open: Priya's entry.
+- A4: Decision: put the series C summary forward for approval. Relied on R1 and R6. Still open: the board's approval.
+
+One point to check: R1 and R6, the stated basis for A4, are about series A only and say nothing about series C. Likewise, R2 and R4, the stated basis for A1, do not contain the series C dates. I followed the basis you gave, but whoever approves these two should also look at R3.
+
+HAND-OFF
+I answered R1 to R8 for the window 1 July to 30 November 2027 and checked the dates with a short script. I then decided the four actions, all as "go ahead":
+- A1, series C figures to finance: decided on R2 and R4. Not yet sent; finance has not yet accepted them.
+- A2, series B plan: decided on R2, R5 and R6. Awaiting Tomas's sign-off.
+- A3, series C schedule into the planning system: decided on R2 and R7. Awaiting entry by Priya; the 11 dates run from 2027-07-07 to 2027-11-24, every two weeks on Wednesday.
+- A4, series C summary for the board: decided on R1 and R6, which cover series A only, so please check it against R3 as well. Awaiting the board's approval.
+If one of the answers changes, every action listed above as relying on it, directly or through another answer, needs to be decided again.

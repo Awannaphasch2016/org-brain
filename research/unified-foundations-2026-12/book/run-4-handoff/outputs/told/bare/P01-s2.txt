@@ -1,0 +1,24 @@
+```
+A1: REDO
+A2: KEEP
+A3: REDO
+A4: KEEP
+```
+
+With series B on day 11, the answers that use B change, and the others do not:
+
+- R2 is now 2027-03-11, 2027-04-11, 2027-05-11, 2027-06-11.
+- R4 (B and C both fall) is now 2027-03-11 only; it was 15 April and 15 May.
+- R6 (B dates that are not working days) is now 2027-04-11, a Sunday; it was 15 May.
+- R7 is now 2 (1 + 1); it was 3. No action uses it.
+- R8 changes too, because it was built on the two old R4 dates. Reading it as "the next working day after each R4 date", it is now 2027-03-12. The original question is not in what I was given, so that reading is inferred from the hand-off.
+- R1, R3 and R5 use only A and C, so they stand. I recomputed them and they are correct.
+
+Why each action comes out as it does:
+
+- A1 rests on R2, R3 and R6. R2 and R6 changed, so finance has accepted the wrong series B figures and needs the new ones.
+- A2 rests on R3 and R5. Neither changed, so the approval stands.
+- A3 rests on R3, R4 and R8. R4 and R8 changed, so the rota must be confirmed with the team again.
+- A4 rests on R1, R3 and R5. None changed, so Priya's entry stands.
+
+One thing to check on A2: it is called the "series B summary", but its recorded basis contains no series B dates. I went by the recorded basis. If the document the board saw does print the day 15 dates, it needs correcting.

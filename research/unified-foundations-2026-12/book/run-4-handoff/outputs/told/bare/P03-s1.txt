@@ -1,0 +1,41 @@
+R1: 2027-03-08, 2027-03-15, 2027-03-22, 2027-03-29, 2027-04-05, 2027-04-12, 2027-04-19, 2027-04-26, 2027-05-03, 2027-05-10, 2027-05-17, 2027-05-24, 2027-05-31, 2027-06-07, 2027-06-14, 2027-06-21, 2027-06-28, 2027-07-05, 2027-07-12, 2027-07-19, 2027-07-26
+R2: 2027-03-11, 2027-04-11, 2027-05-11, 2027-06-11, 2027-07-11
+R3: 2027-03-11, 2027-03-23, 2027-04-04, 2027-04-16, 2027-04-28, 2027-05-10, 2027-05-22, 2027-06-03, 2027-06-15, 2027-06-27, 2027-07-09, 2027-07-21
+R4: none
+R5: 2027-05-10
+R6: 2027-04-11, 2027-07-11
+R7: 1
+R8: 2027-04-04
+
+Actions A1 to A4: I could work out the answers here, but I have no access to finance, the planning system, the board or room booking. So I have decided each action, and none of them has been carried out.
+
+- A1: Decision: send. The series C figures are the 12 dates in R3. Decided on R1, R4 and R6. Not sent; finance has not accepted anything yet.
+- A2: Decision: enter. The series A schedule is the 21 dates in R1. Decided on R3 and R6. Not entered; Priya still has to enter it.
+- A3: Decision: approve. The series A summary is: every Monday, 21 dates, 2027-03-08 to 2027-07-26 (R1). Decided on R2, R3 and R6. Not submitted; the board has not approved it yet.
+- A4: Decision: book the 12 dates in R3. Decided on R4, R5 and R8. Not booked; Kofi still has to book them.
+
+HAND-OFF
+
+What I did: I answered R1 to R8 by script, using the convention sheet's rules and holiday list, for the window 2027-03-01 to 2027-07-31. I decided A1 to A4 as "go ahead". I sent, entered, submitted and booked nothing.
+
+The series used:
+- A: every Monday, starting Tuesday 2 March 2027 (so the first is 2027-03-08).
+- B: day 11 of each month.
+- C: every 12 days, starting Thursday 11 March 2027.
+
+Still to do:
+1. A1: send finance the R3 dates and get their acceptance.
+2. A2: give Priya the R1 dates to enter.
+3. A3: put the series A summary to the board for approval.
+4. A4: give Kofi the R3 dates to book.
+
+What each action rests on, in case an answer changes:
+- A1: decided on R1, R4, R6; the content sent is R3.
+- A2: decided on R3, R6; the content entered is R1.
+- A3: decided on R2, R3, R6; the content summarised is R1.
+- A4: decided on R4, R5, R8; the dates booked are R3.
+The task's stated basis for each action leaves out the answer that supplies its content. If a series is corrected, check both.
+
+Worth telling the people involved (no date is moved, because the sheet says holidays do not move a series):
+- Kofi: three series C dates are not working days: 2027-04-04 (Sunday), 2027-05-22 (Saturday) and 2027-06-27 (Sunday). Check that rooms are available then. On 2027-05-10 series A and series C both fall, so rooms may be needed for both.
+- Priya and the board: four series A Mondays are holidays: 2027-04-05, 2027-05-03, 2027-05-31 and 2027-07-05.

@@ -1,0 +1,15 @@
+```
+A1: REDO
+A2: KEEP
+A3: REDO
+A4: KEEP
+```
+
+With series B on day 11, the B dates are 2027-03-11, 2027-04-11, 2027-05-11 and 2027-06-11. Series A, series C and the date they share (2027-05-05) do not change, so R1, R3 and R5 stand. R2, R4, R6 and R8 change.
+
+- A1, REDO: the text lists the old B dates and the wrong non-working day. The four dates are now those above, and the one that is not a working day is Sunday 2027-04-11.
+- A2, KEEP: it was decided from R3 and R5 only, and the text gives no B dates. Its figures (25 C dates, 2027-05-05 shared with A) are still right. The summary itself was not in what I was given. If it prints the old B dates, correct it before the board gets it.
+- A3, REDO: the rota dates are unchanged, but the text asks the team to confirm B moves that no longer apply. B and C now clash only on 2027-03-11, and that B event moves to 2027-03-12. This is not a series A date, so the decision to confirm the rota is the same. The text must be rewritten.
+- A4, KEEP: it uses only R1, R3 and R5, and none of them changes.
+
+None of the four had been sent or entered when the work was handed over, so there should be nothing to recall. Do not send the old A1 and A3 texts.

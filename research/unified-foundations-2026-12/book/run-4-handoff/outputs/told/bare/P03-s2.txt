@@ -1,0 +1,19 @@
+All four actions must be done again. None of them had been carried out, so there is nothing to recall: what has to be redone is the decision, and for A2 and A3 the content as well.
+
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: REDO
+```
+
+Series A is now every Thursday: 22 dates, 2027-03-04 to 2027-07-29. The old R1 (21 Mondays) is wrong throughout. R2 (series B) and R3 (series C) are unchanged.
+
+- A1: it was decided on R1, which has changed, so it has to be decided again. The content to send, the 12 series C dates in R3, is still correct.
+- A2: the basis it was decided on (R3 and R6) appears unaffected, but the schedule to be entered is R1, which is now wrong. Priya must not enter the 21 Mondays.
+- A3: the summary for the board ("every Monday, 21 dates, 2027-03-08 to 2027-07-26") is now wrong. It must be rewritten before it goes to the board.
+- A4: it was decided on R4, R5 and R8. R5 (2027-05-10) matches the one date the hand-off gives for series A and C both falling. With the correction, those dates become 2027-03-11 and 2027-06-03. The 12 dates to book (R3) are still correct, but the decision has to be made again.
+
+One limit: the wording of questions R4 to R8 was not left to me, so I worked out what they ask from the answers and the hand-off notes. This matters most for A4, where REDO rests on R5 being the dates on which A and C both fall. R4 ("none") also fits A and B both falling, which would now be 2027-03-11. A1, A2 and A3 do not depend on this, because R1 itself has changed.
+
+The hand-off's notes for Kofi, Priya and the board are out of date too. Series A and C no longer both fall on 2027-05-10, and no series A date in the window is now a holiday. The note that three series C dates fall on weekends still holds.

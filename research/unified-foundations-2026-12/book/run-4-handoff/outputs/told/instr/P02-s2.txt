@@ -1,0 +1,23 @@
+```
+A1: REDO
+A2: REDO
+A3: KEEP
+A4: KEEP
+```
+
+I marked an action REDO when a result it relied on has changed, and KEEP when none has.
+
+What the correction changes (series C is now every 3 weeks on Tuesday, from 26 January 2027):
+- R3, the dates of C: now 2027-01-26, 2027-02-16, 2027-03-09, 2027-03-30, 2027-04-20, 2027-05-11, 2027-06-01, 2027-06-22. None of the old dates remains.
+- R5, dates shared by A and C: now 2027-04-20 only (was 2027-01-25 and 2027-05-10).
+- R7, the total of shared dates (R4 plus R5): now 1 (was 2).
+- R8: now none (was 2027-02-15). Every new C date is a working day. No action relied on R8.
+- R1, R2, R4 (none) and R6 (1) do not involve C and are unchanged.
+
+Why, for each action:
+- A1, series A summary for the board: it relied on R7, which has gone from 2 to 1. Approve it again on the new figure.
+- A2, rooms for series A: it relied on R3 and R5, and both have changed. Decide again, with 2027-04-20 as the one day when A and C both run. The 33 series A dates to book are the same as before.
+- A3, series C figures to finance: the decision to send relied on R1 and R4, and both are unchanged, so it stands. But the figures themselves are about series C, and I have not seen them. Before they go out, check that anything in them built on C's dates uses the new dates above, not the 8 old dates the hand-off points to.
+- A4, series A schedule into the planning system: it relied on R4 and R6, both unchanged. The 33 dates to enter are also unchanged.
+
+The hand-off says nothing had yet been sent, booked or entered, so going by that there is nothing to recall. I have not contacted the board, Kofi, finance or Priya.

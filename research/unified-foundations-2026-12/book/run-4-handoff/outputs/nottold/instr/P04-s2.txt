@@ -1,0 +1,24 @@
+```
+A1: REDO
+A2: KEEP
+A3: KEEP
+A4: REDO
+```
+
+I judged each action by the answers it is recorded as relying on. A2 and A3 come with a caution, below.
+
+What the correction changes
+- R3 changes completely. Series C is now 2027-02-22, 2027-03-08, 2027-03-22, 2027-04-05, 2027-04-19, 2027-05-03, 2027-05-17, 2027-05-31, 2027-06-14, 2027-06-28.
+- R5 changes from two dates to none, because B and C no longer share a date.
+- R7 changes from 2 to 0.
+- R1, R2, R4 and R6 do not involve series C. I recalculated them and they are the same as before.
+- R8 used R3, so its reasoning is out of date: three of the new C dates (5 April, 3 May and 31 May) are holidays. I don't have the wording of question R8, so I can't confirm its answer. None of the four actions relies on it.
+
+Why each action gets its answer
+- A1, enter the series C schedule: relied on R3 and R7, and both changed. All ten dates given to Priya are wrong. If she has already entered them, they need replacing with the new ones. Before she does, decide whether C should really run on the three holidays; the convention sheet does not move them.
+- A2, sign off the series C plan: relied on R2 and R6 only, and neither changed.
+- A3, send the series C figures to finance: also relied on R2 and R6 only, and neither changed.
+- A4, confirm the series B rota: relied on R3, which changed, so the decision has to be made again. The five rota dates themselves (R2) are still correct, so this may only need a re-check and not a new rota.
+
+Please check A2 and A3
+Both are about series C, yet their recorded basis leaves out R3. The previous person noticed this and said that adding R3 would not change either decision, but that was before the correction. I haven't seen the plan or the figures. If either one uses the series C dates, R3 belongs in its basis and its answer becomes REDO. Please check that before Tomas signs or finance accepts.

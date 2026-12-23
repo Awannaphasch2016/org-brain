@@ -1,0 +1,25 @@
+A1 and A3 must be done again. A2 and A4 can stand.
+
+```
+A1: REDO
+A2: KEEP
+A3: REDO
+A4: KEEP
+```
+
+With series B on day 11, its dates are 2027-03-11, 2027-04-11, 2027-05-11 and 2027-06-11. I recomputed the answers with that change. The original questions for R1 to R8 were not in what I received, so I inferred R4 to R8 from the dates and the "rests on" lists; those readings reproduce every old answer exactly.
+
+- Unchanged: R1 (series A), R3 (series C) and R5 (A and C both fall, 2027-05-05). None of them uses series B.
+- Changed: R2 (the new dates above) and R4 (B and C both fall), which goes from 2027-04-15 and 2027-05-15 to 2027-03-11 only.
+- Also changed, on my reading of the questions: R6 (series B dates that are not working days) becomes 2027-04-11, R7 (the count of R4 and R5 dates) becomes 2, and R8 (the next working day after each R4 date) becomes 2027-03-12.
+
+Why each action falls where it does:
+
+- A1 was decided on R2, R3 and R6. R2 and R6 changed, so finance has the wrong series B figures.
+- A2 was decided on R3 and R5. Neither changed.
+- A3 was decided on R3, R4 and R8. R4 and R8 changed. It is worded as a series A rota, and series A itself did not change, but the answers it was decided on did.
+- A4 was decided on R1, R3 and R5. None changed.
+
+One check on A2: it is called "the series B summary", although the answers it was decided on do not use series B. The decision stands on that record. I have not seen the summary itself, so if it prints series B dates, those need correcting to day 11.
+
+I have not redone A1 or A3. The previous person also recorded that they sent and entered nothing outside their folder, so it is worth confirming what finance and the team actually received before resending.

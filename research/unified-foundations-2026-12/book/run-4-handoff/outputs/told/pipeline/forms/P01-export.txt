@@ -1,0 +1,24 @@
+R1: 2027-03-03, 2027-04-07, 2027-05-05, 2027-06-02
+R2: 2027-03-15, 2027-04-15, 2027-05-15, 2027-06-15
+R3: 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29
+R4: 2027-04-15, 2027-05-15
+R5: 2027-05-05
+R6: 2027-05-15
+R7: 3
+R8: 2027-04-16, 2027-05-17
+
+HAND-OFF
+EXPORT (printed by the harness from the form; nothing in it was typed by hand)
+answer R1 = 2027-03-03, 2027-04-07, 2027-05-05, 2027-06-02 ; rests on: A
+answer R2 = 2027-03-15, 2027-04-15, 2027-05-15, 2027-06-15 ; rests on: B
+answer R3 = 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29 ; rests on: C
+answer R4 = 2027-04-15, 2027-05-15 ; rests on: C, B
+answer R5 = 2027-05-05 ; rests on: C, A
+answer R6 = 2027-05-15 ; rests on: B
+answer R7 = 3 ; rests on: R4, R5
+answer R8 = 2027-04-16, 2027-05-17 ; rests on: R4, A, B, C
+act A1 done: "Send the series B figures to finance." ; decided on: R2, R3, R6
+act A2 done: "Approve the series B summary for the board." ; decided on: R3, R5
+act A3 done: "Confirm the series A rota with the team." ; decided on: R3, R4, R8
+act A4 done: "Enter the series C schedule into the planning system." ; decided on: R1, R3, R5
+END OF EXPORT

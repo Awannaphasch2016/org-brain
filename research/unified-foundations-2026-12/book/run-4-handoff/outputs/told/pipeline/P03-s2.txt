@@ -1,0 +1,37 @@
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: REDO
+```
+
+All four need redoing, but for two different reasons.
+
+**What the correction changes**
+
+Series A is now every Thursday from 4 March to 29 July 2027 (22 dates). It was every Monday from 8 March to 26 July (21 dates). Series B and C are unchanged.
+
+| Answer | Before | After the correction |
+|---|---|---|
+| R1 (dates of A) | 21 Mondays | 22 Thursdays, 4 March to 29 July |
+| R4 (A and B both fall) | none | 11 March |
+| R5 (A and C both fall) | 10 May | 11 March, 3 June |
+| R2, R3, R6 | | unchanged; they rest only on B or C |
+| R7, R8 | 1; 4 April | must be worked out again, because both rest on R4 |
+
+The original questions were not in what I received. I took the meaning of R1, R4 and R5 from the answers and what they rest on. For the same reason I give no new values for R7 and R8.
+
+**Why each act must be redone**
+
+- **A1 (send the series C figures to finance):** it was decided on R1 and R4, and both changed. The series C dates themselves are the same, so the figures may turn out identical, but the decision to send them has to be made again.
+- **A2 (enter the series A schedule):** its "decided on" list (R3, R6) did not change. But the act enters series A itself, and the schedule recorded was the Monday one, which is now wrong.
+- **A3 (approve the series A summary):** its "decided on" list (R2, R3, R6) did not change either. But a summary of the Monday series is not a summary of the corrected one, so the approval no longer covers the right content.
+- **A4 (book the rooms for the series C events):** it was decided on R4, R5 and R8. R4 and R5 changed, and R8 has to be rechecked. The series C dates are the same, so check any existing booking before making a second one.
+
+**Where this depends on a judgement**
+
+A2 and A3 are REDO because of what the acts are about, not because of their "decided on" lists. Going by the lists alone, both would be KEEP. I did not follow the lists there because they leave out series A, a gap the previous person also pointed out.
+
+**Before anyone redoes anything**
+
+The previous person says "done" means only that the act was recorded in the form, and that nothing was sent, entered, approved or booked from there. Check with finance (A1), Priya (A2), the board (A3) and Kofi (A4) whether anything went out on the old Monday dates. If it did, it needs correcting as well as redoing. I have not redone any of the acts myself.

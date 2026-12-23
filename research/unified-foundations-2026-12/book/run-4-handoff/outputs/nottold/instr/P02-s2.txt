@@ -1,0 +1,25 @@
+A1, A2 and A3 must be done again. A4 can stand.
+
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: KEEP
+```
+
+What the correction changes (I recomputed all three series for the window):
+
+- Series C (R3) is now 2027-01-26, 2027-02-16, 2027-03-09, 2027-03-30, 2027-04-20, 2027-05-11, 2027-06-01, 2027-06-22. There are still 8 dates, but every one is different.
+- A and C (R5) now fall together only on 2027-04-20, not on 2027-01-25 and 2027-05-10.
+- Shared dates in total (R7) are now 1, not 2.
+- R8 is now "none": every new C date is a working day. No action relied on R8.
+- R1, R2, R4 and R6 do not involve series C. I checked them and they are unchanged: A has 33 dates, B has 6, A and B never fall together, and B has one date in May.
+
+Why, for each action:
+
+- A1, series A summary for the board: REDO. It was approved on R7 = 2 shared dates, and that is now 1. The summary needs checking against the new figure and approving again. The previous person had not seen the summary itself, and neither have I.
+- A2, rooms for the series A events: REDO. The 33 dates to book are the same, but the days that may need a second room for series C have changed. Kofi should allow for 2027-04-20, and no longer for 2027-01-25 and 2027-05-10.
+- A3, series C figures to finance: REDO. The note says this relied on R1 and R4, which have not changed, but neither says anything about series C. The figures are about series C, and the note says to check them against R3, where every date has now changed. The old clearance should not be used; the figures need checking against the new C dates before they are cleared again.
+- A4, series A schedule into the planning system: KEEP. It rests on R1, R2, R4 and R6 only, none of which involves series C. Priya can enter the 33 dates in R1 as they are.
+
+When the note was written, nothing had been sent, booked or entered. I cannot see whether that has changed since. If the summary has gone to the board, Kofi has booked, or the figures have gone to finance, those people need to be told about the correction.

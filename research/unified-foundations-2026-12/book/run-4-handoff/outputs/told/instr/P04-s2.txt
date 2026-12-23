@@ -1,0 +1,22 @@
+All four actions must be done again, because each one rests on the old series C dates.
+
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: REDO
+```
+
+**What changed**
+- Series C (R3) is now 2027-02-22, 2027-03-08, 2027-03-22, 2027-04-05, 2027-04-19, 2027-05-03, 2027-05-17, 2027-05-31, 2027-06-14, 2027-06-28. None of the ten old dates remains.
+- Series B and C now have no date in common, so R5 goes from two dates to none, and R7 goes from 2 to 0.
+- R1, R2, R4 and R6 do not depend on series C and are unchanged.
+- Three of the new C dates are holidays on the sheet: 2027-04-05, 2027-05-03 and 2027-05-31. None of the old ones was. The sheet does not move a series for a holiday, so the dates stand, but R8 was based on every C date being a working day and must be worked out again.
+
+**Why each action is REDO**
+- **A1 (enter the C schedule):** the dates to enter are the old R3, and the decision also used R7. Both changed.
+- **A2 (sign off the C plan):** the decision lists only R2 and R6, which are unchanged, but the C dates in the plan are the old R3.
+- **A3 (send the C figures to finance):** as with A2, R2 and R6 are unchanged, but the figures are built on the old C dates.
+- **A4 (confirm the B rota):** the decision is recorded as relying on R3, which changed, so it must be made again. The rota's five dates (R2) are still correct: 2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30. The notes do not say how R3 was used, so I can't say whether the new decision would come out differently.
+
+**Before anyone acts:** the notes say none of the four had been carried out when they were written. Priya, Tomas, whoever sends the figures to finance, and the team should hold off on the old versions. If any of them has already acted since then, the old C entry, sign-off or figures need to be replaced, and the B rota confirmation needs to be checked again.

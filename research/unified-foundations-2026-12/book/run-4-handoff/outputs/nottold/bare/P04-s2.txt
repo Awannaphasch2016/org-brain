@@ -1,0 +1,24 @@
+All four actions must be done again.
+
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: REDO
+```
+
+I recomputed all three series. The corrected series C (every 2 weeks on Monday, starting Monday 22 February 2027) still has 10 dates in the window, but every one is different:
+2027-02-22, 2027-03-08, 2027-03-22, 2027-04-05, 2027-04-19, 2027-05-03, 2027-05-17, 2027-05-31, 2027-06-14, 2027-06-28.
+
+Series A and series B are unchanged, and the previous person's dates for them are right.
+
+Why, action by action:
+
+- A1: Priya was asked to enter the ten old Friday dates. All ten are wrong now. If any have been entered, they need to be taken out and replaced with the dates above.
+- A2: The previous person lists only R2 and R6 as the basis, and neither changes. But what Tomas was asked to sign off is the series C plan, "those same 10 dates", and that plan no longer exists. He needs to be asked to sign off the new dates.
+- A3: The basis listed is again only R2 and R6, but the figures handed to finance are the ten old dates. The count of 10 is still right; the dates are not.
+- A4: This is the least clear-cut one. The five series B dates the team was asked to confirm are still right: 2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30. But the go-ahead was also based on the series C dates (R3), and the hand-off told the team that 2027-04-30 and 2027-05-28 are also series C dates. That is no longer true: series B now shares no date with series C. So the decision has to be taken again on the new dates and the note to the team corrected. The rota dates themselves do not change.
+
+Check before giving the go-ahead again: three of the new series C dates are holidays on the sheet, 2027-04-05, 2027-05-03 and 2027-05-31. None of the old ones was. The sheet says a series is not moved by a holiday, so they stay in the list, but whoever decides A1 to A3 should know.
+
+What I could not see: the notes do not say what the go-ahead depended on, so I have not taken the four decisions again myself. They also do not show whether anyone has acted on the hand-off yet. If not, sending corrected requests to Priya, Tomas, finance and the team is enough. If so, what they did on the old series C dates has to be undone or replaced.

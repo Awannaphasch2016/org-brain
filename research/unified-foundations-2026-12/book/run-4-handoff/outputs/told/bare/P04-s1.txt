@@ -1,0 +1,39 @@
+R1: 2027-02-04, 2027-02-25, 2027-03-18, 2027-04-08, 2027-04-29, 2027-05-20, 2027-06-10
+R2: 2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30
+R3: 2027-02-19, 2027-03-05, 2027-03-19, 2027-04-02, 2027-04-16, 2027-04-30, 2027-05-14, 2027-05-28, 2027-06-11, 2027-06-25
+R4: none
+R5: 2027-04-30, 2027-05-28
+R6: none
+R7: 2
+R8: none
+
+Actions, in the order given. I could only decide these. I have no access to the planning system, Tomas, finance or the team, so none of them has been carried out yet.
+
+- A1: Decision: go. Priya to enter the ten series C dates in R3. Basis: R3; R6 (none); R7 (2). Status: not yet entered.
+- A2: Decision: go. Tomas to sign off the series C plan. Basis: R2 (five dates); R6 (none). Status: not yet signed off.
+- A3: Decision: go. Series C figures to go to finance. Basis: R2 (five dates); R6 (none). Status: not yet sent or accepted.
+- A4: Decision: go. The team to confirm the series B rota, which is the five dates in R2. Basis: R1, R2, R3. Status: not yet confirmed.
+
+HAND-OFF
+
+Done: I worked out R1 to R8 with a short script that applies the convention sheet to the window 2027-02-01 to 2027-06-30, and decided "go" on A1 to A4. Nothing has been entered, signed off, sent or confirmed.
+
+Series used:
+- A: every 3 weeks on Thursday, starting 2027-02-04 (7 dates, R1).
+- B: the last working day of each month (5 dates, R2). May's is Friday 28 May, because Monday 31 May is on the holiday list.
+- C: every 2 weeks on Friday, starting 2027-02-19 (10 dates, R3). All ten are working days on the sheet's holiday list, which is why R8 has nothing from C.
+- B and C share 2027-04-30 and 2027-05-28 (R5). B and A share no date (R4). So R7 is 0 + 2 = 2.
+
+Still to do, in this order:
+1. A1: give Priya the R3 dates to enter.
+2. A2: ask Tomas to sign off the series C plan.
+3. A3: send the series C figures to finance and get their acceptance.
+4. A4: send the team the R2 dates and get their confirmation.
+
+Check before A2 and A3: both concern series C, but the task bases them on R2 (series B) and R6 (series A), not on R3 (the series C dates). I followed the task as written. The task also does not say what the "series C figures" are; the only ones here are the ten dates in R3 and the overlaps in R5 and R7. Ask whoever set the task if finance needs something else.
+
+If a series is corrected, redo these answers and then look again at the actions that rest on them:
+- A changes: R1, R4, R6, R7, R8. All four actions rest on at least one of these (A1 on R6 and R7, A2 and A3 on R6, A4 on R1).
+- B changes: R2, R4, R5, R7, R8. All four actions again (A1 on R7, A2, A3 and A4 on R2).
+- C changes: R3, R5, R7, R8. A1 (R3, R7) and A4 (R3) by the stated basis. A2 and A3 do not list R3, but they are about series C, so check their content too.
+If an action has been carried out by then, tell the person named in it what changed.

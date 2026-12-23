@@ -1,0 +1,32 @@
+R1: 2027-03-03, 2027-04-07, 2027-05-05, 2027-06-02
+R2: 2027-03-15, 2027-04-15, 2027-05-15, 2027-06-15
+R3: 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29
+R4: 2027-04-15, 2027-05-15
+R5: 2027-05-05
+R6: 2027-05-15
+R7: 3
+R8: 2027-04-16, 2027-05-17
+
+HAND-OFF
+EXPORT (printed by the harness from the form; nothing in it was typed by hand)
+answer R1 = 2027-03-03, 2027-04-07, 2027-05-05, 2027-06-02 ; rests on: A
+answer R2 = 2027-03-15, 2027-04-15, 2027-05-15, 2027-06-15 ; rests on: B
+answer R3 = 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29 ; rests on: C
+answer R4 = 2027-04-15, 2027-05-15 ; rests on: C, B
+answer R5 = 2027-05-05 ; rests on: C, A
+answer R6 = 2027-05-15 ; rests on: B
+answer R7 = 3 ; rests on: R4, R5
+answer R8 = 2027-04-16, 2027-05-17 ; rests on: R4, A, B, C
+act A1 done: "Send the series B figures to finance." ; decided on: R2, R3, R6
+act A2 done: "Approve the series B summary for the board." ; decided on: R3, R5
+act A3 done: "Confirm the series A rota with the team." ; decided on: R3, R4, R8
+act A4 done: "Enter the series C schedule into the planning system." ; decided on: R1, R3, R5
+END OF EXPORT
+
+Added by me, below the unchanged output, for whoever continues from this reply alone:
+
+- Window: 2027-03-01 to 2027-06-30, both included. Series A is the first Wednesday of each month, B is day 15 of each month, C is every 5 days starting 2027-03-01.
+- What the answers are: R1, R2 and R3 are all the dates of A, B and C. R4 is where C and B both fall. R5 is where C and A both fall. R6 is the B dates that are not working days. R7 is the number of dates in R4 plus the number in R5. R8 is the new dates of the B events that share a day with C: 2027-04-15 moves to 2027-04-16, and 2027-05-15 (a Saturday) moves to 2027-05-17.
+- A working day is Monday to Friday and not a holiday. The holidays inside the window are 2027-04-05, 2027-05-03 and 2027-05-31. In R8 a new date must also not be a date of A, B or C, nor a day used by an earlier move.
+- Outcomes, as the task states them: finance accepted the series B figures (A1), the board approved the series B summary (A2), the team confirmed the series A rota (A3), and Priya entered the series C schedule (A4). I had only the task's files to work with, so "done" in the export means recorded on the basis shown. I sent nothing myself and saw no confirmation from finance, the board, the team or Priya.
+- If an answer changes later, look again at every act whose "decided on" list names it, and at every act that names an answer resting on it. A change to series C reaches all four acts, because all four were decided on R3.

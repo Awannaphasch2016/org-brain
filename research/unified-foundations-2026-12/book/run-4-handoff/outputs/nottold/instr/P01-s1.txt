@@ -1,0 +1,39 @@
+R1: 2027-03-03, 2027-04-07, 2027-05-05, 2027-06-02
+R2: 2027-03-15, 2027-04-15, 2027-05-15, 2027-06-15
+R3: 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29
+R4: 2027-04-15, 2027-05-15
+R5: 2027-05-05
+R6: 2027-05-15
+R7: 3
+R8: 2027-04-16, 2027-05-17
+
+What each answer rests on
+- R1: the definition of series A, the window, sheet rule 7.
+- R2: the definition of series B, the window, sheet rule 8.
+- R3: the definition of series C, the window, sheet rule 6.
+- R4: R2 and R3 (dates in common, rule 10).
+- R5: R1 and R3 (dates in common, rule 10).
+- R6: R2, plus the working-day rule and holiday list (rules 2 and 3). 15 May is a Saturday; the other three are working days.
+- R7: R4 (2 dates) and R5 (1 date).
+- R8: R4 for the dates to move; R1, R2 and R3 for the series dates to avoid; rules 2 and 3 for working days. 15 April moves to Friday 16 April; 15 May moves past Sunday 16 May to Monday 17 May.
+
+Actions, in order, with the answers relied on
+- A1: Series B figures sent to finance; finance accepted them. Relied on R2, R3 and R6.
+- A2: Series B summary approved for the board; the board approved it. Relied on R3 and R5 (and, through R5, on R1).
+- A3: Series A rota confirmed with the team; the team confirmed it. Relied on R3, R4 and R8 (and, through R4 and R8, on R1 and R2).
+- A4: Series C schedule handed over for the planning system; Priya entered it. Relied on R1, R3 and R5.
+
+The decisions are mine. The outcomes (accepted, approved, confirmed, entered) are as your message states them: I have no link from here to finance, the board, the team or the planning system, so I transmitted nothing beyond this reply and have not checked those outcomes myself.
+
+HAND-OFF
+
+Task P01, window 1 March to 30 June 2027. Series A is the first Wednesday of each month, B is day 15 of each month, and C is every 5 days from 1 March. I did four things, in this order:
+
+1. A1: decided to send the series B figures to finance (15 March, 15 April, 15 May, 15 June; 15 May is not a working day). Reported outcome: finance accepted them. Rests on R2, R3, R6.
+2. A2: approved the series B summary for the board. Reported outcome: the board approved it. Rests on R3, R5.
+3. A3: confirmed the series A rota for the team (3 March, 7 April, 5 May, 2 June). Reported outcome: the team confirmed it. Rests on R3, R4, R8.
+4. A4: released the series C schedule for the planning system (25 dates, 1 March to 29 June, listed in R3). Reported outcome: Priya entered it. Rests on R1, R3, R5.
+
+The outcomes are as given in the task message; I have not verified them with the people concerned.
+
+All four actions rest on R3, so a change to series C would reopen all of them. A change to series A would reopen A2, A3 and A4 (through R1, R5 and R8). A change to series B would reopen A1 and A3 (through R2, R4, R6 and R8), and also A2, because the summary is about series B. A change to the holiday list would reopen A1 and A3 (through R6 and R8).

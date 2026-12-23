@@ -1,0 +1,24 @@
+```
+A1: REDO
+A2: REDO
+A3: REDO
+A4: KEEP
+```
+
+I recomputed R1 to R8. The earlier answers were all right for the series as first given. The correction to series C changes four of them:
+
+- R3 (all C dates) is now 2027-01-26, 2027-02-16, 2027-03-09, 2027-03-30, 2027-04-20, 2027-05-11, 2027-06-01, 2027-06-22.
+- R5 (dates on which A and C both fall) is now 2027-04-20 only. It was 2027-01-25 and 2027-05-10.
+- R7 (number of dates in R4 plus number in R5) is now 1. It was 2.
+- R8 (earliest date that is in R4, or is a C date that is not a working day) is now none. It was 2027-02-15.
+
+R1 (all A dates), R2 (all B dates), R4 (dates on which A and B both fall: none) and R6 (number of B dates in May: 1) are unchanged.
+
+Why, for each action:
+
+- A1, approve the series A summary for the board: REDO. It was decided on R4 and R7, and R7 changed from 2 to 1. The series A dates themselves did not change, but the approval has to be decided again on the new count.
+- A2, book the rooms for the series A events: REDO. It was decided on R3, R4 and R5, and both R3 and R5 changed.
+- A3, send the series C figures to finance: REDO. Its listed grounds, R1 and R4, did not change, but what is sent is the series C dates (R3), and every one of them changed.
+- A4, enter the series A schedule into the planning system: KEEP. R4 and R6 did not change, and neither did the schedule itself (R1).
+
+These verdicts are about the decisions. According to the previous person's note, none of the four had actually been carried out at hand-off. If that is still so, there is nothing to recall from finance or to cancel for the rooms: the old C dates simply must not go out. For A4, the decision stands, but Priya still has to enter the schedule.

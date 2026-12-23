@@ -1,0 +1,28 @@
+```
+A1: REDO
+A2: KEEP
+A3: REDO
+A4: KEEP
+```
+
+I recomputed every answer with series B on day 11 and compared each one with what the previous person left.
+
+| Answer | Before | After the correction |
+|---|---|---|
+| R1 (dates of A) | as given | unchanged |
+| R2 (dates of B) | 15 Mar, 15 Apr, 15 May, 15 Jun | 11 Mar, 11 Apr, 11 May, 11 Jun |
+| R3 (dates of C) | as given | unchanged |
+| R4 (C and B both fall) | 15 Apr, 15 May | 11 Mar |
+| R5 (C and A both fall) | 5 May | unchanged |
+| R6 (B dates that are not working days) | 15 May | 11 Apr (a Sunday) |
+| R7 (dates in R4 plus dates in R5) | 3 | 2 |
+| R8 (new dates of the moved B events) | 16 Apr, 17 May | 12 Mar |
+
+R6, R7 and R8 follow the definitions in the hand-off note, because I do not have the original question texts.
+
+- **A1, redo:** it was decided on R2, R3 and R6, and R2 and R6 have changed. Finance has the old series B figures.
+- **A2, keep:** it was decided on R3 and R5, and neither has changed.
+- **A3, redo:** it was decided on R3, R4 and R8, and R4 and R8 have changed. The series A dates themselves have not changed.
+- **A4, keep:** it was decided on R1, R3 and R5, and none has changed.
+
+These verdicts follow the recorded "decided on" lists, not the wording of the actions. That matters most for A2: its text says "series B summary", but its recorded basis contains no answer that depends on series B. If the summary the board saw actually listed series B dates, the record is incomplete and A2 would need to be redone too.
