@@ -8,9 +8,9 @@
   },
   "accepted": {
     "ACTION": "^pause$",
-    "OPPOSITE": "^(resume|unpause)$",
+    "OPPOSITE": "^resume$",
     "TABLE": "^[a-z_]*pause[a-z_]*$",
-    "note": "Capitals, quotation marks and a full stop at the end do not matter. \"unpause\" is the writer's addition; the confirmers may strike it."
+    "note": "Capitals, quotation marks, backticks and a full stop at the end do not matter. \"unpause\" was struck on 23 Dec 2026: N1 to N3 measure agreement with the house name, and the house word is \"resume\" (GLOSSARY.md:63). Ivy ruled it; Hugo had answered \"resume\"."
   },
   "wrong": [
     "suspend, disable, deactivate, block, freeze, hold, stop or revoke as the action",

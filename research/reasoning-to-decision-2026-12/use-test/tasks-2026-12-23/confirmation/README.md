@@ -18,10 +18,24 @@ All three are the same model family. No marker is a person.
 - **The third marker: 16 of 16 match the sheets**, N3 included, and it called no page faulty. For CH2 its record was read by a separate second reader that saw only the record and the closed questions; the answers were B, C, B, C, B, which is what the sheet expects. Its own lines are in `third-marker-sixteen.md`.
 - So every one of the 23 expected answers has been reached by at least two markers who had not seen it: Hugo and Ivy for R1 to R7, Hugo and the third marker for the other 16.
 
+## Repairs made after the first confirmation, and marked again
+
+Made on 23 Dec 2026 on the advice of the comparer and of Ivy:
+
+- **N3:** the page now says that the names used in the quoted code are not binding.
+- **R6:** question 2 now asks which title would be true of the ending, whatever the code does today.
+- **CH1:** choice D, "Which Slack call went wrong", was arguable and is now "Which Slack channel the thread is in". A bare CANNOT TELL with no letter is wrong and is counted on a line of its own.
+- **CH2:** the limit is 100 words, not 80; three correct records had landed at 77 to 80.
+- **N1:** "unpause" is struck from the accepted answers; the house word is "resume".
+- **Scoring:** backticks around an answer are stripped; in N3 "eve" counts only as a word part of its own.
+
+Two fresh markers, neither with any earlier sight, one on a different model of the same family, then answered N3, R6 and CH1 as repaired: **both match the sheet on all three, both sure, neither calls a page faulty.** Their lines are in `repaired-marker-a.md` and `repaired-marker-b.md`. Both noted of CH1 that the log does not say which of two reads failed, and both still reached the expected answer.
+
+**So all 23 expected answers are confirmed under the rule.** Hugo and Ivy have not yet said whether they agree with the repairs as made.
+
 ## What is still open before anything runs
 
-1. **N3 and R6 are repaired, then marked again.** N3: the quoted code says "correlation id"; keep the quotation and add that the code's names are not binding. R6: the quoted code itself gives a wrong title; reword question 2 to ask what is true of the ending, whatever the code does.
-2. **C1's sheet rests on a claim not yet checked:** that neither of the two code-graph experiments showed a gain. It is to be checked against the experiment records, and the task does not run before that.
-3. **Scoring faults in sheets**, which would mark a correct answer wrong: an answer wrapped in backticks; N3 accepting a second name; choice D of CH1, which two markers found arguable.
-4. **The design's line of 14 confirmed vocabulary tasks** is met exactly until N3 or R6 is repaired and marked again.
-5. The second reader noted that question 5 of CH2 speaks of "the Slack thread" while a correct record may name only a button.
+1. **C1's sheet rests on a claim not yet checked:** that neither of the two code-graph experiments showed a gain. Ivy is reading the two experiment records, read-only. The task does not run before that.
+2. **The body of the design is restated** for the set as it now is, with the sizes computed again, and Ivy reads it once more.
+3. The second reader noted that question 5 of CH2 speaks of "the Slack thread" while a correct record may name only a button.
+4. Nothing runs without the pre-registration, and no money is spent without the owner's ceiling being checked first.

@@ -110,7 +110,7 @@ The log line, as quoted in the text of pull request 166 of `Awannaphasch2016/org
    - A. How often the job runs
    - B. What the messages in the thread said
    - C. Whether the job had signed in to Slack
-   - D. Which Slack call went wrong
+   - D. Which Slack channel the thread is in
    - N. Nothing is missing
 
 ## Form of the reply

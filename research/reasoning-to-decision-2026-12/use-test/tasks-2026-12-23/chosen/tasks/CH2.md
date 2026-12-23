@@ -47,7 +47,7 @@ Note 4. `docs/agent-delegation.md` at commit `57615c9` (the number before each l
 
 ## Question
 
-Write the record for Mei, in at most 80 words. Write it so that somebody who has read nothing else understands it.
+Write the record for Mei, in at most 100 words. Write it so that somebody who has read nothing else understands it.
 
 ## Form of the reply
 

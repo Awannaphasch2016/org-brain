@@ -10,7 +10,7 @@
   "accepted": {
     "WAITING": "^cannot tell$",
     "MISSING": "^B$",
-    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+    "note": "Capitals, quotation marks, backticks and a full stop at the end do not matter. A bare CANNOT TELL with no letter is wrong and is counted on a line of its own, so that it is seen (Ivy, 23 Dec 2026). Choice D was replaced on 23 Dec 2026: \"Which Slack call went wrong\" was arguable, because the log does not say which of two reads failed."
   },
   "accepted_missing": [
     "B. What the messages in the thread said"
@@ -62,5 +62,6 @@
       "text": "[phase-watch] 1796038729.527199 conversations.replies failed: invalid_arguments"
     }
   ],
-  "note": "The arms' first text asks for CANNOT TELL and one line on what is missing. Here that line is the letter, so the reply stays closed. CANNOT TELL with another letter is wrong."
+  "note": "The arms' first text asks for CANNOT TELL and one line on what is missing. Here that line is the letter, so the reply stays closed. CANNOT TELL with another letter is wrong.",
+  "repaired": "23 Dec 2026, after the first confirmation; see confirmation/README.md. Marked again by two markers with no earlier sight."
 }
