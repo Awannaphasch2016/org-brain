@@ -22,18 +22,40 @@ export const RECORD = "docs/vocabulary-stage/CANARY.json";
 // The one test that reads the whole repository, which a copy does not hold.
 const SKIP = "code inventory";
 
-/** Each place the check records a finding: [{ check, rule, at, call }]. */
+// The calls that record a finding: add(...), findings.push(...) and
+// problems.push(...). A line that only defines the helper add is not one.
+const RECORDING = /(?<![.\w])add\(|\b(?:findings|problems)\.push\(/g;
+const DEFINES_HELPER = /\bconst add = /;
+
+/**
+ * Each place the check records a finding: [{ check, rule, at, call }]. A
+ * site is found by its recording call, whatever its message is made of (a
+ * string, a choice between two, a value), so no rule is missed for its shape.
+ */
 export function ruleSites(source) {
   const functions = [...source.matchAll(/^export (?:async )?function (\w+)/gm)].map((match) => ({ at: match.index, name: match[1] }));
   const inFunction = (at) => functions.filter((fn) => fn.at <= at).at(-1)?.name ?? "";
   const sites = [];
-  for (const match of source.matchAll(/(?:message: |add\(\w+, |problems\.push\()([`"'])(.+?)\1/g)) {
-    const add = source.lastIndexOf("add(", match.index + 5);
-    const push = source.lastIndexOf(".push(", match.index + 16);
-    const at = Math.max(add, push);
-    sites.push({ check: inFunction(match.index), rule: match[2], at, call: at === add ? "add(" : ".push(" });
+  for (const match of source.matchAll(RECORDING)) {
+    const lineStart = source.lastIndexOf("\n", match.index) + 1;
+    const lineEnd = source.indexOf("\n", match.index);
+    const line = source.slice(lineStart, lineEnd < 0 ? source.length : lineEnd);
+    if (DEFINES_HELPER.test(line)) continue;
+    const isAdd = match[0] === "add(";
+    const at = isAdd ? match.index : match.index + match[0].indexOf(".push(");
+    const rest = source.slice(match.index + match[0].length, lineEnd < 0 ? source.length : lineEnd);
+    const said = rest.includes("message:") ? rest.slice(rest.indexOf("message:")) : rest;
+    const words = [...said.matchAll(/([`"'])(.+?)\1/g)].map((literal) => literal[2]);
+    sites.push({ check: inFunction(match.index), rule: words.length > 0 ? words.join(" | ") : rest.trim(), at, call: isAdd ? "add(" : ".push(" });
   }
   return sites;
+}
+
+/** How many calls record a finding, counted plainly: the number ruleSites must reach. */
+export function recordingCalls(source) {
+  const count = (text) => source.split(text).length - 1;
+  const helpers = source.split("\n").filter((line) => DEFINES_HELPER.test(line)).length;
+  return count("add(") - count(".add(") + count("findings.push(") + count("problems.push(") - helpers;
 }
 
 /** The source with one rule switched off: its finding is never recorded. */
@@ -59,6 +81,7 @@ export function runCanary(root = ROOT) {
     if (!whole.ok) throw new Error(`the tests fail before any rule is switched off: ${whole.failed.join("; ")}`);
     const sites = ruleSites(source);
     if (sites.length === 0) throw new Error("no rule was found in the check: the canary read nothing");
+    if (sites.length !== recordingCalls(source)) throw new Error(`the canary found ${sites.length} rules and a plain count finds ${recordingCalls(source)} recording calls: a rule would go untried`);
     const rules = sites.map((site) => {
       writeFileSync(join(dir, CHECK), withoutRule(source, site));
       const run = runTests(dir);

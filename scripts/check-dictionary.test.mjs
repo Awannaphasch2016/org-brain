@@ -303,3 +303,11 @@ test("check 2: a link that leads to two entries, two entries with one address, a
   const bare = { ...input, glossary: input.glossary.slice(0, input.glossary.indexOf("<!-- entry links: start -->")) };
   assert.ok(messages(bare, 2).includes("no link list at the foot of the dictionary"));
 });
+
+// Three rules of the map that the canary could not see, because their
+// message is the helper's only argument (found by Ivy, 23 Dec 2026).
+test("check 3a: a From outside its list, a missing Is a line and a name in code with no kind from the closed list", () => {
+  assert.ok(messages(planted("- **In code:** `units.doer` (column)\n- **From:** new\n", "- **In code:** `units.doer` (column)\n- **From:** Mars\n"), "3a").includes('"From" is missing or names a project outside its list'));
+  assert.ok(messages(planted("- **Is a:** nothing\n- **Differs from:** [requester], by who", "- **Differs from:** [requester], by who"), "3a").includes('no "Is a"'));
+  assert.ok(messages(planted("`units.doer` (column)", "`units.doer` (thing)"), "3a").includes('"In code": units.doer has no kind from the closed list'));
+});

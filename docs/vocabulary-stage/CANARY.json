@@ -1,10 +1,10 @@
 {
-  "ranAt": "2026-12-23T00:16:37.163Z",
-  "commit": "f4f3d46e1f9606523021fa5993853d09902956e5",
+  "ranAt": "2026-12-23T01:15:31.622Z",
+  "commit": "4b4a1ea7485e65d9f2ec1774274fd5274e8d47d0",
   "check": "scripts/check-dictionary.mjs",
   "checkBlob": "7afa48da83b0412da2994d41d625a9188813fec0",
-  "rules": 46,
-  "noticed": 46,
+  "rules": 54,
+  "noticed": 54,
   "list": [
     {
       "check": "checkForm",
@@ -200,6 +200,12 @@
     },
     {
       "check": "checkLinks",
+      "rule": "has no book to be linked from | not linked from its book (${first(entry, \"Book\")})",
+      "noticed": true,
+      "by": "check 2: a link to no entry, a link of another kind and a stale link list each fail"
+    },
+    {
+      "check": "checkLinks",
       "rule": "${sharing.length} entries share the address #${address}",
       "noticed": true,
       "by": "check 2: a link that leads to two entries, two entries with one address, and a dictionary with no link list"
@@ -242,6 +248,42 @@
     },
     {
       "check": "conceptMap",
+      "rule": "no book | the book \"${book}\" is not one of the nine",
+      "noticed": true,
+      "by": "check 3a: a labelled value that is neither an entry nor in its closed list keeps the entry off the map"
+    },
+    {
+      "check": "conceptMap",
+      "rule": "\"From\" is missing or names a project outside its list",
+      "noticed": true,
+      "by": "check 3a: a From outside its list, a missing Is a line and a name in code with no kind from the closed list"
+    },
+    {
+      "check": "conceptMap",
+      "rule": "no \"${label}\"",
+      "noticed": true,
+      "by": "check 3a: a From outside its list, a missing Is a line and a name in code with no kind from the closed list"
+    },
+    {
+      "check": "conceptMap",
+      "rule": "\"${label}\" names no entry",
+      "noticed": true,
+      "by": "check 3a: a labelled value that is neither an entry nor in its closed list keeps the entry off the map"
+    },
+    {
+      "check": "conceptMap",
+      "rule": "\"Differs from\" does not say by what or by who",
+      "noticed": true,
+      "by": "check 3a: a labelled value that is neither an entry nor in its closed list keeps the entry off the map"
+    },
+    {
+      "check": "conceptMap",
+      "rule": "\"In code\": ${name} has no kind from the closed list",
+      "noticed": true,
+      "by": "check 3a: a From outside its list, a missing Is a line and a name in code with no kind from the closed list"
+    },
+    {
+      "check": "conceptMap",
       "rule": "its \"Is a\" chain ends at \"${node.root}\", which is not one of the roots (${roots.join(\", \")})",
       "noticed": true,
       "by": "check 3a: once the roots are named, a chain that ends anywhere else fails"
@@ -266,7 +308,13 @@
     },
     {
       "check": "checkInCode",
-      "rule": "\\",
+      "rule": "\\ |  (${kind}) is not in the code | \\ |  is not found in the code as any kind",
+      "noticed": true,
+      "by": "check 5: a name that is not in the code fails, whatever its kind"
+    },
+    {
+      "check": "checkInCode",
+      "rule": "\\ |  (${kind}) fits ${matches[0].full.length} places: ${matches[0].full.join(\", \")}",
       "noticed": true,
       "by": "check 5: a table two databases have must be written with its database"
     },

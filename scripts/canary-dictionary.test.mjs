@@ -1,32 +1,43 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ruleSites, withoutRule } from "./canary-dictionary.mjs";
+import { recordingCalls, ruleSites, withoutRule } from "./canary-dictionary.mjs";
 
+// One rule of each shape the check has: a plain message through the helper,
+// a message built in place, and a message that is a choice between two.
 const SOURCE = `export function checkOne(entries) {
   const findings = [];
-  const add = (entry, message) => findings.push({ entry, message });
   for (const entry of entries) {
-    if (!entry.a) add(entry, "no a");
+    const add = (message) => findings.push({ entry, message });
+    if (!entry.a) add("no a");
     if (!entry.b) findings.push({ entry, line: 1, message: \`no b in \${entry.name}\` });
+    if (!entry.c) add(entry.name ? "no c" : "no c and no name");
   }
   return findings;
 }
 `;
 
-test("the canary finds each place a check records a finding, and switches off exactly that one", () => {
+test("the canary finds each place a check records a finding, whatever its message is made of, and switches off exactly that one", async () => {
   const sites = ruleSites(SOURCE);
-  assert.deepEqual(sites.map((site) => [site.check, site.rule, site.call]), [["checkOne", "no a", "add("], ["checkOne", "no b in ${entry.name}", ".push("]]);
+  assert.deepEqual(sites.map((site) => [site.check, site.rule, site.call]), [
+    ["checkOne", "no a", "add("],
+    ["checkOne", "no b in ${entry.name}", ".push("],
+    ["checkOne", "no c | no c and no name", "add("],
+  ]);
+  assert.equal(recordingCalls(SOURCE), 3);
   const run = async (source) => (await import(`data:text/javascript,${encodeURIComponent(source)}`)).checkOne([{ name: "x" }]).map((finding) => finding.message);
-  return (async () => {
-    assert.deepEqual(await run(SOURCE), ["no a", "no b in x"]);
-    assert.deepEqual(await run(withoutRule(SOURCE, sites[0])), ["no b in x"]);
-    assert.deepEqual(await run(withoutRule(SOURCE, sites[1])), ["no a"]);
-  })();
+  assert.deepEqual(await run(SOURCE), ["no a", "no b in x", "no c"]);
+  assert.deepEqual(await run(withoutRule(SOURCE, sites[0])), ["no b in x", "no c"]);
+  assert.deepEqual(await run(withoutRule(SOURCE, sites[1])), ["no a", "no c"]);
+  assert.deepEqual(await run(withoutRule(SOURCE, sites[2])), ["no a", "no b in x"]);
 });
 
-test("the canary reads the real check: it finds its rules, each inside a check's function", () => {
-  const sites = ruleSites(readFileSync(new URL("./check-dictionary.mjs", import.meta.url), "utf8"));
-  assert.ok(sites.length >= 46, `${sites.length} rules read`);
+test("the canary reads the real check: every call that records a finding is a rule, each inside a check's function", () => {
+  const source = readFileSync(new URL("./check-dictionary.mjs", import.meta.url), "utf8");
+  const sites = ruleSites(source);
+  // A plain count of the recording calls, made another way: a rule the
+  // canary cannot see would make the two differ (Ivy's finding, 23 Dec 2026).
+  assert.equal(sites.length, recordingCalls(source));
+  assert.ok(sites.length >= 54, `${sites.length} rules read`);
   for (const site of sites) assert.match(site.check, /^(check|conceptMap)/, site.rule);
 });
