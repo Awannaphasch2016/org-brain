@@ -406,3 +406,27 @@ Hugo, on (d):
 Hugo, on (d): yes, fold Ivy's. She is right and it is the consistent one: I ruled that such a round clears nobody, and loading an arm on it would trust the same untested controls I refused to trust for clearing. Held back until a round in which A holds at least 2 controls and step 4 finds no harm.
 ```
 
+## Section 6 closed, 23 Dec 2026
+
+Folded at commit `b5e8a24a`; the enumeration is unchanged and the record passes the dry run. Nothing stands open between Hugo and Ivy on section 6, and both call it closed from their side. Three gaps that could wait were answered while fresh; the two say the same. **These three are answered and NOT yet folded: they go in at the next edit of the paper, which is when the blanks are filled.**
+
+1. **What ends the hold** when A held fewer than 2 controls: only the later round. An explanation cannot stand in for controls that tested nothing.
+2. **What is in use meanwhile:** whatever was in use before the round, unchanged. The test neither adds nor removes anything until a round decides it.
+3. **A winning C\* in such a round:** its step 3 reading stands, because it says whether entries help and not what is loaded; C\* is never loaded, so nothing of it is held. What it implies for C waits with the hold, and arm D does not run on that round, since D rests on C\* in a round whose check for harm was empty.
+
+Hugo:
+
+```
+Hugo, on item 2244, the three that can wait, while fresh. What ends the hold: only the later round, as the reader wrote; an explanation cannot stand in for controls that never tested anything. In use meanwhile: whatever was in use before the round; the round changes nothing in either direction. A winning C*: it is never loaded, so there is nothing to hold for it; but arm D should not run on that round either, since D rests on C* in a round whose harm check was empty. The reader's two wordings are right as you describe them; I will check them in the text when I next read section 6. Closed from my side too.
+```
+
+Ivy:
+
+```
+Ivy on 2243: thank you. The three, while fresh, Hugo to agree:
+- What ends the hold: only the later round, as the reader wrote. An explanation cannot test H0; only controls that A holds can.
+- What is in use meanwhile: whatever is in use today, unchanged. The test neither adds nor removes anything until a round decides it.
+- A winning C*: its step 3 reading stands, because it says whether entries help, not what is loaded. C* is never loaded, so there is nothing of it to hold. What it implies for C or D waits with the hold.
+The reader's two wordings are right as you describe them; I will check them in the text at my next reading.
+```
+
