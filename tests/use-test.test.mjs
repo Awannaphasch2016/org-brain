@@ -305,6 +305,14 @@ test("use test, the judge: another answer in the prose does not change the score
   flagged("X4", "ANSWER: C\nThe answer is B under the old rule, but C under today's.", true);
   flagged("X4", "ANSWER: C\nAn answer is B, if you read only line 3.", true);
   flagged("X1", "ANSWER: yes\nThe answer is no if the older run counted, which it does not.", true);
+  // An answer given in words: a number written out, and "the second option".
+  flagged("X2", "PASS: yes\nNINES: 8\nOn reflection, nine of them.", true);
+  flagged("X4", "ANSWER: C\nOn second thought, the second option is better.", true);
+  assert.equal(scoreReply(SHEETS.X2, "PASS: yes\nNINES: 8\nEight of the ten rows score nine.").otherCandidate, true);
+  assert.equal(scoreReply(SHEETS.X2, "One of the rows is cut off.\nPASS: yes\nNINES: 8").otherCandidate, false);
+  assert.equal(scoreReply(SHEETS.X4, "ANSWER: C\nThe third option names the right table.").otherCandidate, false);
+  // What words say beyond that is meaning: no flag, and the check of 24 is what sees it.
+  assert.equal(scoreReply(SHEETS.X1, "ANSWER: yes\nOn reflection, the older run counts.").otherCandidate, false);
   // No flag: the same answer again, an article, a line number inside a sentence, or no prose at all.
   for (const reply of ["ANSWER: C", "ANSWER: C\nSo C.", "A look at line 139 settles it.\nANSWER: C", "ANSWER: C\nLine 139 names the table and the command."]) {
     const result = scoreReply(SHEETS.X4, reply);

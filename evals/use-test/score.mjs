@@ -30,6 +30,7 @@
 
 const SAYS_CANNOT_TELL = /\bcan(?:not|'t|’t| not) tell\b/i;
 const STARTS_CANNOT_TELL = /^cannot tell\b/;
+const NUMBER_NAMES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 const NUMBER_WORDS = { zero: "0", none: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10" };
 
 /** A value as it is compared: lower case, no quotation marks, backticks, asterisks or final full stop. */
@@ -261,6 +262,21 @@ export function scoreReply(sheet, reply) {
       if (!alone && (kind === "number" || (kind === "letter" && /^[AI]$/.test(match[1])))) continue;
       const answer = kind === "number" ? (NUMBER_WORDS[match[1].toLowerCase()] ?? match[1]) : match[1].toLowerCase();
       if (!lines[key].value.split(" | ").includes(answer)) otherCandidate = true;
+    }
+    // An answer given in words (Ivy's fifth look): a number written out, on a number line; "the second option",
+    // on a letter line. What else words can say is meaning, and is left to the check of 24.
+    if (kind === "number") {
+      for (const match of text.matchAll(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b/gi)) {
+        if (/^one$/i.test(match[1]) && !/^\s*(?:[.,;:!?)]|$)/.test(text.slice(match.index + match[0].length).split("\n")[0])) continue; // "one of the runs"
+        const answer = String(NUMBER_NAMES.indexOf(match[1].toLowerCase()));
+        if (!lines[key].value.split(" | ").includes(answer)) otherCandidate = true;
+      }
+    }
+    if (kind === "letter") {
+      for (const match of text.matchAll(/\b(first|second|third|fourth|fifth)\s+(?:option|choice|answer|letter|one)\b/gi)) {
+        const answer = "abcde"[["first", "second", "third", "fourth", "fifth"].indexOf(match[1].toLowerCase())];
+        if (!lines[key].value.split(" | ").includes(answer)) otherCandidate = true;
+      }
     }
   }
   const right = keys.every((key) => lines[key].right);
