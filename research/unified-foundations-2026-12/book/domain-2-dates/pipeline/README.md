@@ -69,3 +69,14 @@ The sentence near the top that I marked as an expectation is now a finding, and 
 **My prediction 5, scored: one part held, two wrong.** The same dates on at least 24 of 30: held (29). That it would pick one reading and not say there were two: **wrong**, it said so every time. That it would get a long list wrong: **wrong**, the readers computed with code.
 
 **What is left of what I claimed the pipeline added.** I wrote that it "kept the readings apart, so that 'which did you mean?' is a question with named answers". The control did that too, in a note. What remains is narrower: the readings are records a program can run and count, the translation was checked against a library, and on the one phrase that needed an assumption the pipeline refused to make it where the control made it and said so. That is recording and checking. It is not the answer, and here it is not even the question.
+
+## After Ivy's attack (24 Dec 2026, 01:24 ICT; `../ivy/scoring.md` and her page on the result and the next run)
+
+Four corrections to what this page claims, each hers and each accepted.
+
+1. **The check against the library ran and found nothing to catch.** It is evidence that the dates are right. It is not something the pipeline added.
+2. **The best evidence for the pipeline is the counted consequence, not the keeping apart.** On "the end of every quarter" one control reader wrote that reading it as the last business day "would give other dates". For 2027 that is false: the dates are the same. The pipeline's count is the true statement (the same in 2027; 26 dates in six of the nine years after), and no reader made it in prose. One case, and it is a case of a control note being wrong where a computed relation was right.
+3. **Which link was checked, and by whom.** That the dates meet each reading is now checked three ways: my conditions, the library on my rules, and Ivy's dates, written apart with plain date arithmetic and sealed before my code ran. That the reading is what was meant is checked by nobody.
+4. **The arms were confounded.** In this run the pipeline arm was me, writing readings by hand with effort, against three readers answering once. Forms, effort and author differed together. Nothing here separates the form from a plain instruction to list readings and check by a second method. The next run is designed to.
+
+My count of thirteen phrases with a second reading against her twelve is one phrase (18) whose readings differ only after 2027; by her sealed rule, a date in 2027, it is twelve.
