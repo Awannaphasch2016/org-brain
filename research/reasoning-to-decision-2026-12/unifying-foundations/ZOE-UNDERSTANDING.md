@@ -1,6 +1,6 @@
 # Zoe's reading of the owner's brief
 
-Written by Zoe on 23 Dec 2026, 15:50 ICT. This answers the first of the five things the brief asks for ("Demonstrate your understanding"). It was written before the three inventories of his repositories came back, and before I read Ivy's own reading. It is mine and has not been checked by Hugo or Ivy. Where it states a connection between two things, that connection is a hypothesis until the inventories bear it out.
+Written by Zoe on 23 Dec 2026, by 15:37 ICT (clock read after writing). This answers the first of the five things the brief asks for ("Demonstrate your understanding"). It was written before the three inventories of his repositories came back, and before I read Ivy's own reading. It is mine and has not been checked by Hugo or Ivy. Where it states a connection between two things, that connection is a hypothesis until the inventories bear it out.
 
 The brief is at `OWNER-BRIEF.md` in this folder.
 
