@@ -47,6 +47,8 @@ A setup script runs only when a machine is built, not when a session resumes. A 
 
 Installs the `linear` command (schpet/linear-cli 4.3.0) and its skill, which points to the guide the command prints with `linear skill show`. Platform agents keep their own work in Linear (CD-082); the conventions are in the `linear-work` skill of this repository. The update handles no key: a session's own Linear tools need none, and the skill has the one line that signs the CLI in from Doppler.
 
+What it writes on the machine, through the tool's own `linear skill setup --agent claude`: the folder `~/.claude/skills/linear-cli` (one file that tells a session to run `linear skill show`), and one SessionStart entry in `~/.claude/settings.json` that runs `linear skill session-start`, a reminder of the same. It keeps every other setting. The version is pinned, so what a third party writes into our settings changes only when this update is replaced by a new one.
+
 ## AgentMail CLI (0002)
 
 - The official `agentmail` CLI 1.10.3 (npm `agentmail-cli`), and the `agentmail` skill from `cloud-env/claude/skills/agentmail/`, which tells each session when and how to use it.

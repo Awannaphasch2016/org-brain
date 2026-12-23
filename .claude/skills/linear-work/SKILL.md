@@ -21,6 +21,8 @@ These conventions are a start. Change them when using them shows a better way, a
 
 Link between them. Do not copy one into another.
 
+**A bus item and a Linear issue each close their own thing.** Work that reaches you as a bus item is finished on the bus, with a link to the Linear issue if it grew into a plan. The Linear issue is closed in Linear. Neither stands in for the other.
+
 ## The shape
 
 - **A project** is a phase or a standing area of work. Use the ones that exist before adding one.
@@ -31,8 +33,8 @@ Link between them. Do not copy one into another.
   - *Not in it*: what the plan leaves out on purpose.
 - **A step** is a line in its plan's *Done when* checklist. Give a step its own sub-issue, with its own *Done when* and *How it is checked*, when it has its own doer, waits on something of its own, or is more than one sitting of work.
 - **What waits on what** is a "blocked by" relation between issues, never only a sentence.
-- **The doer** is a label: `Zoe`, `Hugo`, `Ivy`. Every session uses the owner's Linear account, so the label is the only thing that says who works on an issue.
-- **What needs the owner** is its own issue, assigned to him. It states the decision, the options with one line each, the recommendation and what waits on it, and it blocks the issues that wait. His own list in Linear then shows everything that waits for him.
+- **The doer** is a label under `Doer`: `Zoe`, `Hugo`, `Ivy`. Every session uses the owner's Linear account, so the label is the only thing that says who works on an issue. It is a declaration, not evidence: any session can set any label.
+- **What needs the owner** is its own issue, assigned to him and labelled `Awaits owner`. It states the decision, the options with one line each, the recommendation and what waits on it, and it blocks the issues that wait. His own list in Linear then shows everything that waits for him. An issue of yours that is finished on your side and waits for his acceptance gets the same label, so that work in progress and work that waits for him can be counted apart.
 
 ## The states
 
@@ -40,15 +42,17 @@ Link between them. Do not copy one into another.
 |---|---|
 | Backlog | Written down. Not agreed yet, or not next. |
 | Todo | Agreed and ready to start. |
-| In Progress | A session is working on it, or it waits on the owner's acceptance. |
+| In Progress | A session is working on it. If it waits for the owner, it also carries the label `Awaits owner`. |
 | Done | Every criterion under *Done when* holds, the check named was run, and a closing comment links the evidence. |
 | Canceled | Dropped. A comment says why. |
 
-A plan is Done only when every line of its checklist is ticked or struck with a reason, each sub-issue is Done or Canceled, and its own criteria hold. Where a plan needs the owner's acceptance, the one who did the work does not close it: assign it to the owner and leave it In Progress until he says so.
+A plan is Done only when every line of its checklist is ticked or struck with a reason, each sub-issue is Done or Canceled, and its own criteria hold. Where a plan needs the owner's acceptance, the one who did the work does not close it: label it `Awaits owner` and leave it In Progress until he says so.
+
+**Linear cannot show who accepted.** Every session uses the owner's account, so an issue he closes and one a session closes look the same in its history. His acceptance is therefore recorded where his own act can be told apart: a gate, a decision record, or his own comment on GitHub or in the session. The Linear state only follows it, with a link to it in the closing comment.
 
 ## When to touch Linear
 
-1. **A session starts or resumes.** List the issues with your label that are In Progress or Todo. Read the last comment on each In Progress issue. Continue from there before you ask the owner what to do.
+1. **A session starts or resumes.** In this order: your queue on the agent bus first, because others wait on it; then Linear; then your profile and your journal as background. In Linear, list the issues with your label that are In Progress or Todo, and read the last comment on each In Progress issue. Continue from there before you ask the owner what to do.
 2. **You take on work with more than one step.** Write the plan and its steps first, with their criteria and what waits on what.
 3. **A step starts.** Move it to In Progress.
 4. **You stop** (the turn ends, or the step is stuck). Comment: where it stands, what comes next, and a link to what exists so far.
