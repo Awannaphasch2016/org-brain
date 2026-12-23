@@ -1,6 +1,6 @@
 # Registration of the test of use: a draft, not recorded
 
-`record.json` is the draft of the registration record for the first round of the test of use. It is written from `../DESIGN.md`, with everything Ivy and Hugo have ruled folded in. The last thing folded is six small points on harm, that is, on an arm that is clearly worse than having no vocabulary: how such a round is read, what it counts for, and what clears the arm later. **It is not recorded, and nothing has run.** The owner has not yet said the test may run.
+`record.json` is the draft of the registration record for the first round of the test of use. It is written from `../DESIGN.md`, with everything Ivy and Hugo have ruled folded in. The last thing folded is what the two asked for after each had read section 6, the decision rule, from start to end. **It is not recorded, and nothing has run.** The owner has not yet said the test may run.
 
 **The order, as ruled:**
 
@@ -13,8 +13,12 @@ The command only adds: a record cannot be corrected once it is written. That is 
 
 **What remains before recording:**
 
-- **Ivy's reading of section 6 from start to end, and Hugo's reading of the same.** `SECTION-6-to-read.md` holds section 6 alone, with the terms it needs. Nothing awaits a yes between Hugo and Ivy: they are agreed on all six points. `CHANGES-7.md`, parts 5 and 6, lists what the agreed words still leave open, and which of it stands in section 6.
-- **The blanks: 20** in the record's configuration, each marked "TO BE FIXED BEFORE RECORDING". 19 are listed in `CHANGES-3.md`, part 7. The twentieth is `four_words_check`, the commit and hash of `check_partition.py`. Some are named again in the text of the record, so there are 30 places to fill in all. One of them waits for the trial runs: the commit of the task pages and sheets after any repair.
+- **Ivy's yes to three things that only Hugo asked for.** All three are in the text already.
+  1. Step 3 (c), second line: "and C not clearly better than C\*" is added.
+  2. Step 1, first line: the number 10 stays, and its reason is corrected.
+  3. Step 0: "before B or C is opened" is now "before any other arm is opened".
+- **The points still open.** `CHANGES-8.md`, parts 5 and 6, lists them. The first one can change a verdict: what "weak" means when an arm loses exactly 2 controls.
+- **The blanks: 20** in the record's configuration, each marked "TO BE FIXED BEFORE RECORDING". 19 are listed in `CHANGES-3.md`, part 7. The twentieth is `four_words_check`, the commit and hash of `check_partition.py` and of `enumerate_steps.py`. Some are named again in the text of the record, so there are 30 places to fill in all. One of them waits for the trial runs: the commit of the task pages and sheets after any repair.
 - **The owner's yes** to the cost of the trial runs and of the run.
 
 **Two steps of the recording itself:**
@@ -22,13 +26,18 @@ The command only adds: a record cannot be corrected once it is written. That is 
 - **The dry run must be run again on this version.** The command's dry run accepted earlier versions (run by Zoe with her own account key on 23 Dec 2026). The record has changed since. Zoe runs it.
 - **6 hypotheses** are recorded first: H1, H2, H3, and H0 once for each of the arms B, C and C\*.
 
+**Arm C\* now has the role `control`,** as Ivy and Hugo both asked. By the command's code and the table's definition, nothing there depends on the role beyond its being `candidate`, `baseline` or `control`; the dry run will show it. The methodology says in one sentence what the word means here.
+
 **Section 6 of the design, the decision rule, is in the record word for word,** by a script's comparison.
 
 **The other files:**
 
 - `check_partition.py`: goes through every combination of tasks won, tasks lost and tasks moved by the repeat arm, and shows that each falls in exactly one row of the table of the four words. It reads nothing and writes nothing.
+- `enumerate_steps.py`: goes through all 245,157 ways in which 16 tasks can be solid or not in three arms, and counts for steps 2 and 3 how many results get one line, none, or more than one. It writes nothing but its report.
+- `ENUMERATION.md`: what that script models, what it does not, and its full results.
 - `SECTION-6-to-read.md`: section 6 word for word, after a list of the terms it uses, each quoted from the paper. For reading, not for registering.
-- `CHANGES-7.md`: the last round: every sentence before and after, the whole table of step 2 with one reading for each arm, and every gap that is still open from any round.
+- `CHANGES-8.md`: the last round: every sentence before and after, whose words were taken, and every gap that is still open from any round.
+- `CHANGES-7.md`: the seventh round: the six small points on harm, and the whole table of step 2 with one reading for each arm, which still holds.
 - `CHANGES-6.md`: the sixth round: what follows when an arm reads *A clearly better*. Its table of step 3 still holds; its table of step 2 is replaced by the one in `CHANGES-7.md`.
 - `CHANGES-5.md`: the fifth round: the four words became one table. The three things at its top are settled by `CHANGES-6.md`.
 - `CHANGES-4.md`: the fourth round: "no gain" and "unclear" corrected, and the cases that led to the table.
@@ -39,4 +48,4 @@ The command only adds: a record cannot be corrected once it is written. That is 
 
 Keep this folder from any AI that does the tasks, writes entries for arm D or has yet to mark.
 
-The command's dry run accepts this version of the record (run by Zoe with her own account key on 23 Dec 2026; 30 statements, nothing written).
+The command's dry run accepts this version of the record (run by Zoe with her own account key on 23 Dec 2026; 30 statements, nothing written). The enumeration script was run again by Zoe and gives the numbers in `ENUMERATION.md`.
