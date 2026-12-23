@@ -61,3 +61,11 @@
 - It does not show the foundations producing the readings. I wrote them, from what I know of English and of calendars. The pipeline begins after that.
 - The one thing it did that a list of dates does not: it kept the readings apart, so that "which did you mean?" is a question with named answers and counted consequences (how many dates change, and in which years), and it said where a translation would silently drop a meaning.
 - Agreement between my readings and Ivy's is agreement between two language models on English. A person's readings are the missing check.
+
+## After the control (24 Dec 2026, 01:20 ICT; Zoe's `../RESULT-control-against-pipeline.md`)
+
+The sentence near the top that I marked as an expectation is now a finding, and it is stronger than I expected. Three readers with none of our forms gave the same dates as one of my readings on 29 of 30 phrases, wrote a note unasked on all twelve phrases that read two ways in 2027, and named readings I had not listed on six more.
+
+**My prediction 5, scored: one part held, two wrong.** The same dates on at least 24 of 30: held (29). That it would pick one reading and not say there were two: **wrong**, it said so every time. That it would get a long list wrong: **wrong**, the readers computed with code.
+
+**What is left of what I claimed the pipeline added.** I wrote that it "kept the readings apart, so that 'which did you mean?' is a question with named answers". The control did that too, in a note. What remains is narrower: the readings are records a program can run and count, the translation was checked against a library, and on the one phrase that needed an assumption the pipeline refused to make it where the control made it and said so. That is recording and checking. It is not the answer, and here it is not even the question.
