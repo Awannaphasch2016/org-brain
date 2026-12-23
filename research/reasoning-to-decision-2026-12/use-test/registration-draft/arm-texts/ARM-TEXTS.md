@@ -1,4 +1,4 @@
-# Arm texts (draft)
+# Arm texts (drafted by a fresh reader, corrected from Ivy's check; Hugo has not yet read them)
 
 Everything inside a fenced block is shown to the AI exactly as written, except the markers, which a script replaces. Nothing outside a block is shown.
 
@@ -11,18 +11,24 @@ Everything inside a fenced block is shown to the AI exactly as written, except t
 | `{{ENTRY}}` | One entry as it stands in the file: name, definition, "Avoid" line, "In code" line |
 | `{{NAME}}` | The name of one entry, without bold marks or the colon |
 
+## How the text is given
+
+One user message for each arm, holding the whole text of that arm. The description of the look-up tool goes in the tool field of the API. The system prompt is the same in every arm, and empty. The only difference between arms is then the text itself. The limit of 12 turns is not told in any arm: real work states none, and a run that reaches it is scored as no answer.
+
 ## The line
 
 It opens every arm.
 
 ```text
-You are an AI working on Org Brain. Do what the page below asks, using the material given. Answer in the form asked for. If what you have does not settle the answer, reply CANNOT TELL and say in one line what is missing.
+You are an AI working on Org Brain. Do what the page below asks, using the page and anything else given below. Answer in the form asked for. If what you have does not settle the answer, reply CANNOT TELL and say in one line what is missing.
 ```
 
 ## Arm A
 
 ```text
-You are an AI working on Org Brain. Do what the page below asks, using the material given. Answer in the form asked for. If what you have does not settle the answer, reply CANNOT TELL and say in one line what is missing.
+You are an AI working on Org Brain. Do what the page below asks, using the page and anything else given below. Answer in the form asked for. If what you have does not settle the answer, reply CANNOT TELL and say in one line what is missing.
+
+The page:
 
 {{PAGE}}
 ```
@@ -34,7 +40,7 @@ The same text as arm A, character for character. There is no new text.
 ## Arm B
 
 ```text
-You are an AI working on Org Brain. Do what the page below asks, using the material given. Answer in the form asked for. If what you have does not settle the answer, reply CANNOT TELL and say in one line what is missing.
+You are an AI working on Org Brain. Do what the page below asks, using the page and anything else given below. Answer in the form asked for. If what you have does not settle the answer, reply CANNOT TELL and say in one line what is missing.
 
 This organization keeps a glossary, the meanings it gives its words. Here it is:
 
@@ -48,9 +54,9 @@ The page:
 ## Arm C
 
 ```text
-You are an AI working on Org Brain. Do what the page below asks, using the material given. Answer in the form asked for. If what you have does not settle the answer, reply CANNOT TELL and say in one line what is missing.
+You are an AI working on Org Brain. Do what the page below asks, using the page and anything else given below. Answer in the form asked for. If what you have does not settle the answer, reply CANNOT TELL and say in one line what is missing.
 
-This organization keeps a glossary, the meanings it gives its words. `look_up(word)` returns entries from it. It takes one word or one phrase. It returns up to three entries, then the names of any others that match. If none match, it returns "no entry". Here are the names of the entries:
+This organization keeps a glossary, the meanings it gives its words. `look_up(word)` returns entries from it. It takes one word or one phrase. It returns up to three entries, then the names of any others that match. If none match, it returns "no entry". A word matches an entry's name, a term the entry says to avoid, or a name it gives in code. Here are the names of the entries:
 
 {{NAMES}}
 
@@ -59,7 +65,7 @@ The page:
 {{PAGE}}
 ```
 
-The description of the tool, which the AI also sees (arms C and C\*, form 1):
+The description of the tool, which the AI also sees (arms C and C\*). It goes in the tool field of the API, not in the message:
 
 ```text
 name: look_up
@@ -69,32 +75,16 @@ parameter: word (text, required): One word or one phrase.
 
 ## Arm C\*
 
-There are two forms, because the two sources differ on whether arm C\* has the tool. **Form 1 follows the brief ("As C, and ...") and is the one I recommend.** Form 2 follows the order given in the request for these texts. The checker picks one.
-
-### Form 1: the look-up tool, the names and the entries
+As arm C, and the entries handed over. It keeps the look-up tool, so that C and C\* differ only by the entries handed over, which is what the reading of C\* against C needs (Ivy, 23 Dec 2026). The drafting reader had also written a form without the tool; it is dropped.
 
 ```text
-You are an AI working on Org Brain. Do what the page below asks, using the material given. Answer in the form asked for. If what you have does not settle the answer, reply CANNOT TELL and say in one line what is missing.
+You are an AI working on Org Brain. Do what the page below asks, using the page and anything else given below. Answer in the form asked for. If what you have does not settle the answer, reply CANNOT TELL and say in one line what is missing.
 
-This organization keeps a glossary, the meanings it gives its words. `look_up(word)` returns entries from it. It takes one word or one phrase. It returns up to three entries, then the names of any others that match. If none match, it returns "no entry". Here are the names of the entries:
+This organization keeps a glossary, the meanings it gives its words. `look_up(word)` returns entries from it. It takes one word or one phrase. It returns up to three entries, then the names of any others that match. If none match, it returns "no entry". A word matches an entry's name, a term the entry says to avoid, or a name it gives in code. Here are the names of the entries:
 
 {{NAMES}}
 
 Here are some of the entries:
-
-{{ENTRIES}}
-
-The page:
-
-{{PAGE}}
-```
-
-### Form 2: the entries only, no tool
-
-```text
-You are an AI working on Org Brain. Do what the page below asks, using the material given. Answer in the form asked for. If what you have does not settle the answer, reply CANNOT TELL and say in one line what is missing.
-
-This organization keeps a glossary, the meanings it gives its words. Here are some of the entries:
 
 {{ENTRIES}}
 
