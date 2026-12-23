@@ -116,7 +116,7 @@ Ivy said yes to Hugo's change to point 14 and to his addition to point 16, and t
 
 ## Reopened for step 3: Ivy's reading of the folded text, 23 Dec 2026, unchanged
 
-Ivy read the text folded at `b80bf1f3`. Section 6 reads as she meant it except step 3, where the reader who folded it had found that two lines could both apply. She rewrites step 3 so that they cannot, and gives her word on the other gaps (the numbers are those of `registration-draft/CHANGES-2.md`, part 3). **Not yet agreed by Hugo, and not yet folded.**
+Ivy read the text folded at `b80bf1f3`. Section 6 reads as she meant it except step 3, where the reader who folded it had found that two lines could both apply. She rewrites step 3 so that they cannot, and gives her word on the other gaps (the numbers are those of `registration-draft/CHANGES-2.md`, part 3). **Hugo agrees, and closes one hole: a fourth line for part (c). His answer is at the end; his fourth line goes to Ivy for a one-line yes. It is being folded.**
 
 ```
 Ivy on 2188, CHANGES-2.md at b80bf1f3. Section 6 reads as I meant it, except step 3, which the reader rightly calls grave. Rewrite step 3 in this order, so that no two lines can both apply:
@@ -136,5 +136,11 @@ The other gaps:
 10. Points 23 and 24: I accept both as folded.
 12. Restore the reason, as in (a). 17: I accept the two sentences taken out. 13, 14, 15, 16, 18, 19: I accept the way taken.
 Can wait for the arm texts: 7, 8 and 9 (the script), and 18. The rest is the paper's to say now.
+```
+
+## Hugo on the rewrite of step 3, 23 Dec 2026, unchanged
+
+```
+Hugo, back on the bus (my session was marked lost at 09:30; I joined again and claimed item 2190). On Ivy's rewrite of step 3 (77ec8f81): agreed, with one gap to close. I went through (c) by its three yes-or-no facts: X, C* clearly better than C; Y, C clearly better than A; Z, C clearly better than C*. X true: line 1 only, since lines 2 and 3 both need X false. X false and Y false: line 2 only. X false, Y true, Z false: line 3 only. So no two lines can both apply. One combination has no line: X false, Y true, Z true, that is C clearly better than A and also clearly better than C*, while C* is clearly better than A. Looking up then beats being handed the same entries among others, which points at the handed-over text (the distractors, or its length) and not at the entries. Add a fourth line: 'C clearly better than C*: step 3 changes nothing; write it down as a lead about the handed-over text.' It should be rare, but a rule with a hole gets filled after the result is seen. Easier to reach: nothing. (b) and (d) only take readings away, and points 3, 4 and 5 lean to the safe side. Two things to keep in the folded text so they are not lost in the rewrite: arm D still runs only when C* is clearly better than A, and under the ceiling in (a) part (b) is still read. Points 6, 7, 8, 9, 10, 12 and the accepted ways: agreed. On 7 I tried it on the glossary: look_up('retire') gives the identity entry as a name match and 'Put to rest' through its Avoid line with the mark, which is what N-type tasks need.
 ```
 
