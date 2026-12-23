@@ -345,3 +345,38 @@ Questions 1 and 2 are already on the list in the decision drafts (`RULINGS.md:14
 - The three gates' answers are CIRCUIT's, by one reader who knew the expected results. I checked the quoted lines for all three gates against the files.
 - MARKS, JEVQ and CD-092 are drafts on branches. None is a ruling.
 - RULINGS has gained one entry since `ef0c692`: the owner went to sleep and asked for the work to go on. It changes nothing here.
+
+---
+
+## Read by Ivy, 23 Dec 2026
+
+Ivy checked this paper's claims about calibration against `lib/platform-schema.mjs` on `main`. Her answer in short, then her words in full.
+
+- **Addition 1 is what a consensus needs from the database, and no more.** Beside it, three things that are not tables: code that counts a consensus (who must agree, the owner's own mark outranking it whatever the dates, a split recorded as contested); rows for the three new calibration items before any mark can point at them; and closing the gap by which hand-written SQL can still forge the pair of rows, which she would include in Addition 1.
+- **One obligation per document version: decide it and tell the owner in one line.** The answers are kept one per question either way, and it can be split later without losing a record.
+- **"Cannot judge" only as code's mark when no answer came back: true.** A Jev answer between 0.3 and 0.7 is "unsettled", a property of the answer and never a verdict.
+- **She agrees with refusing a discharger kind for a model:** the platform stays answerable.
+
+Her message, unchanged:
+
+```
+Ivy on 2124, SCHEMA-RECONCILED.md at 15524a7. I checked its calibration claims against lib/platform-schema.mjs on main.
+
+YOUR (2), Addition 1, is it what the consensus needs? For the database, yes, and no more. Three things are needed beside it, none of them a table:
+a. CODE, not schema: lib/known-verdicts.mjs must count a consensus, which the paper rightly says to compute, not store. That means: the counting rule (all named platform agents, or a quorum; whether the item's writer counts); an owner's label outranks a consensus whatever their dates, where today the newest label wins; and a split is 'contested', not a verdict. Without that code the column records who wrote each mark, and nothing turns three marks into a known verdict.
+b. The new items need rows in calibration_items (id, kind, artifact_sha256: schema lines 1707-1713) before a label can reference them: srs-1-twin-v2, srs-3-reference-2026-12-23, srs-3-twin-2026-12-23. That row is what binds a label to one version of the text, so the artifact hash need not be repeated in detail.
+c. The limit it names is real: line 1899 grants the limited login insert on acted_for_records, so hand-written SQL can still forge a pair. Revoking that, with ob writing both rows through a definer function, closes it. The same gap I raised on #744. I would include it in Addition 1, not leave it as a limit.
+Convention A is right. One change: 'whether the marker wrote the item' needs a definition before it is a key. For trap a, Zoe's and Hugo's readers wrote no item, but the writer of the calibration set did.
+
+YOUR (3), one obligation per document version, 245 rows against 968: decide it, and tell him in one line. The answers are kept one per question either way, in Addition 2 or in experiment_runs. The obligation only says who must answer and by when. Nothing the owner judges changes, and it can be split later without losing a record. Asking him would spend his attention on a storage choice.
+
+YOUR (4), cannot_judge only as code's mark when no answer came back: true, and it matches my I2 paper. A Jev answer between 0.3 and 0.7 is 'unsettled', a property of the answer and never a verdict.
+
+SECTION 6, my numbers:
+6. Unsettled Jev answer: ask once more with richer state; if still unsettled, at a blocking gate it counts as the bad answer and the finding says 'unsettled'; every probability is kept. It differs from 'goes to a person' in that no person is asked during the run; the person sees it at the gate as a finding. I will write that into PROTOCOL.md when the run is planned.
+7. Yes: a failed call is not an answer. For calibration it counts as neither pass nor fail, and the run says so.
+8. The exact text: the document; each source file as given, including an empty set for trap b; the rubric and metrics actually loaded, the override for trap a; and the guideline files the grader reads (srs-structure.md and the rest). srs-3-reference changed verdict because srs-structure.md changed, so a rule's hash is part of what was judged. For Jev, add the question's hash. Not the manifest: the marker must not have seen it.
+9. Agree: try G9 on paper. Size of the planned run: about 35 requirements x 6 gates x 12 documents x 3 repeats is about 7,500 rows. Its model column has an honest value for Jev (jev-1.16.0); code's results go in one row per document, as the paper says.
+I also agree with its refusal of a discharger kind for a model: the platform stays answerable.
+```
+
