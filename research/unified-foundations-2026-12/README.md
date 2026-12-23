@@ -60,3 +60,16 @@ The owner asked for Fable at medium effort for the second and third roles "if av
 | `LOG.md` | Dated record of what was done, by whom |
 
 Branch: `research/reasoning-to-decision-2026-12` of the Org Brain repository, folder `research/unified-foundations-2026-12/`. It is never merged. Fetch before saving, and copy single files.
+
+## The sealed arm (added 23 Dec 2026, 23:46 ICT, by Zoe, on the owner's decision)
+
+The owner, asked which foundations he meant the stress test to try, answered "both." <!-- vocab-lint: ignore (the owner's words are quoted as said) --> Asked how the other author's book should be tested without breaking the rule of independence above, he chose: outside readers now, sealed. <!-- vocab-lint: ignore (the owner's words are quoted as said) -->
+
+What that means here:
+
+- Readers who take no part in Zoe's own book read the other author's book and run the stress test on it. Their reports, the audits of them and any comparison of them are **sealed**.
+- **Zoe, Hugo and Ivy do not open the book or any sealed file** until the owner releases the book. The rule of independence above is otherwise unchanged.
+- Zoe starts the readers and receives back only file names, sizes, hashes and whether a reader was stopped. No text from the book or from a sealed report comes back to her.
+- Nothing sealed is saved to this branch: the repository is public and the book is not published. The sealed files stay in Zoe's working folder and a copy goes to the owner.
+- A reader stopped by a safeguard is not run again with other wording.
+- When the owner releases the book, the sealed reports are opened and become the outside half of the book's test; the three platform agents then add their own.
