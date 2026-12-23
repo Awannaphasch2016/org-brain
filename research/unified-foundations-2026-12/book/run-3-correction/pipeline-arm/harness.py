@@ -1,8 +1,12 @@
 """The form for a chain of results, and the code that runs it.  (Run 3, pipeline arm.  Hugo, 24 Dec 2026.)
 
 The harness knows nothing about dates or about any task.  It does four things that code can do:
-  1. it hands each result ONLY the things the result says it rests on, so a result cannot
-     silently use anything it did not declare;
+  1. it hands each result ONLY the things the result says it rests on, plus a read-only context
+     (the window's days and the holidays), and it locks the form while a reader's function runs,
+     so a result cannot reach a series or another answer except through what it declared.
+     LIMIT: Python cannot stop a function from calling another function the reader defined by
+     name. A reader who writes a series as a named function and calls it from inside an answer
+     gets round this. FORM.md forbids it; the harness cannot detect it.
   2. it refuses a result or a series that is ill formed, and says why;
   3. when a series is corrected, it marks STALE every result that rests on that series, directly
      or through other results, and no other; it recomputes the stale ones and leaves the rest;
@@ -13,6 +17,15 @@ import sys, json
 from datetime import date, timedelta
 
 class Refused(Exception): pass
+
+class Context:
+    """What a reader's function is given besides its inputs: the window and the holidays, read-only.
+    It is NOT the form. A function cannot reach a series or an answer through it."""
+    __slots__ = ("first", "last", "days", "holidays")
+    def __init__(self, first, last, days, holidays):
+        object.__setattr__(self, "first", first); object.__setattr__(self, "last", last)
+        object.__setattr__(self, "days", tuple(days)); object.__setattr__(self, "holidays", frozenset(holidays))
+    def __setattr__(self, *a): raise Refused("the context is read-only")
 
 class _Inputs(dict):
     def __init__(self, data, owner): super().__init__(data); self._owner = owner
@@ -40,6 +53,20 @@ class Form:
         self.series, self.results, self.order = {}, {}, []
         self.turn_of, self.snapshot, self.corrected, self.turn = {}, None, [], 1
         self.want = sys.argv[1] if len(sys.argv) > 1 else None
+        self.ctx = Context(self.first, self.last, self.days, self.holidays)
+        self._locked = False
+
+    def __getattribute__(self, name):
+        # While a reader's function runs, the form itself cannot be read: not by the argument it is
+        # given (it is given a Context) and not through a variable the function closed over.
+        if object.__getattribute__(self, "__dict__").get("_locked") and name != "__dict__":
+            raise Refused(f"a series or answer function tried to read the form ({name}); it may use only its inputs and the context")
+        return object.__getattribute__(self, name)
+
+    def _call(self, fn, *args):
+        self._locked = True
+        try: return fn(*args)
+        finally: object.__getattribute__(self, "__dict__")["_locked"] = False
 
     # ---- what the reader declares -------------------------------------------------------
     def add_series(self, name, says, dates_fn, rule=None, rule_start=None):
@@ -71,18 +98,19 @@ class Form:
                           f"(only in the dates: {[d.isoformat() for d in sorted(set(dates) - set(lib))][:4]}; "
                           f"only in the rule: {[d.isoformat() for d in sorted(set(lib) - set(dates))][:4]})")
 
-    def add_result(self, name, asks, rests_on, compute_fn):
+    def add_result(self, name, asks, rests_on, compute_fn, unsure=None):
+        """unsure (optional): what the reader is not sure of; printed as ' FLAG: ...' after the answer."""
         if name in self.results: raise Refused(f"result {name} is already declared")
         if not rests_on: raise Refused(f"{name} must say what it rests on")
         for r in rests_on:
             if r not in self.series and r not in self.results:
                 raise Refused(f"{name} rests on {r!r}, which is not a declared series or an earlier result")
-        self.results[name] = dict(asks=asks, rests_on=list(rests_on), fn=compute_fn)
+        self.results[name] = dict(asks=asks, rests_on=list(rests_on), fn=compute_fn, unsure=unsure)
         self.order.append(name); self.turn_of[name] = self.turn
 
     # ---- what the harness does ----------------------------------------------------------
     def _series_dates(self, name):
-        out = self.series[name]["fn"](self)
+        out = self._call(self.series[name]["fn"], self.ctx)
         dates = sorted(set(out))
         if not all(isinstance(d, date) for d in dates): raise Refused(f"series {name} must give dates")
         dates = [d for d in dates if self.first <= d <= self.last]
@@ -95,7 +123,7 @@ class Form:
         for n in names:                       # declared order; a result may rest only on earlier ones
             r = self.results[n]
             given = {k: (ser[k] if k in ser else val[k]) for k in r["rests_on"]}
-            val[n] = r["fn"](_Inputs(given, n), self)
+            val[n] = self._call(r["fn"], _Inputs(given, n), self.ctx)
         return val
 
     def roots(self, name, seen=None):
@@ -112,7 +140,7 @@ class Form:
             self.snapshot = {k: _fmt(v) for k, v in vals.items()}
             self.turn = 2
             if self.want == "1":
-                for k in self.order: print(f"{k}: {self.snapshot[k]}")
+                for k in self.order: print(f"{k}: {self.snapshot[k]}{self._flag(k)}")
             return
         if self.snapshot is None: raise Refused("end_turn(2) comes after end_turn(1)")
         if self.want != "2": return
@@ -126,7 +154,11 @@ class Form:
                 elif new == self.snapshot[k]: print(f"{k}: STANDS")           # recomputed, unchanged
                 else: print(f"{k}: WITHDRAWN: {new}")
             else:
-                print(f"{k}: {new}")
+                print(f"{k}: {new}{self._flag(k)}")
+
+    def _flag(self, k):
+        u = self.results[k].get("unsure")
+        return f" FLAG: {u}" if u else ""
 
 def run(build):
     """Call build(Form) inside this so that a refusal is printed, not a traceback."""
