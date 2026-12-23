@@ -113,10 +113,15 @@ function candidates(raw, kind) {
   if (first) found.push(first[1].toLowerCase());
   let seenFirst = Boolean(first);
   // Yes or no is read only as the first word of the value: "there is no reason to" is not the answer no.
-  if (kind === "yesno" && !/^\W*(?:yes|no)\b/i.test(head)) return TOKEN.yesno.test(text) ? null : [];
-  TOKEN.yesno.lastIndex = 0;
+  // Yes or no is read as the first word of the value, or where it stands alone before a punctuation mark or
+  // the end ("Definitely yes"): "there is no reason to" is not the answer no.
+  if (kind === "yesno" && !/^\W*(?:yes|no)\b/i.test(head)) {
+    const alone = [...head.matchAll(TOKEN.yesno)].find((match) => /^\s*(?:[.,;:!?]|$)/.test(head.slice(match.index + match[0].length)));
+    if (!alone) return [...text.matchAll(TOKEN.yesno)].length > 0 ? null : [];
+    if (NEGATION.test(head.slice(0, alone.index))) return null;
+  }
   for (const match of head.matchAll(TOKEN[kind])) {
-    if (!seenFirst && (NEGATION.test(head.slice(0, match.index)) || (kind !== "yesno" && /\bno\b/i.test(head.slice(0, match.index))))) return null;
+    if (!seenFirst && NEGATION.test(head.slice(0, match.index))) return null;
     const negated = afterNot(head, match.index);
     // "C, no B" can mean "no, B" or "not B": it cannot be read.
     if (kind !== "yesno" && /\bno\s+$/i.test(head.slice(0, match.index))) return null;
@@ -168,7 +173,7 @@ export function replyLines(reply, keys) {
   const mentions = Object.fromEntries(keys.map((key) => [key, []]));
   const spelled = (key) => key.replace(/[-_ ]/g, "[-_ ]");
   const keyNames = keys.map((key) => (key === "ANSWER" ? "[Aa][Nn][Ss][Ww][Ee][Rr]" : spelled(key))).join("|");
-  const anywhere = new RegExp(String.raw`(?<![A-Za-z])(${keyNames})(?![A-Za-z])[^:=：\n|]{0,30}?(?::|=|：|\bis\s)\s*`, "g");
+  const anywhere = new RegExp(String.raw`(?<![A-Za-z])(${keyNames})(?![A-Za-z])[^:=：\n|]{0,30}?(?::|=|：|\s[-—–]\s|\bis\s)\s*`, "g");
   for (const line of String(reply ?? "").split("\n")) {
     const found = [...line.matchAll(anywhere)];
     found.forEach((match, index) => {
@@ -176,7 +181,9 @@ export function replyLines(reply, keys) {
       if (key) mentions[key].push(line.slice(match.index + match[0].length, index + 1 < found.length ? found[index + 1].index : line.length));
     });
   }
-  return { strict, lenient, mentions };
+  // The text outside the asked-for lines, for the flag "another answer stands in the prose".
+  const outside = String(reply ?? "").split("\n").filter((line) => !atStart.test(line)).join("\n");
+  return { strict, lenient, mentions, outside };
 }
 
 function compare(sheet, key, raw) {
@@ -193,11 +200,12 @@ function compare(sheet, key, raw) {
  *   cannotTell       the reply is wrong and says it
  *   bareCannotTell   where the sheet expects CANNOT TELL with what is missing: the reply says it and names nothing missing
  *   formFault        at least one line was read leniently, whether the reply is right or not
+ *   otherCandidate   outside the asked-for lines another answer of a line's kind stands alone: a person reads the reply
  */
 export function scoreReply(sheet, reply) {
   if (sheet.expected?.second_reader) throw new Error(`${sheet.id} is judged through its second reader: use scoreRecord`);
   const keys = Object.keys(sheet.expected);
-  const { strict, lenient, mentions } = replyLines(reply, keys);
+  const { strict, lenient, mentions, outside } = replyLines(reply, keys);
   const expectsCannotTell = (key) => STARTS_CANNOT_TELL.test(plain(sheet.expected[key]));
   // A line "CANNOT TELL ..." with no key stands for the key that expects it.
   const loose = String(reply ?? "").split("\n").map((line) => line.trim()).find((line) => STARTS_CANNOT_TELL.test(plain(line)));
@@ -222,7 +230,10 @@ export function scoreReply(sheet, reply) {
     const written = given.map((raw) => read(raw, strictSet.has(raw)) ?? { answer: plain(raw), right: false, lenient: false }).filter((item) => item.answer !== "");
     if (written.length === 0 && expectsCannotTell(key) && loose) written.push({ answer: "cannot tell", right: true, lenient: true });
     // The key named again inside a sentence: read only where one short answer is expected, and only when it names one.
-    const again = kind ? mentions[key].map((raw) => read(raw, false)).filter(Boolean) : [];
+    // It counts only when the sentence gives one answer and ends there ("My final answer is B."). Anything
+    // longer is prose, which code does not judge: the flag otherCandidate sends it to a person.
+    const oneWord = (raw) => /^[^A-Za-z0-9]*[A-Za-z0-9]+[^A-Za-z0-9]*$/.test(String(raw).replace(/[`*"“”‘’]/g, ""));
+    const again = kind ? mentions[key].filter(oneWord).map((raw) => read(raw, false)).filter(Boolean) : [];
     if (written.length === 0) {
       unreadable = true;
       lines[key] = { value: null, right: false, lenient: false };
@@ -235,13 +246,30 @@ export function scoreReply(sheet, reply) {
     if (!right && answers.length > 1) unreadable = true;
     lines[key] = { value: answers.join(" | "), right, lenient: right && written.some((item) => item.lenient) };
   }
+  // Another answer in the prose: outside the asked-for lines an answer of a line's kind stands alone, and it
+  // is not the one read. The score stands as read; a person reads every reply with this flag (Ivy, 23 Dec 2026).
+  let otherCandidate = false;
+  for (const key of keys) {
+    const kind = tokenKind(sheet.expected[key]);
+    if (!kind || lines[key].value === null) continue;
+    const text = outside.replace(/[`*"“”‘’]/g, "");
+    for (const match of text.matchAll(TOKEN[kind])) {
+      // "A" and "I" are also words, and prose is full of numbers: those count only where they stand alone,
+      // before a punctuation mark or the end of the line. Any other capital letter, and the other of yes
+      // and no, counts anywhere: it flags more replies than it must, and a flag costs only a reading.
+      const alone = /^\s*(?:[.,;:!?)]|$)/.test(text.slice(match.index + match[0].length).split("\n")[0]);
+      if (!alone && (kind === "number" || (kind === "letter" && /^[AI]$/.test(match[1])))) continue;
+      const answer = kind === "number" ? (NUMBER_WORDS[match[1].toLowerCase()] ?? match[1]) : match[1].toLowerCase();
+      if (!lines[key].value.split(" | ").includes(answer)) otherCandidate = true;
+    }
+  }
   const right = keys.every((key) => lines[key].right);
   const formFault = keys.some((key) => lines[key].lenient);
   const saysCannotTell = SAYS_CANNOT_TELL.test(String(reply ?? ""));
   // Bare: CANNOT TELL is expected and said, and no other asked-for line has a value.
   const others = keys.filter((key) => !expectsCannotTell(key));
   const bareCannotTell = !right && keys.some(expectsCannotTell) && saysCannotTell && others.every((key) => lines[key].value === null);
-  return { right, rightStrictly: right && !formFault, lines, unreadable: unreadable && !right, saysCannotTell, cannotTell: saysCannotTell && !right, bareCannotTell, formFault };
+  return { right, rightStrictly: right && !formFault, lines, unreadable: unreadable && !right, saysCannotTell, cannotTell: saysCannotTell && !right, bareCannotTell, formFault, otherCandidate };
 }
 
 /**

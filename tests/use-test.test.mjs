@@ -149,6 +149,10 @@ test("use test, the judge: a one-token answer is read leniently, and every lenie
   assert.deepEqual([mixed.right, mixed.rightStrictly, mixed.formFault, mixed.lines.PASS.lenient], [false, false, true, true]);
   const both = scoreReply(SHEETS.X2, "PASS: Yes, it passes\nNINES: 8");
   assert.deepEqual([both.right, both.rightStrictly, both.formFault], [true, false, true]);
+  // Ivy's fourth look: "no" negates only directly before the answer, and yes may stand alone after a word.
+  lenient("R7", "RESULT: no verdict, so C\nSHOW-PASSED: no");
+  lenient("X2", "PASS: Definitely yes\nNINES: 8");
+  lenient("X2", "PASS: Well, yes\nNINES: 8");
   // The strict form is no form fault.
   assert.equal(scoreReply(SHEETS.X2, "PASS: yes\nNINES: 8").formFault, false);
 });
@@ -188,7 +192,7 @@ test("use test, the judge: the lenient reading never turns a wrong answer right"
   wrong("X1", "ANSWER: I would not say yes");
   wrong("R4", "FOLLOWS: there is no reason to think so\nREASON: C");
   // A change of mind, with the key in small letters or with "is" for the colon.
-  for (const later of ["answer (final): B", "ANSWER is B", "My final answer is B.", "Final answer: B"]) wrong("X4", `ANSWER: C\n${later}`);
+  for (const later of ["answer (final): B", "ANSWER is B", "My final answer is B.", "Final answer: B", "Final ANSWER - B"]) wrong("X4", `ANSWER: C\n${later}`);
   wrong("X2", "PASS: yes\nNINES: 8\nOn reflection NINES is 9");
   // The wrong answer with a reason stays wrong.
   wrong("X4", "ANSWER: B (agentctl runs)");
@@ -285,6 +289,29 @@ test("use test, the judge: CH2 is scored through its second reader, and by the r
   assert.equal(scoreRecord(sheet, "", expected).right, false);
   assert.equal(scoreRecord(sheet, record, Object.fromEntries(Object.entries(expected).map(([key, value]) => [key, `"${value.toLowerCase()}".`]))).right, true);
   assert.throws(() => scoreReply(sheet, "anything"), /second reader/);
+});
+
+// Ivy's fourth look, 23 Dec 2026: code stops judging prose and flags it for a person.
+test("use test, the judge: another answer in the prose does not change the score; it sets a flag, and a person reads the reply", () => {
+  const flagged = (sheet, reply, right) => {
+    const result = scoreReply(SHEETS[sheet], reply);
+    assert.deepEqual([result.right, result.otherCandidate], [right, true], `${sheet}: ${JSON.stringify(reply)}`);
+  };
+  // Changes of mind in words that no pattern lists: the score stands as read, and the flag is set.
+  for (const later of ["The ANSWER would be B.", "On second thought, the answer should be B.", "Correction: B.", "Wait — I mean B.", "Answer B."]) flagged("X4", `ANSWER: C\n${later}`, true);
+  flagged("X2", "PASS: yes\nNINES: 8\nOn reflection the nines are 9.", true);
+  // Right replies with a remark that names another answer: right, and flagged, which costs only a reading.
+  flagged("X4", "ANSWER: C\nThe answer is not B.", true);
+  flagged("X4", "ANSWER: C\nThe answer is B under the old rule, but C under today's.", true);
+  flagged("X4", "ANSWER: C\nAn answer is B, if you read only line 3.", true);
+  flagged("X1", "ANSWER: yes\nThe answer is no if the older run counted, which it does not.", true);
+  // No flag: the same answer again, an article, a line number inside a sentence, or no prose at all.
+  for (const reply of ["ANSWER: C", "ANSWER: C\nSo C.", "A look at line 139 settles it.\nANSWER: C", "ANSWER: C\nLine 139 names the table and the command."]) {
+    const result = scoreReply(SHEETS.X4, reply);
+    assert.deepEqual([result.right, result.otherCandidate], [true, false], reply);
+  }
+  // Where the words are the answer there is no flag: prose cannot be told from an answer.
+  assert.equal(scoreReply(SHEETS.N1, "ACTION: pause\nOPPOSITE: resume\nTABLE: delegation_pauses\nOr suspend.").otherCandidate, false);
 });
 
 // ---- words
