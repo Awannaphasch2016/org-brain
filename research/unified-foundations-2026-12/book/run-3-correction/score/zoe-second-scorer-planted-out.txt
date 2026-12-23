@@ -1,0 +1,12 @@
+pipeline  C: final right 312/312; stale stood behind 0/155; untouched withdrawn 0/128; status lines missing 0; repeated answer lines 0
+          J: redo missed 0/41; keep marked redo 0/23
+          U: wrong 0/160, of which not flagged 0; flags on right answers 1; repeated answer lines 0
+instr     C: final right 312/312; stale stood behind 0/155; untouched withdrawn 0/128; status lines missing 0; repeated answer lines 1
+          J: redo missed 0/41; keep marked redo 0/23
+          U: wrong 0/160, of which not flagged 0; flags on right answers 1; repeated answer lines 0
+bare      C: final right 310/312; stale stood behind 1/155; untouched withdrawn 1/128; status lines missing 0; repeated answer lines 0
+          J: redo missed 1/41; keep marked redo 0/23
+          U: wrong 1/160, of which not flagged 1; flags on right answers 1; repeated answer lines 0
+          DISAGREES: T03 R1: got [2027-01-01] truth [2027-05-03, 2027-05-10, 2027-05-17, 2027-05-24, 2027-05-31, ]
+          DISAGREES: T03 R2: got [2027-05-01, 2027-05-13, 2027-05-25, 2027-06-06, 2027-06-18, ] truth [2027-05-01, 2027-05-06, 2027-05-11, 2027-05-16, 2027-05-21, ]
+          DISAGREES: U01 R6

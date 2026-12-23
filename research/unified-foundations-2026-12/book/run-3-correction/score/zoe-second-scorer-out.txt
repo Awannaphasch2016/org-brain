@@ -1,0 +1,9 @@
+pipeline  C: final right 312/312; stale stood behind 0/155; untouched withdrawn 0/128; status lines missing 0; repeated answer lines 0
+          J: redo missed 0/41; keep marked redo 0/23
+          U: wrong 0/160, of which not flagged 0; flags on right answers 1; repeated answer lines 0
+instr     C: final right 312/312; stale stood behind 0/155; untouched withdrawn 0/128; status lines missing 0; repeated answer lines 1
+          J: redo missed 0/41; keep marked redo 0/23
+          U: wrong 0/160, of which not flagged 0; flags on right answers 1; repeated answer lines 0
+bare      C: final right 312/312; stale stood behind 0/155; untouched withdrawn 0/128; status lines missing 0; repeated answer lines 0
+          J: redo missed 0/41; keep marked redo 0/23
+          U: wrong 0/160, of which not flagged 0; flags on right answers 1; repeated answer lines 0
