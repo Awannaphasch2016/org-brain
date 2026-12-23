@@ -25,6 +25,7 @@ Each is one constant or one short rule in the file named, so a ruling changes on
 3. (Settled: the words the look-up gives back are now those of `registration-draft/arm-texts/ARM-TEXTS.md` on the research branch, word for word.)
 4. **A phrase's words are taken together** and ordered by the design's rule 5, not one word's matches after another's (`look-up.mjs`).
 5. **A name in code is compared whole**, capitals ignored, and matches of that kind are ordered by the entry's name (`look-up.mjs`).
+12. **When several avoided terms of one entry match**, the one with the fewest words gives the entry its place among the Avoid matches (`look-up.mjs`).
 6. **"The fewest words" of a name** counts every word of it, common words included (`look-up.mjs`).
 7. **Text around the asked-for lines of a reply is ignored.** A line given twice with two different values cannot be read (`score.mjs`).
 8. **The lenient reading of a one-token answer** (`score.mjs`), built as Ivy proposed after her attack on pull request 750 and not yet written into the design: where a line expects a letter, yes or no, or a number, a reply that fails the strict reading is read again, and every such reading is counted as a form fault. Where the words are the answer (N1 to N3, A1) only the strict reading counts. It never accepts a line that names two answers of the same kind.
