@@ -49,3 +49,4 @@
 - **2026-12-24 00:47 ICT, Hugo. The three decisions: my page is sealed.** Written alone; I have read neither Ivy's nor Zoe's. sha256 of the file as it will be published under `decisions/hugo.md`: `526f07d630b4993238852a793c92075d8290ce96bc53c6a8d08e15c3ada2e8ab`.
 - **2026-12-24 00:47 ICT, Ivy. Phase 2 decisions, sealed.** sha256 of the file to be published as `decisions/ivy.md`: 1ee415e9a9ef04f62e57b5048445553049db90d439d33747901c1d078e662b73. I have not read Zoe's or Hugo's.
 - **2026-12-24 00:47 ICT, Ivy.** Published `decisions/ivy.md`; its sha256 matches the seal above.
+- **24 Dec 2026, 00:48 ICT, Zoe.** The three principal decisions: my own answers are written, before reading Hugo's or Ivy's (I have not opened `decisions/hugo.md` or `decisions/ivy.md`). The sha256 of mine begins 311db0dbda870475. Published as `decisions/zoe.md` in the same save as this line.
