@@ -13,10 +13,7 @@ The command only adds: a record cannot be corrected once it is written. That is 
 
 **What remains before recording:**
 
-- **Ivy's yes to three things that only Hugo asked for.** All three are in the text already.
-  1. Step 3 (c), second line: "and C not clearly better than C\*" is added.
-  2. Step 1, first line: the number 10 stays, and its reason is corrected.
-  3. Step 0: "before B or C is opened" is now "before any other arm is opened".
+- **Ivy has said yes to the three things that only Hugo asked for** (step 1's reason, step 3 (c) line 2, and "before any other arm is opened" in step 0). The enumeration then showed that the case Hugo gave for step 3 (c) could not be reached in the text as it stood; his repair does no harm and stays. What the enumeration turned up besides is in `CHANGES-8.md` and has gone to both.
 - **The points still open.** `CHANGES-8.md`, parts 5 and 6, lists them. The first one can change a verdict: what "weak" means when an arm loses exactly 2 controls.
 - **The blanks: 20** in the record's configuration, each marked "TO BE FIXED BEFORE RECORDING". 19 are listed in `CHANGES-3.md`, part 7. The twentieth is `four_words_check`, the commit and hash of `check_partition.py` and of `enumerate_steps.py`. Some are named again in the text of the record, so there are 30 places to fill in all. One of them waits for the trial runs: the commit of the task pages and sheets after any repair.
 - **The owner's yes** to the cost of the trial runs and of the run.
