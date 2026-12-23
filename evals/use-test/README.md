@@ -8,19 +8,19 @@ Keep `tests/fixtures/use-test/` and `handed-over.json` from any model that does 
 |---|---|
 | `score.mjs` | The judge. `scoreReply(sheet, reply)` compares a reply with a task's sheet. `scoreRecord(sheet, record, readerAnswers)` scores CH2 through its second reader |
 | `look-up.mjs` | The tool of arms C and C\*: `lookUp(entries, call)`, and `reachability(entries)` |
-| `neighbours.mjs` | What arm C\* is handed: two nearest neighbours for a task, five entries for a control |
+| `neighbours.mjs` | What arm C\* is handed: two nearest neighbours for a task, and for a control five entries drawn at random with the seed 20261223 |
 | `handed-over.json` | What that script gives for the 23 tasks on the glossary at `26d17de`. A test holds it equal to the script's output |
 | `words.mjs` | What counts as a word, the fixed list of common words, and the share of words |
 | `glossary.mjs` | Reads `GLOSSARY.md` in the form it has at `26d17de` |
 | `check_partition.py`, `enumerate_steps.py` | The two checks of the decision rule (section 6), as the design's reader wrote them. `tests/use-test.test.mjs` runs both, with Python 3 |
 
-Run the tests with `node --test tests/use-test.test.mjs`. They read copies of the glossary, the 23 sheets and the 23 task pages under `tests/fixtures/use-test/`; `SOURCE.json` there names the commits and holds each file's hash, and a test compares them.
+Run the tests with `node --test tests/use-test.test.mjs`. They read copies of the glossary and the 23 sheets (the 23 task pages are copied beside them) under `tests/fixtures/use-test/`; `SOURCE.json` there names the commits and holds each file's hash, and a test compares them.
 
 ## What the builder chose, and nobody has ruled
 
 Each is one constant or one short rule in the file named, so a ruling changes one place.
 
-1. **The fixed list of common words** (`words.mjs`, `COMMON_WORDS`). The design says there is one list and does not give it.
+1. (Settled: the common words are the English stop set of Apache Lucene, 33 words, ruled by Ivy on 23 Dec 2026. Compared word for word with `ENGLISH_STOP_WORDS_SET` in `EnglishAnalyzer.java` on the main branch of `apache/lucene` the same day.)
 2. **Punctuation separates words**, except the apostrophe, which is dropped (`words.mjs`). So "acted-for" is the words "acted" and "for". The design says punctuation is removed, which could also make it one word, "actedfor"; then looking up "acted" would not find "Acted-for record".
 3. (Settled: the words the look-up gives back are now those of `registration-draft/arm-texts/ARM-TEXTS.md` on the research branch, word for word.)
 4. **A phrase's words are taken together** and ordered by the design's rule 5, not one word's matches after another's (`look-up.mjs`).
@@ -35,5 +35,6 @@ Each is one constant or one short rule in the file named, so a ruling changes on
 - **Every entry is reached by at least one single word of its name.** No entry is reached by its whole name only: the number for the record is 0.
 - **An Avoid match that is also a name match carries no mark**, as ruled. So looking up "correlation id" returns Request trace id and Eve trace id as name matches, through the word "id". The Avoid line is still in each entry's text. <!-- vocab-lint: ignore (the looked-up word is quoted) -->
 - **A name in code is also read as words.** Looking up `delegation_pauses` returns Stop switch first, through its avoided term "delegation mode", and then Pause / resume, whose table it is. <!-- vocab-lint: ignore (the avoided term is quoted) -->
-- **The nearest neighbours: no task's two were chosen by a tie.** The lowest share among them is 0.086.
-- **On the four controls the share favours length.** Entry length and score move together on every control page (r from 0.38 to 0.70 over the 57 entries), the five chosen average 34 to 45 words against 27.5 for all entries, and the longest entry, Obligation, is among the five on all four pages. The design says the measure is then changed before recording. It does not say to what, so this is left as it is and reported.
+- **The nearest neighbours: no task's two were chosen by a tie.** The lowest share among them is 0.091.
+- **On the four controls the share of words with the page favoured length**, when it was the measure: entry length and score moved together on every control page (r from 0.38 to 0.70 over the 57 entries), and the longest entry, Obligation, was among the five on all four. Ivy ruled a random draw instead, 23 Dec 2026. With the seed 20261223, fixed before the draw was looked at, the five drawn average 29.6, 33.2, 30.2 and 24.4 words on X1 to X4, against 32.6 for all entries.
+- **How the draw is made**, so that it can be made again: the entries in alphabetical order are shuffled (Fisher and Yates) with numbers from mulberry32, seeded by the first four bytes of the SHA-256 of "20261223:" and the control's id, and the first five are taken. The method is the builder's; the seed and the rule are ruled.

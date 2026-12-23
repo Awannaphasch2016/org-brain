@@ -12,25 +12,25 @@
       ],
       "neighbours": [
         {
-          "name": "Pause / resume (a delegate agent)",
-          "score": 0.11475409836065574,
-          "nearest": "Suspend / reactivate / retire (an agent identity)"
+          "name": "Rater",
+          "score": 0.1276595744680851,
+          "nearest": "Put to rest"
         },
         {
-          "name": "Unknown",
-          "score": 0.10256410256410256,
-          "nearest": "Platform agent"
+          "name": "Acted-for record",
+          "score": 0.109375,
+          "nearest": "Agent profile"
         }
       ],
       "byTie": 0,
       "handed": [
+        "Acted-for record",
         "Agent identity",
         "Agent profile",
-        "Pause / resume (a delegate agent)",
         "Platform agent",
         "Put to rest",
-        "Suspend / reactivate / retire (an agent identity)",
-        "Unknown"
+        "Rater",
+        "Suspend / reactivate / retire (an agent identity)"
       ]
     },
     {
@@ -44,14 +44,14 @@
       ],
       "neighbours": [
         {
-          "name": "Evaluate",
-          "score": 0.18867924528301888,
-          "nearest": "Calibrate"
-        },
-        {
           "name": "Agent identity",
           "score": 0.16666666666666666,
           "nearest": "Platform agent"
+        },
+        {
+          "name": "Evaluate",
+          "score": 0.16393442622950818,
+          "nearest": "Calibrate"
         }
       ],
       "byTie": 0,
@@ -73,12 +73,12 @@
       "neighbours": [
         {
           "name": "Hypothesis",
-          "score": 0.1232876712328767,
+          "score": 0.13333333333333333,
           "nearest": "Invalid experiment"
         },
         {
           "name": "Grounded case",
-          "score": 0.08955223880597014,
+          "score": 0.11538461538461539,
           "nearest": "Invalid experiment"
         }
       ],
@@ -99,14 +99,14 @@
       ],
       "neighbours": [
         {
-          "name": "Acted-for record",
-          "score": 0.23728813559322035,
-          "nearest": "Account key"
+          "name": "Guarded write",
+          "score": 0.2153846153846154,
+          "nearest": "Command"
         },
         {
-          "name": "Guarded write",
-          "score": 0.22413793103448276,
-          "nearest": "Command"
+          "name": "Acted-for record",
+          "score": 0.20270270270270271,
+          "nearest": "Account key"
         }
       ],
       "byTie": 0,
@@ -126,20 +126,20 @@
       ],
       "neighbours": [
         {
-          "name": "Platform agent",
-          "score": 0.10256410256410256,
+          "name": "Brand",
+          "score": 0.10204081632653061,
           "nearest": "Unknown"
         },
         {
-          "name": "Live",
-          "score": 0.08571428571428572,
+          "name": "Stop reason",
+          "score": 0.09090909090909091,
           "nearest": "Unknown"
         }
       ],
       "byTie": 0,
       "handed": [
-        "Live",
-        "Platform agent",
+        "Brand",
+        "Stop reason",
         "Unknown"
       ]
     },
@@ -152,14 +152,14 @@
       ],
       "neighbours": [
         {
+          "name": "Subagent",
+          "score": 0.1724137931034483,
+          "nearest": "Phase agent"
+        },
+        {
           "name": "Agent identity",
           "score": 0.16666666666666666,
           "nearest": "Platform agent"
-        },
-        {
-          "name": "Subagent",
-          "score": 0.16666666666666666,
-          "nearest": "Phase agent"
         }
       ],
       "byTie": 0,
@@ -180,14 +180,14 @@
       ],
       "neighbours": [
         {
+          "name": "Subagent",
+          "score": 0.1724137931034483,
+          "nearest": "Phase agent"
+        },
+        {
           "name": "Agent identity",
           "score": 0.16666666666666666,
           "nearest": "Platform agent"
-        },
-        {
-          "name": "Subagent",
-          "score": 0.16666666666666666,
-          "nearest": "Phase agent"
         }
       ],
       "byTie": 0,
@@ -209,19 +209,19 @@
       "neighbours": [
         {
           "name": "Authority record",
-          "score": 0.19607843137254902,
-          "nearest": "Stop switch (for delegate agents)"
+          "score": 0.20930232558139536,
+          "nearest": "Pause / resume (a delegate agent)"
         },
         {
-          "name": "Acted-for record",
-          "score": 0.1956521739130435,
-          "nearest": "Stop switch (for delegate agents)"
+          "name": "Decided by a person only (a step)",
+          "score": 0.19402985074626866,
+          "nearest": "Pause / resume (a delegate agent)"
         }
       ],
       "byTie": 0,
       "handed": [
-        "Acted-for record",
         "Authority record",
+        "Decided by a person only (a step)",
         "Delegate agent",
         "Pause / resume (a delegate agent)",
         "Stop switch (for delegate agents)"
@@ -237,21 +237,21 @@
       "neighbours": [
         {
           "name": "Subagent",
-          "score": 0.15625,
+          "score": 0.13513513513513514,
           "nearest": "Grader"
         },
         {
-          "name": "Command",
-          "score": 0.11666666666666667,
+          "name": "Rater",
+          "score": 0.12962962962962962,
           "nearest": "Evaluate"
         }
       ],
       "byTie": 0,
       "handed": [
         "Calibrate",
-        "Command",
         "Evaluate",
         "Grader",
+        "Rater",
         "Subagent"
       ]
     },
@@ -264,18 +264,18 @@
       "neighbours": [
         {
           "name": "Run",
-          "score": 0.2,
+          "score": 0.20270270270270271,
           "nearest": "Request trace id"
         },
         {
-          "name": "Command",
-          "score": 0.15625,
+          "name": "Acted-for record",
+          "score": 0.15789473684210525,
           "nearest": "Request trace id"
         }
       ],
       "byTie": 0,
       "handed": [
-        "Command",
+        "Acted-for record",
         "Eve trace id",
         "Request trace id",
         "Run"
@@ -290,14 +290,14 @@
       ],
       "neighbours": [
         {
+          "name": "Subagent",
+          "score": 0.1724137931034483,
+          "nearest": "Phase agent"
+        },
+        {
           "name": "Agent identity",
           "score": 0.16666666666666666,
           "nearest": "Platform agent"
-        },
-        {
-          "name": "Subagent",
-          "score": 0.16666666666666666,
-          "nearest": "Phase agent"
         }
       ],
       "byTie": 0,
@@ -320,22 +320,22 @@
       "neighbours": [
         {
           "name": "Control record",
-          "score": 0.27941176470588236,
+          "score": 0.30952380952380953,
           "nearest": "Acted-for record"
         },
         {
-          "name": "Account key",
-          "score": 0.23728813559322035,
-          "nearest": "Acted-for record"
+          "name": "Pause / resume (a delegate agent)",
+          "score": 0.20930232558139536,
+          "nearest": "Authority record"
         }
       ],
       "byTie": 0,
       "handed": [
-        "Account key",
         "Acted-for record",
         "Authority record",
         "Control record",
         "Obligation",
+        "Pause / resume (a delegate agent)",
         "Unknown"
       ]
     },
@@ -348,12 +348,12 @@
       "neighbours": [
         {
           "name": "Calibrate",
-          "score": 0.18867924528301888,
+          "score": 0.16393442622950818,
           "nearest": "Evaluate"
         },
         {
           "name": "Hypothesis",
-          "score": 0.1232876712328767,
+          "score": 0.13333333333333333,
           "nearest": "Invalid experiment"
         }
       ],
@@ -374,7 +374,7 @@
       "neighbours": [
         {
           "name": "Spend reservation",
-          "score": 0.1875,
+          "score": 0.20270270270270271,
           "nearest": "Spend cap"
         },
         {
@@ -400,13 +400,13 @@
       ],
       "neighbours": [
         {
-          "name": "Account key",
-          "score": 0.23728813559322035,
+          "name": "Authority record",
+          "score": 0.225,
           "nearest": "Acted-for record"
         },
         {
-          "name": "Authority record",
-          "score": 0.21311475409836064,
+          "name": "Account key",
+          "score": 0.20270270270270271,
           "nearest": "Acted-for record"
         }
       ],
@@ -429,12 +429,12 @@
       "neighbours": [
         {
           "name": "Request trace id",
-          "score": 0.2,
+          "score": 0.20270270270270271,
           "nearest": "Run"
         },
         {
           "name": "Subagent",
-          "score": 0.16666666666666666,
+          "score": 0.1724137931034483,
           "nearest": "Phase agent"
         }
       ],
@@ -454,20 +454,20 @@
       ],
       "neighbours": [
         {
-          "name": "Platform agent",
-          "score": 0.10256410256410256,
+          "name": "Brand",
+          "score": 0.10204081632653061,
           "nearest": "Unknown"
         },
         {
-          "name": "Live",
-          "score": 0.08571428571428572,
+          "name": "Stop reason",
+          "score": 0.09090909090909091,
           "nearest": "Unknown"
         }
       ],
       "byTie": 0,
       "handed": [
-        "Live",
-        "Platform agent",
+        "Brand",
+        "Stop reason",
         "Unknown"
       ]
     },
@@ -481,24 +481,24 @@
       ],
       "neighbours": [
         {
-          "name": "Run findings",
-          "score": 0.17647058823529413,
-          "nearest": "Run crew"
+          "name": "Playground run",
+          "score": 0.15789473684210525,
+          "nearest": "Subagent"
         },
         {
-          "name": "Subagent log",
-          "score": 0.15789473684210525,
+          "name": "Run findings",
+          "score": 0.15,
           "nearest": "Run crew"
         }
       ],
       "byTie": 0,
       "handed": [
         "Phase agent",
+        "Playground run",
         "Project team",
         "Run crew",
         "Run findings",
-        "Subagent",
-        "Subagent log"
+        "Subagent"
       ]
     },
     {
@@ -510,14 +510,14 @@
       ],
       "neighbours": [
         {
+          "name": "Subagent",
+          "score": 0.1724137931034483,
+          "nearest": "Phase agent"
+        },
+        {
           "name": "Agent identity",
           "score": 0.16666666666666666,
           "nearest": "Platform agent"
-        },
-        {
-          "name": "Subagent",
-          "score": 0.16666666666666666,
-          "nearest": "Phase agent"
         }
       ],
       "byTie": 0,
@@ -533,172 +533,152 @@
       "id": "X1",
       "dependsOn": [],
       "control": {
-        "chosen": [
+        "seed": 20261223,
+        "drawn": [
           {
-            "name": "Calibrated grader",
-            "score": 0.08108108108108109,
-            "words": 33
+            "name": "Authority record",
+            "words": 53
           },
           {
-            "name": "Obligation",
-            "score": 0.06796116504854369,
-            "words": 63
+            "name": "Live",
+            "words": 19
           },
           {
-            "name": "Invalid experiment",
-            "score": 0.06578947368421052,
-            "words": 34
+            "name": "Guarded write",
+            "words": 41
           },
           {
-            "name": "Run",
-            "score": 0.06097560975609756,
-            "words": 40
+            "name": "Subagent",
+            "words": 17
           },
           {
-            "name": "Decided by a person only (a step)",
-            "score": 0.057971014492753624,
-            "words": 26
+            "name": "Decision record",
+            "words": 18
           }
         ],
-        "lengthAgainstScore": 0.383,
-        "meanWordsOfChosen": 39.2,
-        "meanWordsOfAll": 27.544
+        "meanWordsOfDrawn": 29.6,
+        "meanWordsOfAll": 32.649
       },
       "handed": [
-        "Calibrated grader",
-        "Decided by a person only (a step)",
-        "Invalid experiment",
-        "Obligation",
-        "Run"
+        "Authority record",
+        "Decision record",
+        "Guarded write",
+        "Live",
+        "Subagent"
       ]
     },
     {
       "id": "X2",
       "dependsOn": [],
       "control": {
-        "chosen": [
+        "seed": 20261223,
+        "drawn": [
           {
-            "name": "Hypothesis",
-            "score": 0.06060606060606061,
-            "words": 48
-          },
-          {
-            "name": "Grade",
-            "score": 0.04504504504504504,
-            "words": 24
-          },
-          {
-            "name": "Obligation",
-            "score": 0.040268456375838924,
-            "words": 63
-          },
-          {
-            "name": "Decision record",
-            "score": 0.0380952380952381,
+            "name": "Delegate agent",
             "words": 17
           },
           {
-            "name": "Mechanism",
-            "score": 0.037037037037037035,
-            "words": 20
+            "name": "Spend reservation",
+            "words": 52
+          },
+          {
+            "name": "Phase agent",
+            "words": 17
+          },
+          {
+            "name": "Run",
+            "words": 46
+          },
+          {
+            "name": "Waiting on you",
+            "words": 34
           }
         ],
-        "lengthAgainstScore": 0.495,
-        "meanWordsOfChosen": 34.4,
-        "meanWordsOfAll": 27.544
+        "meanWordsOfDrawn": 33.2,
+        "meanWordsOfAll": 32.649
       },
       "handed": [
-        "Decision record",
-        "Grade",
-        "Hypothesis",
-        "Mechanism",
-        "Obligation"
+        "Delegate agent",
+        "Phase agent",
+        "Run",
+        "Spend reservation",
+        "Waiting on you"
       ]
     },
     {
       "id": "X3",
       "dependsOn": [],
       "control": {
-        "chosen": [
+        "seed": 20261223,
+        "drawn": [
           {
-            "name": "User journey",
-            "score": 0.03870967741935484,
-            "words": 20
+            "name": "Evaluate",
+            "words": 34
           },
           {
-            "name": "Obligation",
-            "score": 0.03553299492385787,
-            "words": 63
+            "name": "Known verdict",
+            "words": 28
           },
           {
-            "name": "Decision",
-            "score": 0.033707865168539325,
-            "words": 43
+            "name": "Decided by a person only (a step)",
+            "words": 29
           },
           {
-            "name": "Hypothesis",
-            "score": 0.03278688524590164,
-            "words": 48
+            "name": "Model price",
+            "words": 42
           },
           {
-            "name": "Control record",
-            "score": 0.031914893617021274,
-            "words": 53
+            "name": "Retirement trigger",
+            "words": 18
           }
         ],
-        "lengthAgainstScore": 0.494,
-        "meanWordsOfChosen": 45.4,
-        "meanWordsOfAll": 27.544
+        "meanWordsOfDrawn": 30.2,
+        "meanWordsOfAll": 32.649
       },
       "handed": [
-        "Control record",
-        "Decision",
-        "Hypothesis",
-        "Obligation",
-        "User journey"
+        "Decided by a person only (a step)",
+        "Evaluate",
+        "Known verdict",
+        "Model price",
+        "Retirement trigger"
       ]
     },
     {
       "id": "X4",
       "dependsOn": [],
       "control": {
-        "chosen": [
+        "seed": 20261223,
+        "drawn": [
           {
-            "name": "Control record",
-            "score": 0.07103825136612021,
-            "words": 53
+            "name": "Command",
+            "words": 38
           },
           {
-            "name": "Decision",
-            "score": 0.06896551724137931,
-            "words": 43
+            "name": "Subagent",
+            "words": 17
           },
           {
-            "name": "Obligation",
-            "score": 0.061855670103092786,
-            "words": 63
+            "name": "Run crew",
+            "words": 13
           },
           {
-            "name": "Eve trace id",
-            "score": 0.05625,
-            "words": 26
+            "name": "Environment update",
+            "words": 20
           },
           {
-            "name": "Acted-for record",
-            "score": 0.05357142857142857,
+            "name": "Evaluate",
             "words": 34
           }
         ],
-        "lengthAgainstScore": 0.697,
-        "meanWordsOfChosen": 43.8,
-        "meanWordsOfAll": 27.544
+        "meanWordsOfDrawn": 24.4,
+        "meanWordsOfAll": 32.649
       },
       "handed": [
-        "Acted-for record",
-        "Control record",
-        "Decision",
-        "Eve trace id",
-        "Obligation"
+        "Command",
+        "Environment update",
+        "Evaluate",
+        "Run crew",
+        "Subagent"
       ]
     }
   ]

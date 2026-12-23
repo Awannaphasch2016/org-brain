@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { avoidedTerms, entryNamed, parseGlossary } from "../evals/use-test/glossary.mjs";
 import { AVOID_MARK, LIMIT, NO_ENTRY, OTHERS, lookUp, matches, reachability } from "../evals/use-test/look-up.mjs";
-import { correlation, forControl, handedOver, nearestNeighbours, readInputs } from "../evals/use-test/neighbours.mjs";
+import { SEED, drawForControl, handedOver, nearestNeighbours, readInputs, seeded } from "../evals/use-test/neighbours.mjs";
 import { expectedReply, nameParts, plain, scoreRecord, scoreReply } from "../evals/use-test/score.mjs";
 import { COMMON_WORDS, share, words } from "../evals/use-test/words.mjs";
 
@@ -279,7 +279,7 @@ test("use test, the neighbours: two for each task, the highest shares over the e
     assert.ok(before.score > after.score || (before.score === after.score && before.name.toLowerCase().localeCompare(after.name.toLowerCase(), "en") < 0), `${before.name} before ${after.name}`);
   }
   assert.throws(() => nearestNeighbours(ENTRIES, ["No such entry"]), /no entry of the glossary/);
-  const handed = handedOver(readInputs(fileURLToPath(new URL("GLOSSARY-26d17de.md", FIXTURES)), fileURLToPath(new URL("sheets/", FIXTURES)), fileURLToPath(new URL("tasks/", FIXTURES))));
+  const handed = handedOver(readInputs(fileURLToPath(new URL("GLOSSARY-26d17de.md", FIXTURES)), fileURLToPath(new URL("sheets/", FIXTURES))));
   assert.equal(handed.tasks.length, 23);
   for (const task of handed.tasks) {
     assert.deepEqual(task.handed, task.handed.slice().sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase(), "en")), task.id);
@@ -292,13 +292,30 @@ test("use test, the neighbours: two for each task, the highest shares over the e
   assert.deepEqual(handed, JSON.parse(readFileSync(new URL("../evals/use-test/handed-over.json", import.meta.url), "utf8")));
 });
 
-test("use test, the neighbours: a control gets the five entries that share most with its page, and the measure of length is a number", () => {
-  const { chosen, all } = forControl(ENTRIES, "A check has two runs. Only the newest run of each required check counts.");
-  assert.equal(chosen.length, 5);
-  assert.equal(all.length, 57);
-  assert.ok(chosen[0].score > 0);
-  assert.equal(correlation([1, 2, 3], [2, 4, 6]), 1);
-  assert.equal(correlation([1, 1, 1], [2, 4, 6]), null);
+test("use test, the controls: five entries drawn at random for each control, the same for the same seed, and not chosen by length", () => {
+  assert.equal(SEED, 20261223);
+  const first = seeded(7);
+  const again = seeded(7);
+  assert.deepEqual([first(), first(), first()], [again(), again(), again()]);
+  const draws = Object.fromEntries(["X1", "X2", "X3", "X4"].map((id) => [id, drawForControl(ENTRIES, id)]));
+  for (const [id, drawn] of Object.entries(draws)) {
+    assert.equal(drawn.length, 5, id);
+    assert.equal(new Set(drawn.map((item) => item.name)).size, 5, id);
+    assert.deepEqual(drawForControl(ENTRIES, id), drawn, id);
+    for (const item of drawn) assert.ok(entryNamed(ENTRIES, item.name), item.name);
+  }
+  // Independently for each control: the four draws are not one draw.
+  assert.ok(new Set(Object.values(draws).map((drawn) => drawn.map((item) => item.name).join("|"))).size > 1);
+  // Another seed gives another draw.
+  assert.notDeepEqual(drawForControl(ENTRIES, "X1", 1), draws.X1);
+  // The draw does not look at an entry's text: with every meaning emptied, the same names come out.
+  const emptied = ENTRIES.map((entry) => ({ ...entry, definition: "" }));
+  assert.deepEqual(drawForControl(emptied, "X1").map((item) => item.name), draws.X1.map((item) => item.name));
+  // Over many seeds every entry is drawn about as often as any other: none is favoured.
+  const times = new Map(ENTRIES.map((entry) => [entry.name, 0]));
+  for (let seed = 0; seed < 2000; seed += 1) for (const item of drawForControl(ENTRIES, "X1", seed)) times.set(item.name, times.get(item.name) + 1);
+  const expected = (2000 * 5) / ENTRIES.length;
+  for (const [name, count] of times) assert.ok(count > expected * 0.7 && count < expected * 1.3, `${name}: ${count} of about ${Math.round(expected)}`);
 });
 
 // ---- the checks of the decision rule (section 6)

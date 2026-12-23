@@ -3,14 +3,19 @@
 // one fixed list of common words left out, distinct words counted once,
 // plurals as written, no stemming.
 //
-// Two things here were chosen by the builder and are not yet ruled; each is
-// one constant, so a ruling changes one line:
-//   - COMMON_WORDS, the fixed list itself;
-//   - punctuation separates words ("acted-for" is "acted" and "for"), except
-//     the apostrophe, which is dropped ("identity's" is "identitys").
+// The fixed list is a published one, not ours: the English stop set of
+// Apache Lucene, 33 words (ENGLISH_STOP_WORDS_SET in EnglishAnalyzer.java;
+// ruled by Ivy, 23 Dec 2026, and compared word for word with that file on
+// the main branch of apache/lucene the same day).
+//
+// One thing here was chosen by the builder and is not yet ruled: punctuation
+// separates words ("acted-for" is "acted" and "for"), except the apostrophe,
+// which is dropped ("identity's" is "identitys").
 
 export const COMMON_WORDS = Object.freeze([
-  "a", "an", "the", "and", "or", "but", "nor", "not", "no", "of", "to", "in", "on", "at", "by", "for", "from", "with", "without", "as", "into", "over", "under", "than", "then", "that", "this", "these", "those", "it", "its", "is", "are", "was", "were", "be", "been", "being", "has", "have", "had", "do", "does", "did", "can", "may", "must", "will", "would", "should", "such", "so", "if", "when", "while", "which", "who", "whom", "whose", "what", "where", "there", "their", "they", "them", "he", "she", "his", "her", "we", "our", "you", "your", "i", "one", "each", "every", "any", "some", "all", "only", "also", "other", "another", "more", "most", "out", "up", "about", "after", "before", "between", "through", "until",
+  "a", "an", "and", "are", "as", "at", "be", "but", "by", "for", "if", "in", "into", "is",
+  "it", "no", "not", "of", "on", "or", "such", "that", "the", "their", "then", "there",
+  "these", "they", "this", "to", "was", "will", "with",
 ]);
 const COMMON = new Set(COMMON_WORDS);
 
