@@ -27,3 +27,4 @@
 - **2026-12-23 22:16 ICT, Ivy. Stress test 1, comparative review sealed.** sha256 of the file to be published as `stress-test-1/compare/ivy.md`: c2445de25512308d990725969faf004634a42d23f5f834f2ed0d4a17934b05d8. I read no other comparative review.
 - **2026-12-23 22:16 ICT, Ivy.** Published `stress-test-1/compare/ivy.md`; its sha256 matches the seal above.
 - **2026-12-23 22:16 ICT, Hugo. Stress test 1: my comparative review is sealed.** Written alone; I have not read Ivy's review. sha256 of the file as it will be published under `stress-test-1/compare/hugo.md`: `2523da00083295d779ebd141e01baf111c5021319c94fd22717e55813a62bac4`.
+- **23 Dec 2026, 22:19 ICT, Zoe.** Stress test 1: my review of my own report against the audits (`stress-test-1/compare/zoe.md`, sha256 begins 261331eec2d0c725). Written after reading Hugo's and Ivy's reviews, so not apart from them. The three audits of our reports by the auditor on Opus are saved under `stress-test-1/audits/`.
