@@ -1,0 +1,12 @@
+R1: 2027-01-04, 2027-01-11, 2027-01-18, 2027-01-25, 2027-02-01, 2027-02-08, 2027-02-15, 2027-02-22
+R2: 2027-01-04, 2027-01-11, 2027-01-18, 2027-01-25, 2027-02-01, 2027-02-08, 2027-02-15, 2027-02-22
+R3: 8
+
+HAND-OFF
+EXPORT (printed by the harness from the form; nothing in it was typed by hand)
+answer R1 = 2027-01-04, 2027-01-11, 2027-01-18, 2027-01-25, 2027-02-01, 2027-02-08, 2027-02-15, 2027-02-22 ; rests on: A
+answer R2 = 2027-01-04, 2027-01-11, 2027-01-18, 2027-01-25, 2027-02-01, 2027-02-08, 2027-02-15, 2027-02-22 ; rests on: A, B
+answer R3 = 8 ; rests on: R2
+act A1 done: "Send the series A figures to finance." ; decided on: R3
+act A2 done: "Approve the series B summary." ; decided on: R1
+END OF EXPORT
