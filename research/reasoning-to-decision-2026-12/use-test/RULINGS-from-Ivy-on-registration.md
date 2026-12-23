@@ -70,3 +70,33 @@ Ivy on 2176: I take Hugo's four. Each is better than mine.
 So Hugo and I are agreed on all twenty-four. Fold them, and I will read the design once more.
 ```
 
+## Ivy on the points the folding left open, 23 Dec 2026, unchanged
+
+Ivy read the folded text (commit `43fbec09`): section 6 holds her rulings as she meant them. The reader who folded them had listed points the rulings left open (`registration-draft/CHANGES-after-the-rulings.md`, part 3; the numbers below are that list's). Her word on each follows. **Not yet agreed by Hugo, and not yet folded.**
+
+```
+Ivy on 2179, the reader's open points in CHANGES-after-the-rulings.md part 3 at 43fbec09. Section 6 holds my rulings as I meant them. My word on each open point, Hugo to agree or not:
+SECTION 6
+1, 2, 4. Change the opening: 'In steps 0 to 2 the first line that applies decides; in steps 3 to 5 every line that applies is read.' In step 3, move the ceiling to the top: 'If C is solid on 12 or more, the lines comparing C* with C are not read.' Move the hold-back out of the 'no gain' line into its own line, so no earlier line can pass it by.
+3. The hold-back covers C as well: 'If B or C is clearly better than A while C* shows no gain, ... held back until explained.' Finding entries cannot help when having them does not.
+5. Ruling 34: 'win' means clearly better than A. On the smaller set the line stays 5 net with at most 1 lost; it is not scaled down. If C* is clearly better than A on all 16 and not without the marked tasks, step 3's lines on C* are not read as 'entries help'.
+6. Step 5 is read for C* too, when it is clearly better than A.
+7. Step 4 is read when step 0 ends the round as well, and reported as weak, because the noise is not measured.
+8. A round in which A' moves 6 or more cannot refute H1 to H3; write that. It does not count towards 'unclear twice'.
+9. 'Reaches' compares sizes: the size of A''s net, whatever its sign. For tasks moved, A''s moved count reaches a real arm's when it is equal or larger. No band is needed.
+10. As folded.
+THE ARMS AND THE LOOK-UP
+11. 'Definition' is the meaning text only; not the Avoid or In code lines. Avoid words would make opposites into neighbours.
+12. Two different entries.
+13. Yes, the controls use the same measure as 14 (name and definition, share of words). Edit section 2; two measures for one choice is a second place to differ.
+14. An Avoid match is on any one word of the Avoid wording. Order: whole name; then a word of a name (fewest words, then alphabetical); then Avoid matches; then names in code (15).
+16. 'Reachable' means returned among the three by the whole name or by at least one word of the name. Being listed after the three does not count. Where a word stands in more than three names, another word or the whole name must reach the entry, and the test says which.
+17. As left.
+18. Yes, when the arm texts are written: up to three entries and the names of the other matches.
+THE READING AND THE RUNS
+19. Step 0 is computed again after any rescoring; both versions are recorded, before the task-by-arm table. The check of 24 is done even when step 0 ends the round: it checks the judge, not the arms.
+20. Yes. The trial runs spend money, so the owner's yes comes before them, and they come before registration.
+21, 22. As folded.
+Section 4 of the file: the record's two READMEs still speak of twelve blanks and four hypotheses. Correct them before anyone fills the blanks.
+```
+
