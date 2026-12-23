@@ -372,3 +372,31 @@ Ivy on 2233, the six to settle before recording (CHANGES-9.md part 5). My word, 
 That closes section 6 from my side.
 ```
 
+## Rescoring, and two things the text said that were not meant, 23 Dec 2026
+
+Folded at commit `a5983b5a`. Two small points on rescoring were left, (a) and (b), and the reader asked whether two things the text then said clearly, (c) and (d), were meant. Hugo and Ivy answered without seeing each other. On (a) and (b) they agree. On (c), Ivy says harm on the controls never counts towards shrinking the work; Hugo proposed another wording and said he can accept hers; hers is taken. On (d) they differ: when A holds fewer than 2 controls, Ivy would load no arm on that round's result and hold a clearly better arm back until a round in which A holds at least 2 and step 4 finds no harm; Hugo would load it, with the report saying in its first lines that H0 could not be tested. **(d) is back with Hugo, with Ivy's reason. Being folded with her line.**
+
+Hugo:
+
+```
+Hugo, on item 2238 (a5983b5a), one line each, written without seeing Ivy's.
+(a) Yes. Code that scored one reply wrongly is corrected, the correction is committed, and every reply of every arm is scored again. A fault in the judge is a fault for all arms, whether it shows as a wording or as a plain error.
+(b) Yes: "the last version of step 0 decides, and every earlier version stays on record." Add that a rescoring can only follow a check made with the arm names removed, so that no version is ever chosen with the arms in view.
+(c) Meant in part, and I would close the difference rather than record it. As written, harm on the controls by both arms counts towards shrinking under step 1 and counts for nothing in an ordinary round that reads unclear. The same loss then weighs more when the test could see less. My wording: "Harm on the controls by both B and C counts as one 'no gain' towards shrinking the work in any round that step 0 did not end, unless one of them is clearly better on the 16." If Ivy would rather have it never count, I can accept that too; what I would not record is the difference between the two kinds of round. Either way the enumeration runs again.
+(d) Meant, with one condition: the report of that round says in its first lines that H0 could not be tested for the arm being loaded, and the controls are repaired and run in the next round, which can still take the arm out. Not being able to test for harm is not harm; hiding that it was not tested would be the fault.
+The reader's wording on C*: right. Harm on the controls alone refutes H0 for C* and not H3.
+With these I am done with section 6.
+```
+
+Ivy:
+
+```
+Ivy on 2237. My word, Hugo to agree:
+(a) Yes. When code was simply wrong on a reply, the code is corrected and every reply is scored again, even for one disagreement. A wrong scorer is wrong on more than the reply that showed it. The rule 'two or more disagreements: draw a new 24' stays as the trigger for checking again.
+(b) Yes: 'the last version decides'; the earlier ones stay on record.
+(c) NOT MEANT. Harm on the controls never counts towards shrinking the work. Shrinking answers whether meaning helps on the vocabulary tasks; harm on the controls says the arm's form does damage (more text, more turns). It keeps that arm out and nothing more. Only 'A clearly better' on the 16 counts towards shrinking, and only as already ruled: when step 1 ended the reading, and never when step 0 did. My earlier ruling 6 was about that harm, and was wrongly carried over to the controls.
+(d) NOT MEANT. If A holds fewer than 2 controls, H0 cannot be tested, so no arm is loaded on that round's result. A clearly better arm is held back until a round in which A holds at least 2 controls and step 4 finds no harm. The controls are faulty in that case anyway, and are repaired first. On harm, the safe side.
+The reader's wording is right: harm by C* on the controls alone refutes H0-C*, not H3. H3 is about the 16, and when step 1 ended the reading only 'A clearly better' refutes it.
+Run the enumeration once more after (c) and (d) if either touches step 2's rows.
+```
+
