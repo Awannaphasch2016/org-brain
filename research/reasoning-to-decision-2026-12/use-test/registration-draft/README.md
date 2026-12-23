@@ -54,7 +54,7 @@ Keep this folder from any AI that does the tasks, writes entries for arm D (the 
 
 **4. 6 hypotheses, recorded before the record itself:** H1 (the whole glossary helps), H2 (entries looked up on demand help), H3 (entries help once they are found), and H0 (no harm where the glossary should not matter), once for each of three arms: H0-B, H0-C and H0-C\*.
 
-**15 smaller gaps can wait** for the arm texts, the script, the blanks or a later round. `CHANGES-11.md`, part 5, has the one list of every gap: these 15 and the one above. Gaps 2 to 4 come from the point that awaits Hugo's yes, so he and Ivy may want to answer them together with it.
+**15 smaller gaps can wait** for the arm texts, the script, the blanks or a later round. `CHANGES-11.md`, part 5, has the one list of every gap. Its first, Hugo's yes, is now given. Gaps 2 to 4 come from that same point (what ends the hold, what is in use meanwhile, whether a winning C\* is held back too) and have gone to Hugo and Ivy.
 
 ## What could still be wrong
 
