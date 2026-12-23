@@ -46,4 +46,4 @@ Dropping one at a time, for "she is all right" when she wants both: without **A1
 
 ## Limits
 
-One scene, twelve rules, written by someone who knew the answer. Her want never changes. An offer costs nothing. Nothing about welcome being read when the act lands is in it. I did not run a version where he may ask her.
+One scene, ten rules (nine and "stay"), written by someone who knew the answer. Her want never changes. An offer costs nothing. Nothing about welcome being read when the act lands is in it. I did not run a version where he may ask her.
