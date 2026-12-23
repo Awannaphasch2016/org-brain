@@ -22,10 +22,15 @@ export const RECORD = "docs/vocabulary-stage/CANARY.json";
 // The one test that reads the whole repository, which a copy does not hold.
 const SKIP = "code inventory";
 
-// The calls that record a finding: add(...), findings.push(...) and
-// problems.push(...). A line that only defines the helper add is not one.
-const RECORDING = /(?<![.\w])add\(|\b(?:findings|problems)\.push\(/g;
-const DEFINES_HELPER = /\bconst add = /;
+// The calls that record a finding: findings.push(...), problems.push(...)
+// and each call of a helper that does one of them. The helpers are read
+// from the check itself (any const <name> = (...) => findings.push(...)), so
+// a new helper is found without its name being added here.
+const PUSH = "(?:findings|problems)\\.push\\(";
+const HELPER = new RegExp(`\\bconst (\\w+) = \\([^)]*\\) => ${PUSH}`, "g");
+export const helperNames = (source) => [...new Set([...source.matchAll(HELPER)].map((match) => match[1]))];
+const definesHelper = (line) => new RegExp(HELPER.source).test(line);
+const recording = (source) => new RegExp(`${helperNames(source).map((name) => `(?<![.\\w])${name}\\(|`).join("")}\\b${PUSH}`, "g");
 
 /**
  * Each place the check records a finding: [{ check, rule, at, call }]. A
@@ -36,17 +41,17 @@ export function ruleSites(source) {
   const functions = [...source.matchAll(/^export (?:async )?function (\w+)/gm)].map((match) => ({ at: match.index, name: match[1] }));
   const inFunction = (at) => functions.filter((fn) => fn.at <= at).at(-1)?.name ?? "";
   const sites = [];
-  for (const match of source.matchAll(RECORDING)) {
+  for (const match of source.matchAll(recording(source))) {
     const lineStart = source.lastIndexOf("\n", match.index) + 1;
     const lineEnd = source.indexOf("\n", match.index);
     const line = source.slice(lineStart, lineEnd < 0 ? source.length : lineEnd);
-    if (DEFINES_HELPER.test(line)) continue;
-    const isAdd = match[0] === "add(";
+    if (definesHelper(line)) continue;
+    const isAdd = !match[0].includes(".push(");
     const at = isAdd ? match.index : match.index + match[0].indexOf(".push(");
     const rest = source.slice(match.index + match[0].length, lineEnd < 0 ? source.length : lineEnd);
     const said = rest.includes("message:") ? rest.slice(rest.indexOf("message:")) : rest;
     const words = [...said.matchAll(/([`"'])(.+?)\1/g)].map((literal) => literal[2]);
-    sites.push({ check: inFunction(match.index), rule: words.length > 0 ? words.join(" | ") : rest.trim(), at, call: isAdd ? "add(" : ".push(" });
+    sites.push({ check: inFunction(match.index), rule: words.length > 0 ? words.join(" | ") : rest.trim(), at, call: isAdd ? match[0] : ".push(" });
   }
   return sites;
 }
@@ -54,13 +59,14 @@ export function ruleSites(source) {
 /** How many calls record a finding, counted plainly: the number ruleSites must reach. */
 export function recordingCalls(source) {
   const count = (text) => source.split(text).length - 1;
-  const helpers = source.split("\n").filter((line) => DEFINES_HELPER.test(line)).length;
-  return count("add(") - count(".add(") + count("findings.push(") + count("problems.push(") - helpers;
+  const helpers = helperNames(source);
+  const defined = source.split("\n").filter(definesHelper).length;
+  return helpers.reduce((sum, name) => sum + count(`${name}(`) - count(`.${name}(`), 0) + count("findings.push(") + count("problems.push(") - defined;
 }
 
 /** The source with one rule switched off: its finding is never recorded. */
 export function withoutRule(source, site) {
-  const quiet = site.call === "add(" ? "(() => {})(" : ".slice(0, 0).concat(";
+  const quiet = site.call === ".push(" ? ".slice(0, 0).concat(" : "(() => {})(";
   return source.slice(0, site.at) + quiet + source.slice(site.at + site.call.length);
 }
 

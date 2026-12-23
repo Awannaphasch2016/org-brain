@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { recordingCalls, ruleSites, withoutRule } from "./canary-dictionary.mjs";
 
 // One rule of each shape the check has: a plain message through the helper,
-// a message built in place, and a message that is a choice between two.
+// a message built in place, a message that is a choice between two, and a
+// helper under another name.
 const SOURCE = `export function checkOne(entries) {
   const findings = [];
   for (const entry of entries) {
@@ -12,6 +13,8 @@ const SOURCE = `export function checkOne(entries) {
     if (!entry.a) add("no a");
     if (!entry.b) findings.push({ entry, line: 1, message: \`no b in \${entry.name}\` });
     if (!entry.c) add(entry.name ? "no c" : "no c and no name");
+    const flag = (message) => findings.push({ entry, message });
+    if (!entry.d) flag("no d");
   }
   return findings;
 }
@@ -23,13 +26,16 @@ test("the canary finds each place a check records a finding, whatever its messag
     ["checkOne", "no a", "add("],
     ["checkOne", "no b in ${entry.name}", ".push("],
     ["checkOne", "no c | no c and no name", "add("],
+    ["checkOne", "no d", "flag("],
   ]);
-  assert.equal(recordingCalls(SOURCE), 3);
+  assert.equal(recordingCalls(SOURCE), 4);
   const run = async (source) => (await import(`data:text/javascript,${encodeURIComponent(source)}`)).checkOne([{ name: "x" }]).map((finding) => finding.message);
-  assert.deepEqual(await run(SOURCE), ["no a", "no b in x", "no c"]);
-  assert.deepEqual(await run(withoutRule(SOURCE, sites[0])), ["no b in x", "no c"]);
-  assert.deepEqual(await run(withoutRule(SOURCE, sites[1])), ["no a", "no c"]);
-  assert.deepEqual(await run(withoutRule(SOURCE, sites[2])), ["no a", "no b in x"]);
+  assert.deepEqual(await run(SOURCE), ["no a", "no b in x", "no c", "no d"]);
+  assert.deepEqual(await run(withoutRule(SOURCE, sites[0])), ["no b in x", "no c", "no d"]);
+  assert.deepEqual(await run(withoutRule(SOURCE, sites[1])), ["no a", "no c", "no d"]);
+  assert.deepEqual(await run(withoutRule(SOURCE, sites[2])), ["no a", "no b in x", "no d"]);
+  // A helper under another name is found from its definition (Ivy, 23 Dec 2026).
+  assert.deepEqual(await run(withoutRule(SOURCE, sites[3])), ["no a", "no b in x", "no c"]);
 });
 
 test("the canary reads the real check: every call that records a finding is a rule, each inside a check's function", () => {
