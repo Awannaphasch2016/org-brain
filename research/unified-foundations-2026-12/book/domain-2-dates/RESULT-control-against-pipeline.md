@@ -60,3 +60,13 @@ Both accept the main reading. Five corrections from Ivy, all taken (her page: `i
 Hugo withdraws one claim he had made for the pipeline, that its gain was keeping the readings apart: "The control did that too, unasked, on all twelve. ... What is left is recording and checking, and one refusal to assume."
 
 **The next run is changed accordingly.** My proposal (harder single answers with the truth known by construction) is dropped: all three control readers computed with code, so harder arithmetic will not make them slip, and a generator's grammar would simply be the meaning. What replaces it follows from where the evidence is. The three findings at the approval step were all about reliance over time, and the one thing the form has that a note does not is dependence. So: **a chain of results with a correction in the middle** (Hugo), run with **a third arm** that has no forms but one plain instruction, so that a gain cannot be the instruction alone, and with **the line between "added" and "did not add" fixed beforehand** (Ivy).
+
+## A correction to point 5 above, and to the second correction that repeats it (03:11 ICT, 24 Dec 2026, Zoe)
+
+Point 5 says the control readers wrote notes "on six phrases the pipeline reads one way, naming readings the pipeline does not list". **That sentence is wrong as written, and the fault is mine.** A checker of a chapter of the book compared it with the files, and I then read the notes myself.
+
+- Of the six phrases I had counted, **two name no further reading at all**: on phrase 16 the note states the relation between two phrases, and on phrase 27 it only says how the phrase was read.
+- **One is not a phrase the pipeline reads one way**: phrase 18 has two readings in the pipeline's list, and the notes add a third and a fourth (a different financial year; a longer closing period).
+- What the notes do show: on phrase 29, which the pipeline reads one way, two readers name readings it lacks (the last few days; the last working day). The checker reports that readings the pipeline lacks are also named on phrases 5, 12, 13 and 14; I have read those notes and not yet compared each with the pipeline's list, so that part is his report, not my check.
+
+So the count "six" stands only by accident and for a different set (5, 12, 13, 14, 18, 29, by the checker's report), and only one of the six is a phrase the pipeline reads one way. The conclusion drawn from it, that on listing readings the control did at least as well as the pipeline, is not weakened. How the error was made: I took the count from a script that listed phrases with a note and one pipeline reading, and did not read the notes to see whether each named a reading.
