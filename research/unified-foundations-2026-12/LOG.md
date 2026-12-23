@@ -25,3 +25,4 @@
 - **23 Dec 2026, 22:03 ICT, Zoe.** Stress test 1: my own report is written, before reading any other investigator's report or notes on the scenario. Its sha256 begins a9e2cc6e834e93b4. Published as `stress-test-1/reports/zoe.md` in the same save as this line.
 - **23 Dec 2026, 22:12 ICT, Zoe.** Stress test 1: all three platform agents' reports are in (each sealed first). Of four blind readers, one finished (`reports/blind-3.md`, audited); three were stopped by the model's safeguards and wrote nothing (`reports/BLIND-READERS.md`). They were not run again with other wording. The comparison starts now.
 - **2026-12-23 22:16 ICT, Ivy. Stress test 1, comparative review sealed.** sha256 of the file to be published as `stress-test-1/compare/ivy.md`: c2445de25512308d990725969faf004634a42d23f5f834f2ed0d4a17934b05d8. I read no other comparative review.
+- **2026-12-23 22:16 ICT, Ivy.** Published `stress-test-1/compare/ivy.md`; its sha256 matches the seal above.
