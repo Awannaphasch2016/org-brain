@@ -1,0 +1,46 @@
+{
+  "id": "S1",
+  "tag": "stated",
+  "expected": {
+    "SAME": "no",
+    "PROJECT-TEAM": "C",
+    "RUN-TEAM": "A"
+  },
+  "accepted": {
+    "SAME": "^no$",
+    "PROJECT-TEAM": "^C$",
+    "RUN-TEAM": "^A$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "same: yes",
+    "any other letter"
+  ],
+  "depends_on": [
+    "Project team",
+    "Run crew",
+    "Phase agent",
+    "Subagent"
+  ],
+  "sources": [
+    {
+      "path": "lib/project-team.mjs",
+      "commit": "695daa9",
+      "line": 1,
+      "text": "a project's team, and which steps each"
+    },
+    {
+      "path": "lib/run-team.mjs",
+      "commit": "695daa9",
+      "line": 1,
+      "text": "The team behind a run, for the working card"
+    },
+    {
+      "path": "GLOSSARY.md",
+      "commit": "721670e",
+      "line": 35,
+      "text": "each meant two things in the Slack message work"
+    }
+  ],
+  "note": "Arm A may well be right on this page, because the two files explain themselves."
+}

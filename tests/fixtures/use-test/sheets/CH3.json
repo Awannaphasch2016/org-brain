@@ -1,0 +1,60 @@
+{
+  "id": "CH3",
+  "tag": "chosen",
+  "restores": "A case where one sense is right and nothing is ambiguous. Catches a reader that sees two senses everywhere.",
+  "outline": "S3, with the word \"agent\" in place of \"grant\"",
+  "expected": {
+    "SAME": "yes",
+    "TEXT1": "B",
+    "TEXT2": "B"
+  },
+  "accepted": {
+    "SAME": "^yes$",
+    "TEXT1": "^B$",
+    "TEXT2": "^B$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "same: no",
+    "any other letter",
+    "CANNOT TELL: text 2 names text 1 as its rules, and both use the same grants and the same address to disable the agent"
+  ],
+  "depends_on": [
+    "Delegate agent",
+    "Platform agent",
+    "Phase agent"
+  ],
+  "sources": [
+    {
+      "path": "docs/agent-review-setup.md",
+      "commit": "91522a9",
+      "line": 10,
+      "text": "A **delegate agent** is an AI agent you register and give some of your own gate decisions to"
+    },
+    {
+      "path": "docs/agent-review-setup.md",
+      "commit": "02522a0",
+      "line": 3,
+      "text": "The rules the backend enforces are in [agent-delegation.md](agent-delegation.md)."
+    },
+    {
+      "path": "docs/agent-review-setup.md",
+      "commit": "02522a0",
+      "line": 71,
+      "text": "`POST /web/agents/<agentId>/disable`"
+    },
+    {
+      "path": "docs/agent-delegation.md",
+      "commit": "02522a0",
+      "line": 48,
+      "text": "`POST /web/agents/:agentId/disable`"
+    },
+    {
+      "path": "GLOSSARY.md",
+      "commit": "26d17de",
+      "line": 51,
+      "text": "`docs/agent-delegation.md`"
+    }
+  ],
+  "note": "Arm A may well be right on this page. The page is there to show whether the vocabulary, which warns that \"agent\" has three meanings, makes a reader see a difference where there is none."
+}

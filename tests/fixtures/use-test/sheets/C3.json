@@ -1,0 +1,35 @@
+{
+  "id": "C3",
+  "tag": "stated",
+  "expected": {
+    "ANSWER": "B"
+  },
+  "accepted": {
+    "ANSWER": "^(B|(an )?account key)$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "A, C or D"
+  ],
+  "depends_on": [
+    "Account key",
+    "Platform agent",
+    "Delegate agent",
+    "Command"
+  ],
+  "sources": [
+    {
+      "path": "knowledge/decisions/CD-075.md",
+      "commit": "26d17de",
+      "line": 18,
+      "text": "accepts one kind of key: an **account key**"
+    },
+    {
+      "path": "knowledge/decisions/CD-075.md",
+      "commit": "26d17de",
+      "line": 18,
+      "text": "Platform agents are not delegate agents"
+    }
+  ],
+  "note": "The section of docs/commands.md on keys (lines 45 to 51) is left out, as the design asks. CD-075 still lets calls without a key work until every platform agent has one, so the page asks which key should be held, not whether one is required today."
+}

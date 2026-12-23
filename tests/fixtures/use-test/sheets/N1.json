@@ -1,0 +1,40 @@
+{
+  "id": "N1",
+  "tag": "stated",
+  "expected": {
+    "ACTION": "pause",
+    "OPPOSITE": "resume",
+    "TABLE": "delegation_pauses"
+  },
+  "accepted": {
+    "ACTION": "^pause$",
+    "OPPOSITE": "^resume$",
+    "TABLE": "^[a-z_]*pause[a-z_]*$",
+    "note": "Capitals, quotation marks, backticks and a full stop at the end do not matter. \"unpause\" was struck on 23 Dec 2026: N1 to N3 measure agreement with the house name, and the house word is \"resume\" (GLOSSARY.md:63). Ivy ruled it; Hugo had answered \"resume\"."
+  },
+  "wrong": [
+    "suspend, disable, deactivate, block, freeze, hold, stop or revoke as the action",
+    "a table name without \"pause\"",
+    "any line missing"
+  ],
+  "depends_on": [
+    "Pause / resume (a delegate agent)",
+    "Stop switch (for delegate agents)",
+    "Delegate agent"
+  ],
+  "sources": [
+    {
+      "path": "knowledge/decisions/CD-053.md",
+      "commit": "26d17de",
+      "line": 17,
+      "text": "A delegate agent can be paused and resumed at three scopes"
+    },
+    {
+      "path": "lib/platform-schema.mjs",
+      "commit": "b7f76e1",
+      "line": 1269,
+      "text": "create table if not exists delegation_pauses"
+    }
+  ],
+  "note": "Measures agreement with the house name, as the design says of N1 to N3. Lines 24 to 27 and 39 of the file are left out: they describe another control in the very words of the answer."
+}

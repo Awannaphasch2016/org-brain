@@ -1,0 +1,54 @@
+{
+  "id": "R5",
+  "tag": "reasoned",
+  "expected": {
+    "DECISION": "4",
+    "EFFECT": "2",
+    "CONTROL": "0",
+    "FOR": "P"
+  },
+  "accepted": {
+    "DECISION": "^(4|four)$",
+    "EFFECT": "^(2|two)$",
+    "CONTROL": "^(0|zero|none)$",
+    "FOR": "^P$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "decision 3 (the refused request was left out)",
+    "control 1 or more",
+    "for: G"
+  ],
+  "depends_on": [
+    "Acted-for record",
+    "Control record",
+    "Delegate agent"
+  ],
+  "sources": [
+    {
+      "path": "docs/agent-delegation.md",
+      "commit": "af27bd5",
+      "line": 72,
+      "text": "writes a `refused` record; the action is refused whether or not that record is written"
+    },
+    {
+      "path": "docs/agent-delegation.md",
+      "commit": "af27bd5",
+      "line": 74,
+      "text": "the merge after an approval and the close after a rejection"
+    },
+    {
+      "path": "docs/agent-delegation.md",
+      "commit": "af27bd5",
+      "line": 65,
+      "text": "the person themselves, or the person who gave the grant"
+    },
+    {
+      "path": "docs/agent-delegation.md",
+      "commit": "af27bd5",
+      "line": 62,
+      "text": "A control record describes a kind of action."
+    }
+  ],
+  "note": "The afternoon is made up; the rules are those of pull request 670. The table did not exist before that pull request, so its definition is quoted from the commit that added it."
+}
