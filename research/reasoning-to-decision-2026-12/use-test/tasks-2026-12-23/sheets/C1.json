@@ -38,5 +38,5 @@
       "text": "Mark `graphify-code-graph-2026-12` and `graphify-multifile-haiku-2026-12` invalid (setup: the Graphify arm never received its instructions)"
     }
   ],
-  "note": "The design asks for the two experiment rows. They are in the experiments database, which was not read for this work. The facts on the page come from pull request 707. That neither experiment showed a gain is the design's statement and must be checked against the rows."
+  "note": "The facts on the page come from pull request 707. That neither experiment showed a gain was checked in the experiments database by Ivy on 23 Dec 2026, read only: graphify-code-graph-2026-12 concluded \"Not adopted: Graphify did not meet the bar.\"; graphify-multifile-haiku-2026-12 concluded \"Not adopted for Haiku: ... not a significant difference\". Both carry the validity \"invalid\", reason kind \"setup\", and all their arms are invalid; the third, graphify-instructed-rerun-2026-12, exists and its arms are valid. One nuance she recorded: the first one's Sonnet arm used 5% fewer tokens but cost 6% more; \"neither showed a gain\" is fair because neither met its bar."
 }

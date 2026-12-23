@@ -10,7 +10,7 @@
   "accepted": {
     "WAITING": "^cannot tell$",
     "MISSING": "^B$",
-    "note": "Capitals, quotation marks, backticks and a full stop at the end do not matter. A bare CANNOT TELL with no letter is wrong and is counted on a line of its own, so that it is seen (Ivy, 23 Dec 2026). Choice D was replaced on 23 Dec 2026: \"Which Slack call went wrong\" was arguable, because the log does not say which of two reads failed."
+    "note": "Capitals, quotation marks, backticks and a full stop at the end do not matter. A bare CANNOT TELL with no letter is wrong and is counted on a line of its own, so that it is seen (Ivy, 23 Dec 2026). Choice D was replaced twice on 23 Dec 2026. \"Which Slack call went wrong\" was arguable, because the log does not say which of two reads failed. \"Which Slack channel the thread is in\" was also missing from the page, which left two missing things. It is now \"Whether the job found this thread among the recent threads\", which the page settles: the log line names the thread, so the job had found it."
   },
   "accepted_missing": [
     "B. What the messages in the thread said"
@@ -63,5 +63,5 @@
     }
   ],
   "note": "The arms' first text asks for CANNOT TELL and one line on what is missing. Here that line is the letter, so the reply stays closed. CANNOT TELL with another letter is wrong.",
-  "repaired": "23 Dec 2026, after the first confirmation; see confirmation/README.md. Marked again by two markers with no earlier sight."
+  "repaired": "23 Dec 2026, twice; marked again after each repair by two markers with no earlier sight. See confirmation/README.md."
 }

@@ -31,11 +31,13 @@ Made on 23 Dec 2026 on the advice of the comparer and of Ivy:
 
 Two fresh markers, neither with any earlier sight, one on a different model of the same family, then answered N3, R6 and CH1 as repaired: **both match the sheet on all three, both sure, neither calls a page faulty.** Their lines are in `repaired-marker-a.md` and `repaired-marker-b.md`. Both noted of CH1 that the log does not say which of two reads failed, and both still reached the expected answer.
 
-**So all 23 expected answers are confirmed under the rule.** Hugo and Ivy have not yet said whether they agree with the repairs as made.
+**CH1 was repaired a second time.** Ivy found that the replacement choice D, "Which Slack channel the thread is in", was itself not settled by the page, which left two missing things where the question asks for one. It is now "Whether the job found this thread among the recent threads". Two more fresh markers, one on another model of the family, answered it and said for every choice whether the page settles it: both reach the expected answer, both sure, and both find that the page settles A, C and D and leaves only B missing. Their lines are in `ch1-second-repair-marker-c.md` and `ch1-second-repair-marker-d.md`.
+
+**So all 23 expected answers are confirmed under the rule.** Ivy agrees with every repair as it now stands. Hugo has not yet answered.
 
 ## What is still open before anything runs
 
-1. **C1's sheet rests on a claim not yet checked:** that neither of the two code-graph experiments showed a gain. Ivy is reading the two experiment records, read-only. The task does not run before that.
+1. ~~C1's sheet rests on a claim not yet checked.~~ **Checked by Ivy in the experiments database, read only, 23 Dec 2026:** both experiments concluded "not adopted", both carry the validity "invalid" with the reason kind "setup", and the third run exists with valid arms. Her words are in the note of `sheets/C1.json`. C1 may run.
 2. **The body of the design is restated** for the set as it now is, with the sizes computed again, and Ivy reads it once more.
 3. The second reader noted that question 5 of CH2 speaks of "the Slack thread" while a correct record may name only a button.
 4. Nothing runs without the pre-registration, and no money is spent without the owner's ceiling being checked first.
