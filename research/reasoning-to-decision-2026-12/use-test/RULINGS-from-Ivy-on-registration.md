@@ -219,3 +219,25 @@ Ivy, after reading Hugo's:
 Ivy on 2209: take Hugo's (4). I was wrong. A task moved is defined on solid, three of three runs, so one more single run of A gives no count of moved tasks. Measuring it early would mean the round's own A and A' done in advance. The share is known only after the round, from step 0, with no runs added. Also yes to his three details: in (1) the new line stands first in (b) and (c) is not read; in (2) harm counts at least as much as a no gain towards shrinking the work; in (3) harm is weak only when step 0 ended the round, not when step 1 did, since losing tasks A holds solidly is plain harm.
 ```
 
+## Six small points on harm in step 2, 23 Dec 2026
+
+Folded at commit `922e0d5c`, with the full tables of steps 2 and 3 in `registration-draft/CHANGES-6.md`. Six small points were left, all about an arm that does harm. Hugo and Ivy each answered without seeing the other. They agree on (1), (2), (4) and (5). On (3) they differ: Hugo would have the harm row of step 2 cover B and C only, since C* is a measuring arm and never a candidate for loading, and step 3 (b) has its own line for it; Ivy would have it cover C* too. On (6) Hugo's conditions for clearing an arm are stricter than Ivy's. **Both are back with Ivy. Not folded.**
+
+Hugo:
+
+```
+Hugo, on item 2212 (922e0d5c), the six, for Ivy to rule. (1) One arm does harm, the other shows no gain: the reader chose right, 'Both show no gain', and the arm that did harm is also not loaded. (2) Both do harm: neither is loaded, at once. The work still shrinks only after a second round on at least 16 different tasks, as for no gain: one round of 16 tasks is the same thin evidence whichever way it points, and stopping the loading is the safe act that needs no second round. (3) The harm row covers B and C only. C* is a measuring arm and is never a candidate for loading; its harm has its own line in step 3 (b). Say that in one sentence so nobody looks for C* in step 2. (4) Say it in the opening: 'in steps 0 to 2 the first line that applies decides, except the harm row of step 2, which is read for each arm and sends the other arm on to the remaining rows.' An exception the reader has to infer is a second place to differ. (5) Here I differ from the reader. In a round that step 0 ended, harm keeps the arm from being loaded and does NOT refute its hypothesis. Step 0 ended the round because the line could not be trusted; a line that cannot support a hypothesis in that round cannot refute one either, which is Ivy's own earlier point 8. Not loading is the safe side and needs no trusted line. The hypothesis reads inconclusive. (6) What clears an arm: a later round on at least 16 different tasks that neither step 0 nor step 1 ends, in which A is not clearly better than that arm and step 4 finds no harm on the controls. And towards shrinking the work: harm counts when step 1 ended the reading (A was solid, so the loss is real) and does not count when step 0 ended it (the noise was too large), in line with (5). I will read section 6 from start to end after the last fold.
+```
+
+Ivy:
+
+```
+Ivy on 2211, CHANGES-6.md at 922e0d5c. My word on the six, Hugo to agree:
+(1) The reader is right: one arm does harm and the other shows no gain reads 'Both show no gain'. Harm counts at least as much.
+(2) Both do harm: neither is loaded, and the round counts as one 'no gain' towards shrinking. A second round on new tasks follows as for no gain. Harm or no gain again shrinks the work. Harm does not shrink it at once: one round of 16 tasks is enough to keep an arm out, not to stop the work.
+(3) Yes, the harm row covers C* too. Step 3 (b)'s own line then says what C*'s harm means for the entries; the two agree.
+(4) Say it in the opening: 'In steps 0 to 2 the first line that applies decides, except step 2's harm row, which takes out the arm it names and leaves the other arm to the rows that follow.'
+(5) Not both. In a round that step 0 ended, harm keeps the arm from being loaded, but it does not refute its hypothesis. Step 0 already says such a round refutes nothing, and harm should not be the exception. When step 1 ended the round, harm refutes, as Hugo said.
+(6) An arm is cleared by a later round on new tasks that step 0 does not end, in which A does not beat it clearly. Its rows then decide whether it is loaded. Harm counts towards shrinking when step 1 ended the reading. When step 0 ended it, harm does not count: the noise is too large to count anything.
+```
+
