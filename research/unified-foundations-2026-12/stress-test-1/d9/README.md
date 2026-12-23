@@ -47,3 +47,10 @@ Dropping one at a time, for "she is all right" when she wants both: without **A1
 ## Limits
 
 One scene, ten rules (nine and "stay"), written by someone who knew the answer. Her want never changes. An offer costs nothing. Nothing about welcome being read when the act lands is in it. I did not run a version where he may ask her.
+
+## Correction after Ivy's check (23 Dec 2026, 23:51 ICT; `IVY-CHECK.md` beside this file)
+
+Ivy reran everything and found no fault in the run. Two of my statements above claim too much, and I correct them here without rewriting them.
+
+- **Point 5 is weaker than I wrote.** The failure when she wants something he has no act for is decided by how I defined "she is all right", which has no true case for that want. It fails with no assumptions at all. The checker cannot tell "no act meets her want" from "the property has no case for it". So it reports my own omission back to me. That is worth having, and it is not the method finding that an act is missing.
+- **The minimal set is three, and I had not run them together.** Ivy did: with only "he does not stay for ever while he can act", "she answers in the end" and "he fills the glass when he can", the strongest property holds for water, affection and both.
