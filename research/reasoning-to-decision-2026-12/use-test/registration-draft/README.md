@@ -1,19 +1,32 @@
 # Registration of the test of use: a draft, not recorded
 
-`record.json` is the registration record for the first round of the test of use, written by a reader from `../DESIGN.md` at commit `bc83961`. **It has not been recorded, and nothing has run.** The owner has not yet said the test may run.
+`record.json` is the draft of the registration record for the first round of the test of use. It is written from `../DESIGN.md`, with the rulings of Ivy and Hugo folded in, and with their answers to the points that folding left open. **It is not recorded, and nothing has run.** The owner has not yet said the test may run.
 
-- **Form:** the command's dry run accepts it (`node scripts/ob.mjs experiments record --file record.json --dry-run`, run by Zoe with her own account key on 23 Dec 2026: 28 statements, nothing written).
-- **Section 6 of the design, the decision rule, is in the record word for word,** by the reader's comparison.
-- **Twelve blanks must be filled before it is recorded.** Each is marked "TO BE FIXED BEFORE RECORDING" in the record and listed in `NOTES.md`: the model under test and its settings, the second reader's model, the program that runs the sessions, the spending ceiling and the owner's yes, the scoring code, the texts of the arms and the look-up tool, the list of entries arm C* hands over, two seeds, who scores the sample of 24 replies, and the aspect of the primary metric.
-- **`NOTES.md` lists 34 places where two people could register the design differently.** The reader would settle nine of them before recording. Among them: one result is read as "refuted" by the table of hypotheses and as "unclear" by section 6; the third line of step 5 can never apply; step 2 has no row for one case. These are for Ivy to rule on and for Hugo to agree. They are faults of the design, found by trying to register it.
-- The command only adds: a record cannot be corrected once written. So nothing is recorded until those points are settled.
+**The order, as ruled:**
 
-## After the rulings, 23 Dec 2026
+1. the owner's yes to the spend;
+2. the 23 trial runs, which spend money and may lead to a repair of a page;
+3. registration;
+4. the run.
 
-Ivy and Hugo agreed on rulings that settle those places (`../RULINGS-from-Ivy-on-registration.md`; the messages carry 26 numbers, which come to 24 when 16 and 17 are counted as one and 32, on when to record, is left out). A reader folded all of them into `../DESIGN.md` and brought `record.json` into line. `CHANGES-after-the-rulings.md` says where each ruling now stands and lists every changed sentence of section 6: 6 changed, 12 new and one new table row, the rest untouched, by the reader's sentence-by-sentence comparison.
+The command only adds: a record cannot be corrected once it is written. That is why the trial runs come before it.
 
-- The dry run accepts the new record (run by Zoe with her own account key; nothing written).
-- **Seventeen blanks now, not twelve,** and **six hypotheses to record first, not four** (H0 is kept per arm). What this file and `NOTES.md` say above about twelve and four is the earlier state.
-- **Not yet read by Ivy.** The reader lists, in part 3 of its changes file, points the rulings left open, among them: the opening of section 6 still says "the first line that applies decides" while step 5 now reads every line; and Hugo has still to confirm two additions of Ivy's.
-- Still not recorded. Nothing has run.
+**What is still missing:**
 
+- **19 blanks** must be filled before it is recorded. Each is marked "TO BE FIXED BEFORE RECORDING" in the record and listed in `CHANGES-2.md`, part 5. Some stand in more than one place.
+- **6 hypotheses** must be recorded first: H1, H2, H3, and H0 once for each of the arms B, C and C\*.
+- **Two things of Hugo's were accepted by Ivy** and are folded in: what an Avoid match in the look-up is made on (the avoided term itself, before any bracket, whole or by one of its words, after the common-word list), and the list and number of the entries that only their whole name reaches.
+- **Points the last round left unclear** are in `CHANGES-2.md`, part 3.
+- **The dry run** has not been run on this version. The command accepted the two earlier versions, run by Zoe with her own account key; nothing was written.
+
+**Section 6 of the design, the decision rule, is in the record word for word,** by a script's comparison.
+
+**The other files:**
+
+- `CHANGES-2.md`: the second round, point by point, with every changed sentence of section 6.
+- `CHANGES-after-the-rulings.md`: the same for the first round. Its counts are those of that round.
+- `NOTES.md`: the 34 places where two people could have registered the first design differently, kept as history.
+
+Keep this folder from any AI that does the tasks, writes entries for arm D or has yet to mark.
+
+The command's dry run accepts this record (run by Zoe with her own account key on 23 Dec 2026; nothing written).

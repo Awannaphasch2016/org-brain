@@ -2,7 +2,9 @@
 
 Keep this file, `record.json` and the copy of the design from any AI that does the tasks, writes entries for arm D, or has yet to mark. No expected answer is copied here or in the record.
 
-## The dry run: refused, so the form is not yet checked by the command
+**This file is history: it describes the first draft of the record, written from the design at `bc83961`.** The 34 points below were put to Ivy and Hugo on 23 Dec 2026 and are kept as they were written. Their rulings (`../RULINGS-from-Ivy-on-registration.md`) settle 26 of them: 1 to 5, 7 to 17, 19, 21, 23, 24, 28 to 32 and 34. `CHANGES-after-the-rulings.md`, part 1, says where each stands in `../DESIGN.md`. Point 33 is named there in one sentence. Points 6, 18, 20, 22 and 25 to 27 were left for the arm texts and the blanks. A second round answered what the first folding left open, and moved the ceiling of point 6 to the top of step 3 (`CHANGES-2.md`). The blanks and the hypotheses counted below are those of the first draft; `README.md` gives the present state.
+
+## The dry run of the first draft: refused, so the form is not yet checked by the command
 
 Run from `/home/user/org-brain` with Node 24 first on the path. Exit code 1. The refusal, word for word (`dry-run-output.txt`):
 
@@ -26,9 +28,9 @@ Checked another way: section 6 in the record is identical to section 6 of the de
 | Chosen tasks, C* on the controls, the check of 24, trial runs, invalid runs, what is fixed before any run | `methodology`, under their own headings; sizes also in `configuration.runs` |
 | Ivy's rulings 1, 2, 3, 5 and 6 | folded into `methodology`. Ruling 4 is a blank |
 
-## To be fixed before recording
+## To be fixed before recording, in the first draft
 
-Twelve blanks, each in `configuration` with the words "TO BE FIXED BEFORE RECORDING". Numbers 8 and 11 also stand in the methodology text: fill both places.
+The first draft had twelve blanks, each in `configuration` with the words "TO BE FIXED BEFORE RECORDING". Numbers 8 and 11 also stand in the methodology text: fill both places.
 
 1. The model under test: id, version, provider.
 2. Its settings.
@@ -43,11 +45,11 @@ Twelve blanks, each in `configuration` with the words "TO BE FIXED BEFORE RECORD
 11. Who scores the 24 replies.
 12. The aspect of the primary metric. The protocol asks for one ("Name the primary metric and its aspect") and the design names none.
 
-Also needed first, though not a blank: the four hypotheses must be recorded with `ob hypotheses new`, or the real command refuses with `not_found`. That command also needs a subject and a scope for each. The scope names the model, so it waits for blank 1. Hugo's word on Ivy's rulings and on the repairs is still open.
+Also needed first, though not a blank: the hypotheses, four in the first draft, had to be recorded with `ob hypotheses new`, or the real command would refuse with `not_found`. That command also needs a subject and a scope for each. The scope names the model, so it waits for blank 1. Hugo's word on Ivy's rulings and on the repairs was still open then.
 
 ## What the record could not carry
 
-1. **Four hypotheses.** The form links one experiment to one hypothesis, and the protocol says "one test of one hypothesis". I linked H1 (`glossary-use-h1-whole`) and put all four in the text and the configuration. The link to H1 and the four ids are my choice. Findings can later be linked to any of the four with `ob hypotheses link`.
+1. **Four hypotheses, in the first draft.** The form links one experiment to one hypothesis, and the protocol says "one test of one hypothesis". I linked H1 (`glossary-use-h1-whole`) and put all four in the text and the configuration. The link to H1 and the four ids are my choice. Findings can later be linked to any of the four with `ob hypotheses link`.
 2. **Comparisons between arms.** A result belongs to one arm. Net, lost and moved against A are metrics of an arm. C* against C and B against C have no place of their own and must be worked out from the table of task by arm.
 3. **Which entries C* hands over.** The design wants them written down at registration. The names of some entries come close to an expected answer, so the record points to a file instead.
 4. **Metric directions.** The form requires one for each. The design states few. I marked as `informational` those where more is not plainly better or worse.
