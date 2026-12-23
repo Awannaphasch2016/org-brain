@@ -70,6 +70,29 @@ The writes need the person to be a platform owner today.
 - `findings mark` gives a finding a new disposition and status: a new event, never a change. The latest event is the finding's state (`workflow_findings_current`). `findings list` shows every finding's current state.
 - `retire` is the only way to remove something: it writes a retirement record (`retirements`) and nothing is deleted. It is implemented for `model_price`: a retired price is no price, so the model is not called until a newer price is added. It is refused while an open obligation names the model, or while a call of the model is in flight (a spend reservation not yet settled or released) (`open_references`). The pattern for a new kind is in `lib/commands/retire.mjs`.
 
+## Keys
+
+`ob` reads its own keys from Doppler inside its own process (`lib/keys.mjs`, CD-083): the account key of the platform agent this session is on the agent bus, and the keys its commands use. A variable that is already set is left as it is. So a platform agent loads no key to run `ob`.
+
+```
+node scripts/ob.mjs keys has <NAME>
+node scripts/ob.mjs keys run --keys NAME[,NAME] -- <command>
+```
+
+- `keys has` says whether a key exists and where it was looked for (the configs `platform-defaults` and `karant-token` of project `karant`). It reads names only. When Doppler cannot be reached it answers `could_not_look`, never "absent".
+- `keys run` gives one command the named keys as environment variables, each under its own name, and replaces them in what the command prints with the key's name in brackets. Its exit code is the command's. An account key is handed over only to the platform agent it names. What is replaced: a whole value; any run of eight or more characters of a key, so the start of a key and a key wrapped over lines are caught; and, for an address with a password in it (a database's), the password by itself. The address's host and user stay readable.
+- A hook (`scripts/keys-guard.mjs`) refuses a call to Doppler's API with `curl`, `wget` or a like client, Doppler's own command (also behind `env` or `command`), and a one-line program that loads `lib/keys.mjs`. A search for the word, or a commit message with the address in it, passes.
+- `ob` asks Doppler only when a key it needs is not set, and loads only the keys the one command uses. With every key already set, `ob` runs while Doppler cannot be reached.
+
+What this does not do: it does not contain a key. The session's connection to Doppler can read keys the command was never asked for: every key of `platform-defaults` was readable from the session this was built in. Whether a session can read another platform agent's account key in `karant-token` was not tried there; Ivy reports that hers could not. It makes showing a key by accident hard; it does not stop a deliberate act. The known ways past it, each pinned by a test so this list stays true:
+
+- A command that is given a key can write it to a file, or print it in another form: reversed, encoded, or fewer than eight characters at a time.
+- The hook reads a command's text. It does not see a host built from pieces, a host held in a variable, or a request whose address is kept in a file (`curl -K`).
+- `lib/keys.mjs` exports no function that returns a value, but `loadOwnKeys` writes the values into the environment object it is given, so a script file that calls it and prints that object shows them. Any program on the machine can also ask Doppler the way that file does (a script in Node or Python). The hook refuses the one-line form only.
+- "Its own account key" rests on the name the session joined the agent bus under.
+
+`keys run` and `keys has` do not check the caller's account key against the platform's database, since they do not touch it.
+
 ## The limited login
 
 Migration `051-guarded-writes` gives `calibration_price_writer`, where it exists, exactly what the commands need: INSERT on `acted_for_records` and `retirements`, SELECT and INSERT on `model_prices`, SELECT on `retirements`, and EXECUTE on four narrow functions that answer what `mayDecide` asks for a platform action: whose account an identity is, whether an account exists, which platform roles it holds, and which organisation is the platform's own (`COMMAND_AUTHORITY_FUNCTIONS`). It reads no identity, role or organisation table itself (CD-059). It has no UPDATE, DELETE or TRUNCATE anywhere, and cannot touch `runs`, obligations or gate cards. Migration 050 creates the role where it is missing.
