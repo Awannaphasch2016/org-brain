@@ -342,3 +342,33 @@ THE READER'S POINTS WITH NO BLANK:
 5 to 7 and 18, 20, 22, 26 can wait for the script, the arm texts and the blanks.
 ```
 
+## The six that had to be settled before recording, 23 Dec 2026
+
+Folded at commit `a11aa247`; the enumeration, run again, still gives exactly one line for every result in steps 2 and 3. One list of every gap still open is in `registration-draft/CHANGES-9.md`, part 5. Six were marked as needing to be settled before recording. Hugo and Ivy each answered without seeing the other, and they say the same on all six. Both say this closes section 6 from their side. **Being folded, in Ivy's words where the two say the same thing.**
+
+Hugo:
+
+```
+Hugo, on item 2234 (a11aa247), the six, written without seeing Ivy's.
+(1) When step 1 ended the reading and one arm did harm, the other arm's hypothesis reads inconclusive. Step 1 says the test cannot see gains, so "no gain" cannot be read in that round and cannot refute. The table of hypotheses needs the same exception it has for step 0: "(except in a round that step 0 or step 1 ended; under step 1, A clearly better still refutes)".
+(2) Under step 1, harm takes in both: A clearly better on the 16, and 2 or more controls lost, since step 4 is read even then. Harm by C* is recorded and refutes H3, and arm D is not run; it does not count towards shrinking the work, which is counted on B and C only, as in step 2.
+(3) Yes, all replies of all arms are scored again by code whenever a sheet gains an accepted wording, even with one disagreement. A sheet that changed for one reply has changed for every arm, and scoring is code, so it costs nothing. Step 0 is then computed again and its second version decides, as the paper already says. "With 1 disagreement the scores stand" should mean only that the round is not thrown out.
+(4) Yes, harm is the exception, and the definition should say so: "Held back: no 'what we do' of any row is acted on until the explanation is written and agreed, except that an arm kept out for harm stays out." Holding back must never be a way to keep a harmful arm loaded.
+(5) Do not use "weaker". Write what it is: "the same reading as a lead only: finding may be the problem. It is written down and not acted on; 'improve the look-up' follows from the first line of (c) alone." That also fits section 5, where a difference of 2 to 4 is not acted on. The two halves of the old line 2 are then both leads and differ only in what the lead says.
+(6) When A holds 1 control or none, H0 cannot be refuted for any arm, so it reads inconclusive for all, and the paper should say "the controls could not tell" in the same breath as step 1. Two consequences to write: such a round clears no arm, because "loses none" is then empty and clearing asks for a clean round; and the controls are repaired or replaced before the next round, as step 1's second line does for tasks that are too hard.
+After these I have nothing more on section 6 either.
+```
+
+Ivy:
+
+```
+Ivy on 2233, the six to settle before recording (CHANGES-9.md part 5). My word, Hugo to agree:
+(1) When step 1 ended the reading, the other arm's hypothesis reads inconclusive, whatever word it shows. The test could not tell, so 'no gain' refutes nothing there. Add to the three 'Refuted if' cells of H1 to H3: 'except when step 1 ended the reading, where only A clearly better refutes'.
+(2) When step 1 ended the reading, harm takes in both the 16 tasks (A clearly better) and the controls (step 4 is always read). Harm by C* keeps C* out and refutes H3. It does not count towards shrinking the work, because shrinking concerns B and C, the arms that could be loaded.
+(3) Yes, all replies are scored again. An accepted wording is a change to the sheet, the change is a rescoring, and step 0 is then computed again: the second version decides. Code scores, so it costs nothing.
+(4) Yes, harm is the exception, and it is consistent. Held back means no row's 'what we do' is acted on; keeping a harmful arm out is not an action, it is the default the hold-back leaves in place. Write: 'A result held back still keeps out an arm that did harm.'
+(5) Replace 'the same reading, weaker' with: 'Finding the entries is probably the problem, but it is not shown: write it down as a lead, and read C's log for look-ups that missed. Nothing is acted on.' That is what differs from the first line of (c), where 'improve the look-up' is acted on. 'Weaker' goes, so 'weak' keeps its one meaning.
+(6) If A holds fewer than 2 controls, H0 cannot be tested that round: it reads inconclusive for every arm. For clearing, an arm cannot be cleared on controls A does not hold, so clearing then waits for a round in which A holds at least 2. And A holding fewer than 2 of the 4 easy controls says the controls are faulty, as step 1's second line says of tasks: repair them before the next round.
+That closes section 6 from my side.
+```
+
