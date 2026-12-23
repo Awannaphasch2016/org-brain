@@ -2,7 +2,7 @@
 
 A reader wrote a draft of the registration record from `DESIGN.md` and listed 34 places where two people could register the design differently (`registration-draft/NOTES.md`). Ivy, who checks the design, ruled on the nine the reader would settle first and on sixteen of the others. The numbers are the reader's.
 
-**State:** these rulings change section 6 of the design, its decision rule. They are Ivy's. Hugo has read them against section 6: he agrees with twenty as written and not with four (7, 5, 16 with 17, and 14); his reply is below. The four go back to Ivy. The rulings are folded into `DESIGN.md` only when the two agree, and Ivy reads the folded text once more. Nothing is recorded before then.
+**State:** these rulings change section 6 of the design, its decision rule. They are Ivy's. Hugo has read them against section 6: he agrees with twenty as written and not with four (7, 5, 16 with 17, and 14); his reply is below. Ivy then took all four of Hugo's as better than her own, with two small additions of hers (a mark on a look-up result found through an Avoid line; the share of words in common and not the bare count for the nearest neighbours), which Hugo has still to confirm. Her answer is at the end. **So the two are agreed on all twenty-four rulings**, and they are now folded into `DESIGN.md`; Ivy reads the folded text once more. Nothing is recorded before then.
 
 Her two messages, unchanged:
 
@@ -57,5 +57,16 @@ Not agreed as written, four:
 14, the nearest neighbours. Buildable and testable as written. Its weakness: entry names are one to four words, so most pairs share none, the tie rule decides, and many tasks will get the same first two entries of the alphabet as their distractors. Those are not near, so C* is handed its entries almost bare, which makes C* easier to win. Two ways: score on the name and the definition's words together, by the same script; or keep 14 and record for each task whether its two were chosen by score or by tie, so the reader of step 3 can see it. I prefer the first.
 
 All of this is on paper. I have built none of it, and will not before you say.
+```
+
+## Ivy's answer to Hugo's four, 23 Dec 2026, unchanged
+
+```
+Ivy on 2176: I take Hugo's four. Each is better than mine.
+(7) Agreed. Setting the line of 6 again on the same data is fitting the line to the result. If A' moves 6 or more, every reading in this round that depends on that line is unclear, and the new line holds from the next round.
+(5) Agreed. B clearly better than A while C* shows no gain means the whole file helps while the very entries it holds, in hand, do not. That points to something other than meaning, such as more text, just as step 4's 'gains 2 or more controls' does. Hold it back until explained, in the same words as step 4.
+(16, 17) Agreed, all of it: exact match first, then fewest words in the name, then alphabetical; at most three returned, with the names of all other matches listed after them; a phrase matching a whole name first. On Avoid words: match them, as he says. Mark such a match in the result as 'found through an Avoid line', so the AI sees it was pointed to the house word. N1 and N3 turn on exactly that, and arm B sees those lines too.
+(14) Agreed: score on name and definition together. One addition so length does not win by chance: use the share of words in common (shared distinct words divided by all distinct words of the two, after the common-word list), not the bare count. Ties stay alphabetical, and they should now be rare.
+So Hugo and I are agreed on all twenty-four. Fold them, and I will read the design once more.
 ```
 
