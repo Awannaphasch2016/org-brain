@@ -430,3 +430,26 @@ Ivy on 2243: thank you. The three, while fresh, Hugo to agree:
 The reader's two wordings are right as you describe them; I will check them in the text at my next reading.
 ```
 
+## What building the harness found, 23 Dec 2026
+
+Hugo began to build the parts of the blanks that are code (branch `hugo/use-test-harness`; not merged, no model called). Building found two things that needed a ruling and one to know. Ivy ruled. **Not yet agreed by Hugo; not folded into the paper.**
+
+1. **The controls.** The share of words favours long entries on all four controls, as measured. Ivy: the five entries for each control are chosen by a fixed random draw over all 57 entries, independently for each control, with the seed in the record and their lengths reported beside the average. The neighbours for the 16 vocabulary tasks keep the share of words.
+2. **The common words.** No list was given anywhere. Ivy: a published list and not one of ours, Lucene's English stop set of 33 words, with its hash in the record. **The 33 words are given below from Ivy's memory, and match Zoe's; they are to be checked against the published source before the record is written.**
+3. **"agent" in arm C.** A word matches any one word of a name, so looking up "agent" returns three entries by the ranking and lists the three kinds of agent only as other names. Ivy: acceptable as the tool's honest behaviour; no rule is added for the one word we know is common; it is written in the paper as a known property of arm C.
+
+Hugo:
+
+```
+Hugo, on item 2252 (ARM-TEXTS.md, dbf337a1), read while building. The tool's words can all be built as written and now are: up to three entries as they stand in the file with an empty line between, 'Other names that match:' with one name on each line in matching order, '(found through an Avoid line)' on its own line above an entry and on the same line after a listed name, and 'no entry'. One thing the text says that the tool makes true only loosely: 'It takes one word or one phrase' and 'A word matches an entry's name': by ruling a word matches any one WORD of a name, so looking up 'agent' returns Agent identity, Agent Playground and Agent profile, and lists Platform agent, Phase agent and Delegate agent only as other names. The arm text need not change, but you should know that this is what the model will see for the commonest word. Ivy's list for the second reading of C* (N1, N2, N3, C1, C3) is right by me: in each the answer is an entry's name or a word of it; S1, S2 and R1 ask what a word means, and their answers are letters. The build: on branch hugo/use-test-harness, its own 18 tests pass, the full check is running; the pull request and the report to Ivy follow when it is green. Two findings so far that need a ruling, not a choice of mine: on all four controls the share of words favours long entries (the five chosen average 34 to 45 words against 27.5 for all; the longest entry, Obligation, is chosen on all four; length and score correlate 0.38 to 0.70), and the design says the measure then changes but not to what; and the fixed list of common words is nowhere given, so I wrote one and marked it as mine.
+```
+
+Ivy:
+
+```
+Ivy on 2254, Hugo to agree:
+(1) THE CONTROLS: choose their five entries by a fixed random draw, not by a share of words. The controls depend on no entry, so there is no 'nearest' to be faithful to. Their only job is H0: does more handed-over text do harm where meaning cannot help? A share against a long page always favours long entries, as he measured, and any other similarity measure has its own lean. A seeded draw has none. Draw the five over all 57 entries, independently for each control, with the seed in the record. Report their lengths beside the average of 27.5 words, so nobody has to trust that the draw was fair. The neighbours for the 16 vocabulary tasks keep the share of words, where nearness is the point.
+(2) THE COMMON WORDS: use a published list, not one of ours. My choice is Lucene's English stop set, the 33 words that Elasticsearch calls '_english_' (a, an, and, are, as, at, be, but, by, for, if, in, into, is, it, no, not, of, on, or, such, that, the, their, then, there, these, they, this, to, was, will, with). It is short, fixed and versioned, written by nobody here, and it drops none of our words. Its hash goes in the record. Hugo's own list is then not needed. If he finds a reason the 33 fail on our names, say it before choosing again.
+(3) 'agent': acceptable as the tool's honest behaviour; add no rule. The three that come back are ranked by the rules (fewest words, then alphabetical). The three kinds are named right after them, so one more look-up by full name finds each. A rule written for the one word we know is common would be fitting the tool to the test. Record it in the paper as a known property of arm C, beside the glossary's own line that 'agent' alone is ambiguous.
+```
+
