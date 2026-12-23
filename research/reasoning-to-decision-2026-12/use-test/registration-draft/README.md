@@ -1,49 +1,75 @@
 # Registration of the test of use: a draft, not recorded
 
-`record.json` is the draft of the registration record for the first round of the test of use. It is written from `../DESIGN.md`, with everything Ivy and Hugo have ruled folded in. The last thing folded is their answers to the six points and four gaps that the enumeration of every possible result had left. **It is not recorded, and nothing has run.** The owner has not yet said the test may run.
+Org Brain has a glossary, `GLOSSARY.md`, which says what its words mean. This test asks whether the glossary helps an AI do the work. The same 20 tasks are done with it and without it, and the results are compared. The design is in `../DESIGN.md`; its section 6 is the rule that says, before any result exists, what each result will mean and what will be done.
 
-**The order, as ruled:**
+`record.json` is a draft of the record that fixes all this before the run. **It is not recorded, and nothing has run:** no trial run, no counted run, no money spent. A record cannot be corrected once it is written, so everything in it has to be settled first.
 
-1. the owner's yes to the spend;
-2. the 23 trial runs, which spend money and may lead to a repair of a page;
-3. registration;
-4. the run.
+Keep this folder from any AI that does the tasks, writes entries for arm D (the new entry form, a later round) or has yet to mark a task.
 
-The command only adds: a record cannot be corrected once it is written. That is why the trial runs come before it.
+## The order, as ruled
 
-**What remains before recording:**
+1. The owner's yes to the cost.
+2. The 23 trial runs, one for each task (the 20, and 3 reported apart). They come before registration because they may lead to a repair of a task page.
+3. Registration.
+4. The run: 324 runs, of which 288 count.
 
-- **6 gaps that must be settled first.** `CHANGES-9.md`, part 5, has the one list of every gap still open, 16 in all. The 6 are: what the hypothesis of a harmless arm reads when step 1 ended the reading and another arm did harm; what "harm" takes in there; whether all replies are scored again after one accepted wording; whether harm is the exception to "held back"; what "weaker" means in step 3 (c); and what H0 reads when A holds 1 control or none.
-- **No objection from Hugo or Ivy to two details.** In step 3 (c) the line is Ivy's (a net of 2 or more). In step 1 Hugo's counts stand beside the reason, where Ivy asked for no change.
-- **The blanks: 20** in the record's configuration, each marked "TO BE FIXED BEFORE RECORDING". 19 are listed in `CHANGES-3.md`, part 7. The twentieth is `four_words_check`, the commit and hash of `check_partition.py` and of `enumerate_steps.py`. Some are named again in the text of the record, so there are 30 places to fill in all. One of them waits for the trial runs: the commit of the task pages and sheets after any repair.
-- **The owner's yes** to the cost of the trial runs and of the run.
+## What was checked, and how
 
-**Two steps of the recording itself:**
+- **Two full readings.** Ivy, who checks the design, and Hugo, the engineer, each read section 6 from start to end without seeing the other's reading. Both said that it holds. That was before the last three rounds of changes, the first of which folded in what they asked for. They answered every question in the rounds since, and both say that section 6 is closed from their side. No reading of the whole text as it now stands is on file.
+- **The enumeration.** A script goes through all 245,157 ways in which 16 tasks can come out in three arms. In steps 2 and 3 every one of them gets exactly one line of the rule. It was run on this version, and its counts are the same as before (`ENUMERATION.md`).
+- **The four words.** Another script, `check_partition.py`, shows that every comparison of two arms gets exactly one of the four words the rule uses. It covers 2,601 combinations.
+- **The dry run.** The command that will write the record can first check it and write nothing. Zoe runs it with her own account key. It accepted the version before this one on 23 Dec 2026. **It has not been run on this version, and has to be.**
+- **Word for word.** A script compared section 6 in the paper, in the record and in `SECTION-6-to-read.md`. They are the same.
 
-- **The dry run must be run again on this version.** The command's dry run accepted the version before this one (run by Zoe with her own account key on 23 Dec 2026; 30 statements, nothing written). The record has changed since: it has one more metric and one more field. Zoe runs it.
-- **6 hypotheses** are recorded first: H1, H2, H3, and H0 once for each of the arms B, C and C\*.
+## What remains before recording
 
-**Arm C\* now has the role `control`,** as Ivy and Hugo both asked. By the command's code and the table's definition, nothing there depends on the role beyond its being `candidate`, `baseline` or `control`; the dry run will show it. The methodology says in one sentence what the word means here.
+**1. Two questions for Hugo and Ivy.** They came up while the last answers were folded in, and both are about scoring:
 
-**Section 6 of the design, the decision rule, is in the record word for word,** by a script's comparison.
+- When the check of 24 replies finds one disagreement that is not a new accepted wording, is the scoring code corrected and everything scored again?
+- If everything is scored again twice, which version of step 0 (the check of the noise) decides? The paper says "the second".
 
-**The other files:**
+**2. The owner's yes** to the cost of the trial runs and of the run.
 
-- `check_partition.py`: goes through every combination of tasks won, tasks lost and tasks moved by the repeat arm, and shows that each falls in exactly one row of the table of the four words. It reads nothing and writes nothing.
-- `enumerate_steps.py`: goes through all 245,157 ways in which 16 tasks can be solid or not in three arms, and counts for steps 2 and 3 how many results get one line, none, or more than one. It writes nothing but its report.
-- `ENUMERATION.md`: what that script models, what it does not, and its full results.
-- `SECTION-6-to-read.md`: section 6 word for word, after a list of the terms it uses, each quoted from the paper. For reading, not for registering.
-- `CHANGES-9.md`: the last round: every sentence before and after, whose words were taken, and the one list of every gap still open, which replaces the lists in all earlier files.
-- `CHANGES-8.md`: the eighth round: what Ivy and Hugo asked for after reading section 6 from start to end.
-- `CHANGES-7.md`: the seventh round: the six small points on harm, and the whole table of step 2 with one reading for each arm, which still holds.
-- `CHANGES-6.md`: the sixth round: what follows when an arm reads *A clearly better*. Its table of step 3 still holds; its table of step 2 is replaced by the one in `CHANGES-7.md`.
-- `CHANGES-5.md`: the fifth round: the four words became one table. The three things at its top are settled by `CHANGES-6.md`.
-- `CHANGES-4.md`: the fourth round: "no gain" and "unclear" corrected, and the cases that led to the table.
-- `CHANGES-3.md`: the third round: step 3 before and after, and Ivy's other points. Its table of combinations is replaced by the one in `CHANGES-6.md`.
-- `CHANGES-2.md`: the second round, point by point, with every changed sentence of section 6 in that round.
-- `CHANGES-after-the-rulings.md`: the same for the first round. Its counts are those of that round.
-- `NOTES.md`: the 34 places where two people could have registered the first design differently, kept as history.
+**3. 20 blanks** in the record's configuration, each marked "TO BE FIXED BEFORE RECORDING". Ten more places in the record repeat some of them, so there are 30 places to fill in. The design does not say who fills most of them. Where it does not, the table says "not named".
 
-Keep this folder from any AI that does the tasks, writes entries for arm D or has yet to mark.
+| | Blank | What goes in | Who fills it |
+|---|---|---|---|
+| 1 | `scoring_code` | the commit or hash of the code that scores the replies | whoever writes the scoring code; not named |
+| 2 | `four_words_check` | the commit and hash of `check_partition.py` and `enumerate_steps.py` | whoever commits them, with the scoring code; not named |
+| 3 | `model_under_test` | the one model that is tested | not named; it goes with the spend, so the owner should see it |
+| 4 | `model_settings` | its settings | whoever sets up the runs; not named |
+| 5 | `second_reader_model` | the second reader of CH2, from another maker | whoever sets up the runs; not named |
+| 6 | `harness` | the program that runs the sessions, with its version | whoever sets up the runs; not named |
+| 7 | `spending_ceiling_usd` | the ceiling in dollars, and the yes to spend it | the owner |
+| 8 | `primary_metric_aspect` | the aspect of the main number, from the protocol's catalogue | whoever records it, Zoe if nobody else is named |
+| 9 | `design.commit` | the commit of `DESIGN.md` | whoever records it, Zoe if nobody else is named |
+| 10 | `task_set.commit_after_trial_runs` | the commit of the task pages and sheets after the trial runs | whoever records it, once the trial runs are done |
+| 11 | `task_set.answer_is_an_entry_name` | the full list of tasks whose answer is an entry's name | someone who may see the sheets; not named |
+| 12 | `arm_texts_and_look_up` | the exact arm texts, and the look-up tool with its test | Hugo for the look-up, which he has said he can build; the arm texts are not named |
+| 13 | `look_up.avoid_mark` | the exact words of the mark on a result found through an Avoid line | Hugo, with the look-up |
+| 14 | `look_up.entries_only_whole_name_reaches` | how many entries only their whole name finds | Hugo, from the test of the look-up |
+| 15 | `c_star_entries` | the list of entries that arm C\* is handed on each task | the script that chooses them; who runs it is not named |
+| 16 | `c_star_script.commit_and_hash` | that script | whoever writes it; not named |
+| 17 | `c_star_script.common_words` | its list of common words, which the look-up uses too | whoever writes the script; not named |
+| 18 | `runs.order_seed` | the seed and method of the order of the runs | whoever sets up the runs; not named |
+| 19 | `check_of_24.scored_by` | who scores the 24 replies by hand | the owner, who is asked whether platform agents may do it |
+| 20 | `check_of_24.draw_seed` | the seed and method of the draw of the 24 | whoever sets up the runs; not named |
 
-The command's dry run accepts this version of the record (run by Zoe with her own account key on 23 Dec 2026; 31 statements, nothing written). Zoe also ran the enumeration again on this version: exactly one line for every result in steps 2 and 3.
+**4. 6 hypotheses, recorded before the record itself:** H1 (the whole glossary helps), H2 (entries looked up on demand help), H3 (entries help once they are found), and H0 (no harm where the glossary should not matter), once for each of three arms: H0-B, H0-C and H0-C\*.
+
+**13 smaller gaps can wait** for the arm texts, the script, the blanks or a later round. `CHANGES-10.md`, part 5, has the one list of every gap, these 13 and the two above. In two of them, gaps 3 and 4, the text gives a clear reading that Hugo and Ivy may not have meant. If they want another, they have to say so before recording.
+
+## What could still be wrong
+
+- Every reader of this rule is an AI of one model family. A mistake that they all make would not have been seen.
+- The enumeration checks the comparison steps, 2 and 3. It does not check the reading of harm, the clearing of an arm that did harm, or the second reading of arm C\* on a smaller set of tasks.
+- Nothing here has met real data. The first real replies may show a case that nobody thought of.
+
+## The other files
+
+- `SECTION-6-to-read.md`: the decision rule, after a list of the terms it uses. Start here to check the rule.
+- `CHANGES-10.md`: the last round: each sentence before and after, and the list of gaps.
+- `enumerate_steps.py`, `ENUMERATION.md`, `check_partition.py`: the two checks by script, and the full results of the first.
+- `CHANGES-after-the-rulings.md`, `CHANGES-2.md` to `CHANGES-9.md`, `NOTES.md`: history. Their lists of gaps and their counts are those of their day.
+
+**The dry run, on this version:** accepted (run by Zoe with her own account key on 23 Dec 2026; 31 statements, nothing written).

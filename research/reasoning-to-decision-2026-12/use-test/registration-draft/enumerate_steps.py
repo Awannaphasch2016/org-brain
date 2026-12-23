@@ -6,7 +6,8 @@ all are gone through, for step 3 with A, C and C*, for step 2 with A, B and C.
 
 Every line of a step is tested by itself, never "else if", so that a result with no line and a result
 with two lines both show. The one exception is the row "Anything else" of step 2, which the paper itself
-defines as what is left.
+defines as what is left. At the end it counts in how many of the possible states of the 4 controls arm A holds
+fewer than 2 (step 4). It does not check the reading of harm, clearing, or the smaller set.
 
 Usage:  python3 enumerate_steps.py [path of DESIGN.md]
 With a path, the script also checks that each line it applies stands in that file word for word.
@@ -15,6 +16,7 @@ It reads nothing else and writes nothing but its report. Standard library only.
 import sys
 from collections import Counter
 from functools import lru_cache
+from itertools import product
 
 TASKS = 16
 CEILING = 12                 # step 3 (a)
@@ -77,7 +79,9 @@ C_LINE_1 = ("C* clearly better than C: the entries work, and finding them is the
 LEVEL = "C not clearly better than A, and C* not clearly better than C, and C not clearly better than C*"
 def level(f): return f["c_a"] != CB and f["s_c"] != CB and f["c_s"] != CB
 C_LINE_2_BEFORE = (LEVEL + ": the same reading, weaker.", level)
-C_LINE_2_MORE = (LEVEL + ", and C* against C has a net of 2 or more: the same reading, weaker.", lambda f: level(f) and f["net_s_c"] >= 2)
+C_LINE_2_MORE = (LEVEL + ", and C* against C has a net of 2 or more: finding the entries is probably the problem, but it is not shown: "
+                 "write it down as a lead, and read C's log for look-ups that missed. Nothing is acted on; \"improve the look-up\" follows from the first line of (c) alone.",
+                 lambda f: level(f) and f["net_s_c"] >= 2)
 C_LINE_2_LESS = (LEVEL + ", and C* against C has a net of less than 2: step 3 changes nothing; write it down as a lead.",
                  lambda f: level(f) and f["net_s_c"] < 2)
 C_LINE_3 = ("C clearly better than A, and neither C nor C* clearly better than the other", lambda f: f["c_a"] == CB and f["s_c"] != CB and f["c_s"] != CB)
@@ -108,6 +112,8 @@ def step3(results, c_lines, ceiling, step1, mp):
 # ---- Step 2. Arms in the order A, B, C. ----
 STEP1_QUOTE = "With A solid on 9 there are 5 ways for an arm to be clearly better, on 10 there are 3, on 11 one, on 12 none; the reading stops at 10."
 STEP1_WAYS = {9: 5, 10: 3, 11: 1, 12: 0}
+CONTROLS = 4
+CONTROLS_QUOTE = "If A holds fewer than 2 of the 4 controls, H0 cannot be tested that round and reads inconclusive for every arm: the controls could not tell. (That is 5 of the 16 possible states of which controls A holds"
 STEP2_QUOTES = ["An arm that A beats clearly (it reads *A clearly better*)", "B is clearly better than A, C is not", "C is clearly better than A, B is not",
                 "Both are, and neither is clearly better than the other", "Both are, and B is clearly better than C",
                 "Both are, and C is clearly better than B", "Both show no gain", "Anything else",
@@ -152,7 +158,7 @@ def show(label, out, names):
 def main():
     if len(sys.argv) > 1:
         text = open(sys.argv[1], encoding="utf-8").read()
-        quotes = [q for q, _ in list(B_LINES.values()) + list(C_AFTER.values())] + STEP2_QUOTES + [STEP1_QUOTE]
+        quotes = [q for q, _ in list(B_LINES.values()) + list(C_AFTER.values())] + STEP2_QUOTES + [STEP1_QUOTE, CONTROLS_QUOTE]
         missing = [q for q in quotes if q not in text]
         print(f"Lines applied here that stand word for word in the file given: {len(quotes) - len(missing)} of {len(quotes)}")
         for q in missing: print("    not found:", q)
@@ -250,6 +256,12 @@ def main():
                 if small and w16 != CB:
                     for mp in lead: lead[mp][word(o[1] + m[1], o[2] + m[2], mp)] += 1
         print(f"  {k} | {sum(c.values()):,} | {c[(True, True)]:,} | {c[(True, False)]:,} | {c[(False, True)]:,} {'; '.join(f'{k2} {n}' for k2, n in lead[0].items())} // {'; '.join(f'{k2} {n}' for k2, n in lead[16].items())} | {c[(False, False)]:,}")
+
+    states = list(product((0, 1), repeat=CONTROLS))    # which of the 4 controls A holds
+    few = [s for s in states if sum(s) < 2]
+    assert (len(few), len(states)) == (5, 16)          # the two numbers in the paper
+    print(f"\nSTEP 4, the controls: possible states of which of the {CONTROLS} controls A holds: {len(states)}; A holds fewer than 2 in {len(few)}"
+          f" (none in {sum(sum(s) == 0 for s in states)}, exactly 1 in {sum(sum(s) == 1 for s in states)})")
 
 
 if __name__ == "__main__":
