@@ -23,7 +23,7 @@
 | Readings with no dates at all | **1**: "the first business day" where a public holiday does not count; it needs a list nobody gave |
 | My readings against Ivy's expected dates for 2027 | **30 of 30**: for every phrase one of my readings gives exactly her dates |
 | Which reading she took | My first reading in 29 phrases; my second in one ("fortnightly on Monday": she starts the Monday after the day said, I listed the day said first) |
-| Phrases where I list more than one reading that changes a date | **13** (5, 8, 11, 12, 13, 14, 17, 18, 21, 25, 26, 28, 30). She names 10 where she had to choose; we share 8 |
+| Phrases where I list more than one reading that changes a date | **13** (5, 8, 11, 12, 13, 14, 17, 18, 21, 25, 26, 28, 30). She names 10 where she had to choose; all ten are among my thirteen |
 | Readings she names that I did not write | "twice a week" for biweekly; "twice a month" for bimonthly; a count from 1 January for the two-week phrases |
 | Readings I wrote that she does not name | the last day of February in years without a 29th; "every 90 days" not counting the first day; "in two weeks" as a span |
 
