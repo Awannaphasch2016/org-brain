@@ -1,0 +1,10 @@
+load sofa.maude
+select CHECK-STAY .
+*** Ivy: is {A1, A2, A4} jointly enough (A3, A5, A6 all dropped together)?
+red modelCheck(init(both), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer) /\ ([] <> canFill -> <> holdsWater)) -> <> allRight) .
+red modelCheck(init(water), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer) /\ ([] <> canFill -> <> holdsWater)) -> <> allRight) .
+red modelCheck(init(affection), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer) /\ ([] <> canFill -> <> holdsWater)) -> <> allRight) .
+*** Ivy: does A1 alone already give "does something" (is A1 the property restated)?
+red modelCheck(init(nothing), ((~ <> [] (heCanAct /\ lastStay))) -> <> didSomething) .
+*** Ivy: the "other" failure without ANY assumption and with all: allRight has no true clause for other
+red modelCheck(init(other), <> allRight) .

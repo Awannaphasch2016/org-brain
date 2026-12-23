@@ -1,0 +1,21 @@
+==========================================
+reduce in CHECK-STAY : modelCheck(init(both), [31m~[0m [31m<>[0m [31m[][0msheOwesAnswer[31m /\[0m [31m~[0m [31m<>[0m [31m[][0m(lastStay[31m /\[0m heCanAct)[31m /\[0m ([31m[][0m[31m<>[0m canFill[31m ->[0m [31m<>[0m holdsWater)[31m ->[0m [31m<>[0m allRight)[0m .
+rewrites: 1117 in 4ms cpu (1ms real) (279250 rewrites/second)
+result Bool: true
+==========================================
+reduce in CHECK-STAY : modelCheck(init(water), [31m~[0m [31m<>[0m [31m[][0msheOwesAnswer[31m /\[0m [31m~[0m [31m<>[0m [31m[][0m(lastStay[31m /\[0m heCanAct)[31m /\[0m ([31m[][0m[31m<>[0m canFill[31m ->[0m [31m<>[0m holdsWater)[31m ->[0m [31m<>[0m allRight)[0m .
+rewrites: 1053 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CHECK-STAY : modelCheck(init(affection), [31m~[0m [31m<>[0m [31m[][0msheOwesAnswer[31m /\[0m [31m~[0m [31m<>[0m [31m[][0m(lastStay[31m /\[0m heCanAct)[31m /\[0m ([31m[][0m[31m<>[0m canFill[31m ->[0m [31m<>[0m holdsWater)[31m ->[0m [31m<>[0m allRight)[0m .
+rewrites: 988 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CHECK-STAY : modelCheck(init(nothing), [31m~[0m [31m<>[0m [31m[][0m(lastStay[31m /\[0m heCanAct)[31m ->[0m [31m<>[0m didSomething)[0m .
+rewrites: 77 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CHECK-STAY : modelCheck(init(other), [31m<>[0m allRight)[0m .
+rewrites: 43 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< sofa | false | notMade | notMade | other | begin >, 'go-kitchen} {< kitchen | false | notMade | notMade | other | moved >, 'fill-glass} {< kitchen | true | notMade | notMade | other | moved >, 'return} {< sofa | true | notMade | notMade | other | moved >, 'offer-water} {< sofa | true | pending | notMade | other | offered >, 'offer-affection} {< sofa | true | pending | pending | other | offered >, 'decline-water} {< sofa | true | declined | pending | other | answered >, 'decline-affection} {< sofa | true | declined | declined | other | answered >, 'stay}, {< sofa | true | declined | declined | other | stayed >, 'stay})
+loaded: True
