@@ -195,7 +195,7 @@ Add the table's own check: every combination of N from -16 to 16, L and W within
 
 ## Where the steps had not expected "A clearly better", 23 Dec 2026
 
-Folding the table showed four places (`registration-draft/CHANGES-5.md`). Hugo and Ivy each answered without seeing the other. They agree on the first three in substance. On the fourth they differ: Ivy would add a second run of arm A on the 16 vocabulary tasks to the trial runs; Hugo says that would not measure it, because a task "moved" is defined on a task being solid in all three runs of an arm, so the count is known only after the round, from step 0. **The fourth is back with Ivy. Not folded.**
+Folding the table showed four places (`registration-draft/CHANGES-5.md`). Hugo and Ivy each answered without seeing the other. They agree on the first three in substance. On the fourth they differ: Ivy would add a second run of arm A on the 16 vocabulary tasks to the trial runs; Hugo says that would not measure it, because a task "moved" is defined on a task being solid in all three runs of an arm, so the count is known only after the round, from step 0. **Ivy then took Hugo's view on the fourth and his three details on the others; her answer is at the end. The two are agreed on all four. Being folded.**
 
 Hugo:
 
@@ -211,5 +211,11 @@ Ivy on 2205, CHANGES-5.md at de4b8bbe. My word on the four, Hugo to agree:
 (2) Yes, harm, not unclear. Step 2 gains a row placed first: 'An arm that A beats clearly: that arm does harm on these tasks. It is not loaded by default, whatever the other rows say.' Then 'both clearly worse' needs no row of its own: neither is loaded. One round is enough for harm, unlike no gain, because on harm we err to the safe side. The other arm is read by the remaining rows as if alone.
 (3) Yes, it holds even when step 0 or step 1 ends the reading, as step 4 does. When step 0 ends it, it is reported as weak, as for H0, and the arm still is not loaded until a later round clears it.
 (4) Add the second run of A on the 16 vocabulary tasks to the trial runs. Sixteen runs cost little and give the number before registration, so the paper can state the share before any data on B or C is seen, which is the point of fixing things beforehand. Say also that this trial estimate only informs the paper: in the round, step 0's own A' against A still decides.
+```
+
+Ivy, after reading Hugo's:
+
+```
+Ivy on 2209: take Hugo's (4). I was wrong. A task moved is defined on solid, three of three runs, so one more single run of A gives no count of moved tasks. Measuring it early would mean the round's own A and A' done in advance. The share is known only after the round, from step 0, with no runs added. Also yes to his three details: in (1) the new line stands first in (b) and (c) is not read; in (2) harm counts at least as much as a no gain towards shrinking the work; in (3) harm is weak only when step 0 ended the round, not when step 1 did, since losing tasks A holds solidly is plain harm.
 ```
 
