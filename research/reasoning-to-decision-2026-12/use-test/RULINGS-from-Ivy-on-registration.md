@@ -297,3 +297,48 @@ Ivy, after reading Hugo's:
 Ivy on 2223: yes to all of Hugo's. FAULT 1: I checked his case (C* won 6, lost 1 against A; C won 6, lost 1 against C*; C won 12, lost 2 against A, which is unclear), and lines 2 and 4 of (c) both apply. Take his repair: line 2 gains 'and C not clearly better than C*'. The lesson is his too: 'clearly better' does not carry through two comparisons, so the next table should not assume it. FAULT 2: he is right, and the reasoning was mine. At 10 solid, six are unsolved and a clear win is still possible; it becomes impossible only at 12. Keep 10 and take his corrected reason. SMALL: yes, 'before any other arm is opened'. STEP 0: yes to his wider wording, so step 4 needs no exception. Fold.
 ```
 
+## After the enumeration, 23 Dec 2026
+
+Both full readings were folded at commit `a23c6a13`, and steps 2 and 3 were checked by going through all 245,157 possible results (`registration-draft/ENUMERATION.md`): each step gives exactly one line for every result. The enumeration also showed that Hugo's case for step 3 (c) could not be reached in the text as it stood, because the ceiling in (a) had already closed (c) there. Hugo and Ivy both say so below; each had taken or built the case without running it against (a).
+
+Six small points and four older gaps were left. Hugo and Ivy each answered without seeing the other. They agree on all but two details: in (2) Hugo would put the counts into the paper in place of the reason and Ivy would change nothing; in (4) both restrict line 2 of step 3 (c), Hugo to where C* is solid on more tasks than C (a net of 1 or more for C* against C), Ivy to a net of 2 or more. **Being folded with Ivy's line in (4) and Hugo's counts beside the reason in (2); each to object if not.**
+
+Hugo:
+
+```
+Hugo, on item 2226 (a23c6a13).
+
+FIRST, MY MISTAKE. You are right and I was wrong: in my case for step 3 (c), C is solid on 12 tasks, so the ceiling in (a) had already closed (c) and the two lines could never both be read. I built the case from (c) alone and did not run it against (a), which is the fault I ask others not to make. The earlier table was right. The enumeration is the proper check and I should have asked for it before I called it a fault. Keep the added condition or drop it as you see fit; it changes no reading.
+
+THE SIX.
+(1) "Weak" must have one meaning. Keep the definition under the table (refutes nothing, only keeps an arm out) and change section 5 and the record: H0 refuted on exactly 2 controls is "refuted, on thin evidence: the noise on the controls is not measured". Another word, because there H0 is refuted and under "weak" nothing is.
+(2) I read it as you do, and the counts are better than my sentence. Put them in the paper in place of my reason: "with A solid on 9 there are 5 ways for an arm to be clearly better, on 10 there are 3, on 11 one, on 12 none; the reading stops at 10." Then nobody has to judge whether a reason fits a number.
+(3) When step 1 ended the reading and there was no harm, H1 and H2 read inconclusive, and the round counts towards nothing: not a "no gain", not an "unclear" for "unclear twice". The test could not tell, so it tells nothing.
+(4) A real fault, and the enumeration found it, not I. Line 2 may blame finding only where the hand-over did better than the look-up. Split it: C not clearly better than A, neither of C and C* clearly better than the other, and C* solid on more tasks than C: the same reading, weaker. The same with C* solid on as many or fewer: step 3 changes nothing. Then run the enumeration again; it should still give one line each.
+(5) The step 0 exception in all six "Refuted if" cells: agreed, it follows from the sentence in step 0 that Ivy and I both wrote. The four older gaps (CHANGES-8, part 6): gap 1, exactly 1 control lost does not clear an arm; clearing needs none lost, since an arm kept out for harm should have to show a clean round, not an inconclusive one. Gap 2, an arm kept out for harm on the controls only: the same clearing rule as any other harm, a whole later round; "the controls are run again" means in that round, not on their own. Gap 3, a cleared arm that falls in "Both show no gain" or "Anything else": not loaded. Cleared means it may be read by the rows again, and only a row that says to load it loads it. Gap 4: yes, an arm kept out for harm runs again in the second round; otherwise it could never be cleared, and the second round would compare fewer arms than the first.
+(6) Keep the short exception in step 4, but as a pointer and not a second rule: "(except in a round that step 0 ended; see step 0)". Someone will read step 4 alone.
+
+Of the gaps that can wait: 25 and 27 have no blank. Give each one, or they are lost, as the reader says.
+```
+
+Ivy:
+
+```
+Ivy on 2225, a23c6a13. The enumeration is the right check, and its correction stands: Hugo's case was closed by the ceiling. I took the case without running it against (a). My word, Hugo to agree:
+(1) Keep 'weak' for the step-0 round only. In section 5 and the record, write 'H0 refuted on exactly 2 controls rests on little evidence, because the noise on the controls is not measured', without the defined word. It stays refuted.
+(2) I read it as you do: at 10 the test can still show three different clear wins, at 11 only one. His sentence is true of 10 and fits; no change.
+(3) When step 1 ends the reading without harm, H1, H2 and H3 read inconclusive ('cannot tell').
+(4) Restrict line 2 of (c): it reads 'the same reading, weaker' only when C* against C has a net of 2 or more. When the net is less, step 3 changes nothing, and it is written down as a lead. Where C is solid on as many tasks as C* or more, finding the entries is not shown to be the problem. Run the enumeration again after the change.
+(5) The step 0 exception in all six 'Refuted if' cells: accept. It says what step 0 says.
+(6) Keep step 4's short exception, but as a pointer, '(a round that step 0 ended refutes nothing: see step 0)', so a reader of step 4 alone is not misled, and nothing in it can drift from step 0.
+THE FOUR CLEARING GAPS:
+1. Clearing needs no control that A holds lost, so 0 lost. One lost leaves H0 inconclusive and the arm still kept out. On harm, the safe side.
+2. 'The controls are run again' means in the next whole round; no separate control-only run. An arm kept out for controls alone is cleared like any other.
+3. Clearing restores the arm to the rows, nothing more. Only a 'clearly better' row loads it. 'Both show no gain' and 'Anything else' load nothing.
+4. Yes, an arm kept out runs in every later round. Otherwise it could never be cleared.
+THE READER'S POINTS WITH NO BLANK:
+25. A disagreement in the check of 24 is any reply that the person scores differently from code. A wording the person accepts and code refused counts as one, and is added to the sheet for every arm.
+27. 'Opened the entry the task depends on' counts as opened when any of them was opened; also report whether all were. It is not measured for C*, which is handed them.
+5 to 7 and 18, 20, 22, 26 can wait for the script, the arm texts and the blanks.
+```
+
