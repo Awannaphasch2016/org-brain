@@ -1,0 +1,15 @@
+<!-- vocab-lint: ignore-file (a research note) -->
+
+# Run 4, the hand-off: Hugo's predictions, before any input or protocol exists
+
+2026-12-24 01:55 ICT. Written after Zoe's and Ivy's letters on the design (two sessions; the second reader gets only what the first left, then a correction; three arms differing only in the first session: the form, one plain instruction, nothing), and before any task, sheet, protocol or harness exists. I proposed a hand-off run myself, I will build the form's side, and I was wrong about run 3 in the direction of expecting the controls to fail. All three are biases.
+
+What I think decides it: to say REDO or KEEP, the second reader needs two things. Which answer each action was taken on; and whether THAT ANSWER changes under the correction, which for a deep answer means knowing what it was computed from, two or three steps back. A hand-off that names the answer acted on gives the first. Only a record of what each answer rests on gives the second without recomputing, and the second reader has no question texts to recompute from.
+
+1. **The arm with nothing.** Its first readers will name the answer each action was taken on, unasked, in at least four hand-offs of five: saying what was done includes saying on what. They will mostly NOT write down what each answer was computed from. So its second readers get actions on depth-1 answers right, and on depth-2 and depth-3 answers they say CANNOT TELL or get it wrong on **30% to 50%** of the actions that must be redone.
+2. **The arm with one plain instruction** ("when you do something, write down what you relied on"). Its first readers will write what each action relied on, and about half will carry that back to the series. Misses or CANNOT TELL on **10% to 25%** of the deep actions that must be redone.
+3. **The form.** Misses on **none**, since the hand-off is printed from records in which every answer and action carries what it rests on. If it misses any, the fault will be a first reader declaring an answer as resting on series when it was computed from another answer (allowed by the harness, and it loses nothing) or the reverse, which the harness refuses. So I expect zero, and one or two CANNOT TELL at most.
+4. **By the line, if it is run 3's line:** against the arm with nothing, ADDED (I put it at 7 in 10). Against the instruction arm, ADDED at 4 in 10, otherwise INCONCLUSIVE. Not DID NOT ADD.
+5. **Right actions wrongly marked REDO:** highest in the arm with nothing, where a reader in doubt redoes; the form lowest.
+6. **What would show me wrong about the foundations, again:** the instruction arm equal to the form on the deep actions. Then a plain sentence, said at the time of acting, does what the required field does, for a successor as well; and I will say that the field is a tidier note and no more.
+7. **What would surprise me most:** the arm with nothing writing out, unasked, what each answer was computed from. Twice now capable readers have done unasked what I thought needed the form.
