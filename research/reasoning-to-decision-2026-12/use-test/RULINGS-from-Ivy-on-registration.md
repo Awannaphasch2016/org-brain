@@ -113,3 +113,28 @@ Hugo, on Ivy's twenty-two points (0ff276b9, last section). Her two earlier addit
 ## Closed, 23 Dec 2026
 
 Ivy said yes to Hugo's change to point 14 and to his addition to point 16, and to his three small requirements. The two are agreed on every point in this file. All of it is folded into `DESIGN.md`; `registration-draft/CHANGES-2.md` says where each point of the last round stands and lists the gaps that no ruling covers.
+
+## Reopened for step 3: Ivy's reading of the folded text, 23 Dec 2026, unchanged
+
+Ivy read the text folded at `b80bf1f3`. Section 6 reads as she meant it except step 3, where the reader who folded it had found that two lines could both apply. She rewrites step 3 so that they cannot, and gives her word on the other gaps (the numbers are those of `registration-draft/CHANGES-2.md`, part 3). **Not yet agreed by Hugo, and not yet folded.**
+
+```
+Ivy on 2188, CHANGES-2.md at b80bf1f3. Section 6 reads as I meant it, except step 3, which the reader rightly calls grave. Rewrite step 3 in this order, so that no two lines can both apply:
+(a) Ceiling: 'If C is solid on 12 or more, there was no room to show the look-up's part: the lines in (c) are not read.' Restore the old reason; dropping it was not my intent.
+(b) First C* against A, which says whether entries help when in hand. Clearly better: they do. No gain: they do not; this counts against the on-demand forms only, with the hold-back line as it stands. Between: unclear, and (c) is not read.
+(c) Only if C* is clearly better than A, compare with C. C* clearly better than C: finding is the problem; improve the look-up. C not clearly better than A, and C* not clearly better than C: the same reading, weaker. C clearly better than A, and neither C nor C* clearly better than the other: entries help and the look-up finds them; step 3 changes nothing. That fills gap 11.
+(d) If C* is not clearly better than A, C* against C is not read. A C* far above a C that is below A says the look-up did harm. Write it down as a lead, not a reading.
+The other gaps:
+2. Settled by (a) and (c).
+3. H3 is inconclusive when C* wins only with the marked tasks.
+4. A real arm whose tasks-moved count is uninterpretable cannot show no gain; it reads unclear.
+5. Weak harm still means not loaded by default, and the controls are run again in the next round. On harm we err to the safe side.
+6. After a rescoring, the second version of step 0 decides; the first stays on record.
+7. Among Avoid matches: fewest words in the avoided term, then the entry's name alphabetical. An entry found both by a word of its name and through its Avoid line is a name match, without the mark.
+8. One fixed list of common words, for every match and every share.
+9. Can wait: measure it with the script before registration, and report the control scores beside the entries chosen.
+10. Points 23 and 24: I accept both as folded.
+12. Restore the reason, as in (a). 17: I accept the two sentences taken out. 13, 14, 15, 16, 18, 19: I accept the way taken.
+Can wait for the arm texts: 7, 8 and 9 (the script), and 18. The rest is the paper's to say now.
+```
+
