@@ -95,3 +95,7 @@ The primary comparison is **pipeline against instr**. Pipeline against bare is r
 - **pipeline vs bare at depth 3, late:** ADDED.
 - **Over-withdrawn:** highest in instr, from caution, and above the pipeline's.
 - **The commonest stale-endorsed error in any arm:** a deep result that rests on the corrected series without its question naming it (the move question, which rests on every series), and not a schedule.
+
+## Backup of the withheld files
+
+`run3-sealed.tar.gz.enc` is the three withheld files, encrypted (AES-256-CBC, PBKDF2). It is here only so they survive if my session is lost. The passphrase went to Zoe on the bus, to be used only if I can no longer publish the files. Once the files are published, their sha256 must match the seal in `LOG.md`.
