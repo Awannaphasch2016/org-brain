@@ -171,3 +171,109 @@ Kept as corrections, not as a gate.
 ## 10. Decisions for one sitting
 
 They are on the page named in the plan's log. Each has options, a recommendation and what waits on it.
+
+## 11. The foundation built along the way (23 Dec 2026, 16:32 ICT)
+
+**Written by Zoe at the owner's request of 23 Dec 2026, after his brief on unifying earlier work and his message on hypotheses, datasets and decision circuits. A proposal: Hugo and Ivy have not checked it, and the owner has not approved it.** His instruction, in his words: "this does not necessarily mean that we need to introduce a separate phase ... What I envision is that we progressively build its foundational components as we continue along our existing implementation path." And: "by the time we complete our implementation path, the foundations of everything we have discussed here should have been implemented and be capable of working together as a unified system." <!-- vocab-lint: ignore (the owner's words are quoted as said) -->
+
+So this section adds no phase. It names the pieces, says in which planned work each is built, and says how we will know they work together.
+
+### 11.1 The two records everything rests on
+
+From the inventories of 23 Dec (Org Brain by Hugo; SS Automation, Karant and his small tools by three readers), the smallest foundation is two kinds of record. Both exist in Org Brain already, in several shapes.
+
+- **Entry**: something stated in general. A term, a pattern, a lesson, a decision, a hypothesis, the description of a dataset. One shape: that of `knowledge/README.md`.
+- **Case**: something that happened, in two layers. The **observation** (what happened; it never changes) and the **verdicts** on it (each says which entry it bears on, who vouches for it, where it came from and when, and who had seen what before giving it). A verdict is superseded by a later one and never rewritten.
+
+Links are fields that carry a claim. A new kind of thing is a class of entry, and gets no store of its own until two uses need one.
+
+### 11.2 Admission: one way in, for every kind of entry
+
+What the owner saw in this afternoon's work on the test's hypothesis is general. Turning something said in ordinary words into an accepted record has four steps, the same for every kind:
+
+1. **Read.** The words are read into the declared parts of the kind. A model does this, and it can be wrong.
+2. **Say back.** The reading is shown to whoever said it, who confirms or corrects. A correction is kept as a case against the reader. Who confirmed is recorded.
+3. **Gates.** Each condition of acceptance is one small decision with a declared form (a part is present; yes or no; one of several; a number against a line) and a declared voucher (code; a model or Jev; a person). Code is tried before a model, and a model before a person.
+4. **Write.** A guarded command records it with a status that says it was admitted. Admitted never means true.
+
+A kind is declared once, as one table: its parts, its gates, which cases may bear on it, and who may vouch. The tool and its gates are driven by that table. This is what the owner calls the semantic compiler. Its limit is the one his Karant glossary gives: the step that reads ordinary words cannot be guaranteed, so it is held by the say-back and by kept cases of misreading; the declared half can be exact.
+
+**It is built for two kinds before it is made general**: the hypothesis first, because that is the problem in hand, and the glossary term second (`glossary add`).
+
+### 11.3 The hypothesis, as the first kind
+
+Org Brain already has most of it: seven parts by the owner's definition of 21 Dec 2026 (CD-070, `experiments/PROTOCOL.md`), a command (`ob hypotheses new`), and a status computed from findings. What this afternoon showed is missing:
+
+- **A part for the purpose**: the decision the hypothesis serves, and what each result would make us do. Without it nothing can say whether a hypothesis serves its purpose. The test's hypothesis had all seven parts and still mixed two claims. **This adds to the owner's definition and needs his ruling.**
+- **Gates.** The command takes the parts as given. The owner's five conditions become:
+
+| His condition | As a gate | Vouched by |
+|---|---|---|
+| Properly formed | Every part present; one metric with a size; one claim and not two | Code; a model for "one claim" |
+| Falsifiable | With the named dataset and the named rule for reading, at least one reachable result refutes it and one supports it. Counted, as the 2,601 cells of the test's rule were counted | Code |
+| Serves its purpose | "Supported" and "refuted" lead to different actions in the purpose part | A model or Jev, then the one who stated it |
+| Read as meant | The say-back is confirmed | The one who stated it |
+| Enough to investigate | A dataset is named whose cases are admissible for this hypothesis, in a number the rule can work with | Code and a reader |
+
+- **Admission of a case for a hypothesis.** A case counts as evidence for a hypothesis when: it happened (CD-070's grounding); its verdict is settled by a source independent of the thing the hypothesis is about; the thing under test can make a difference to it (otherwise it is a control, kept and marked); and its answer can be read whatever words the AI uses. The second condition is new: one of the test's pages was grounded and still circular.
+
+### 11.4 The dataset
+
+A dataset is not a store. It is **a named selection of cases for a stated purpose**: an entry that says what kind of question it supports, under what conditions it applies, who vouches for its verdicts, and what it must not be used for; with a rule of selection and, for each result that used it, the pinned list of cases and of the versions of their verdicts.
+
+- **Shared at the source.** Observations and verdicts are held once. Datasets only point. A corrected verdict is a new version; every dataset that points to it is flagged, a hypothesis resting on it becomes "stale" (a status the protocol already has), and an earlier result keeps its pinned list, so it can be reproduced.
+- **Three guards on sharing.** A case seen while an entry was being written cannot test that entry. A case whose verdict only the thing under test can settle is reported apart. Two datasets that share most of their cases are one piece of evidence, not two.
+- **Enough.** The rule for reading a result must be able to reach each of its results with the cases there are; that is counted before any run.
+
+### 11.5 Where each piece is built
+
+| | Piece | Built as part of | Today |
+|---|---|---|---|
+| F1 | Entry in one shape | Phase 1, M1 (the entry form); Phase 2 (the glossary becomes records) | The glossary and the journal stand outside the shape |
+| F2 | Case in two layers | Phase 1 (cases for the first words, as files); Phase 2 (one shape for the seven stores) | Seven stores, five shapes |
+| F3 | An entry held against its cases | Phase 1, M3; Phase 3, stage 1 (recalibrating the grader is the same loop) | Built three times, apart |
+| F4 | Admission from a declared kind | Phase 1: the hypothesis, then the glossary term; made general after both | Commands take their parts as given |
+| F5 | Purpose and gates of a hypothesis | Phase 1, now: restating the hypothesis of the test of use | Seven parts, no purpose |
+| F6 | Admission of a case for a hypothesis | Phase 1, now: sorting the 23 test pages | Done by hand today, by two readers |
+| F7 | Dataset as a pinned selection | Phase 1 (the test pages are the first); Phase 3, stage 1 (the calibration set is the second); Phase 2 (tables) | None |
+| F8 | One harness for work and for experiments, recording offered, delivered and read | Phase 1 (the first experiment); Phase 3, stages 1 and 2 (the ten baseline runs use it) | None; the Playground is a loop of our own |
+| F9 | Decisions with a form and a voucher; Jev, a model and code compared on known verdicts | F6's yes-or-no decisions first; then the two decisions of `glossary add`; Phase 3, stage 5 | Jev has no key |
+| F10 | Which event brings which entries | Phase 1 for platform agents (hooks); Phase 3 for phase agents (the start of a step) | Hooks exist; no list |
+| F11 | A record of use, and a rule to keep or retire an entry | Phase 3 | None |
+
+Each piece is tracked here with three marks: **built**, **held against its own cases**, and **used by a second kind**. A piece with the first mark only is not counted as part of the foundation.
+
+### 11.6 Seven rules that keep separately built pieces fitting together
+
+1. Two records, entry and case. A new kind is a class of entry with its declared table.
+2. Every verdict names who vouches for it, and is superseded, never rewritten.
+3. Every way in is read, say back, gates, guarded write; the status says admitted.
+4. What an AI is given is given the same way in work and in an experiment, and the run records what was offered, delivered and read.
+5. A selection points and never copies, and is pinned for each result.
+6. The rule for reading a result is fixed beforehand and counted as reachable.
+7. The lightest way that serves: in context, then as a decision, then in code; and within a gate, code before a model before a person.
+
+### 11.7 How we will know it works together
+
+One thread, with no step done by hand outside the tools:
+
+1. A purpose is stated in a sentence, and a hypothesis is admitted through the gates.
+2. A dataset is selected from shared cases and pinned.
+3. An experiment runs through the harness; a finding is recorded; the hypothesis's status is computed.
+4. One verdict is corrected at its source: the dataset is flagged, the hypothesis becomes stale, and the earlier result is reproduced from its pinned list.
+5. A glossary term is added through the same admission, with its own declared table.
+
+Accepted when: the same admission serves both kinds; one case is used by two datasets and corrected once; a case seen during writing is refused as a test; and three planted bad hypotheses (two claims in one; a refuting result that cannot be reached; the same action whichever way it comes out) are each refused at the gate meant for them.
+
+### 11.8 What I would challenge in the owner's formulation
+
+- A tool cannot tell whether a hypothesis serves its purpose unless the purpose is a stated part. Hence the added part.
+- Falsifiable is a property of the hypothesis, the dataset and the rule together, not of the sentence.
+- Where the AI that wrote a hypothesis also confirms the reading of it, that is agreement with itself. The record says who confirmed, and a person's confirmation is asked where the purpose is a person's.
+- Most of a hypothesis tool exists. This extends `ob hypotheses new`; it does not build beside it.
+- A circuit can be derived from the declared half only. Two kinds are built before anything is made general, since in his own repositories the ideas that lasted were folded into something already there.
+- Two words to rule on: Karant lists "semantic compiler" as a word to avoid, and Org Brain's glossary avoids "ground truth" in favour of "known verdict". <!-- vocab-lint: ignore (the two words are named on purpose) -->
+
+### 11.9 What comes first
+
+The hypothesis of the test of use, taken through 11.3 by hand, on paper: restated with its purpose, the 23 pages sorted by the admission of 11.3, and the first dataset described as in 11.4. No building and no spending. Changing `ob hypotheses new` or the protocol waits for the owner's ruling on the added part.
