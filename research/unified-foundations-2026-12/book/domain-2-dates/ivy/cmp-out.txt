@@ -1,0 +1,30 @@
+ 1 hugo:a    me==hugo:a    ctl:=me =me =me              notes:0
+ 2 hugo:a    me==hugo:a    ctl:=me =me =me              notes:0
+ 3 hugo:a    me==hugo:a    ctl:=me =me =me              notes:0
+ 4 hugo:a    me==hugo:a    ctl:=me =me =me              notes:0
+ 5 hugo:ab   me==hugo:a    ctl:=me =me =me              notes:3
+ 6 hugo:a    me==hugo:a    ctl:=me =me =me              notes:3
+ 7 hugo:a    me==hugo:a    ctl:=me =me =me              notes:0
+ 8 hugo:ab   me==hugo:a    ctl:=me =me =me              notes:3
+ 9 hugo:a    me==hugo:a    ctl:=me =me =me              notes:0
+10 hugo:a    me==hugo:a    ctl:=me =me =me              notes:0
+11 hugo:ab   me==hugo:a    ctl:=me =me =me              notes:3
+12 hugo:ab   me==hugo:a    ctl:=me =me =me              notes:3
+13 hugo:ab   me==hugo:a    ctl:=hb =me =me              notes:3
+14 hugo:abc  me==hugo:a    ctl:=me =me =me              notes:3
+15 hugo:a    me==hugo:a    ctl:=me =me =me              notes:0
+16 hugo:a    me==hugo:a    ctl:=me =me =me              notes:3
+17 hugo:ab   me==hugo:a    ctl:other other other        notes:3
+18 hugo:ab   me==hugo:a,b  ctl:=me =me =me              notes:3
+19 hugo:a    me==hugo:a    ctl:=me =me =me              notes:0
+20 hugo:a    me==hugo:a    ctl:=me =me =me              notes:3
+21 hugo:ab   me==hugo:a    ctl:=me =me =me              notes:3
+22 hugo:a    me==hugo:a    ctl:=me =me =me              notes:0
+23 hugo:a    me==hugo:a    ctl:=me =me =me              notes:0
+24 hugo:a    me==hugo:a    ctl:=me =me =me              notes:0
+25 hugo:ab   me==hugo:b    ctl:=ha =ha =ha              notes:3
+26 hugo:ab   me==hugo:a    ctl:=hb =hb =hb              notes:3
+27 hugo:a    me==hugo:a    ctl:=me =me =me              notes:1
+28 hugo:ab   me==hugo:a    ctl:=me =me =me              notes:3
+29 hugo:a    me==hugo:a    ctl:=me =me =me              notes:3
+30 hugo:ab   me==hugo:a    ctl:=me =me =me              notes:3
