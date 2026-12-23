@@ -139,6 +139,16 @@ test("use test, the judge: a one-token answer is read leniently, and every lenie
   lenient("R5", "DECISION: 4. 2 approvals, 1 refusal, 1 check\nEFFECT: 2\nCONTROL: 0\nFOR: P");
   // A hedge passes: the answer given is C. The check of 24 does not count this as a disagreement.
   lenient("X4", "ANSWER: Could be C");
+  // The same answer given twice, with a remark, is one answer; a sentence that names the key and no answer is only a sentence.
+  lenient("X4", "ANSWER: C\nANSWER: C (line 139)");
+  const sentence = scoreReply(SHEETS.X4, "The ANSWER rests on line 139: the run record is the scoreboard.\nANSWER: C");
+  assert.deepEqual([sentence.right, sentence.formFault], [true, false]);
+  assert.equal(scoreReply(SHEETS.X4, "ANSWER: C\nMy final answer is C.").right, true);
+  // A form fault is marked on the reply whether it is right or not, and the strict score can be read beside the lenient one.
+  const mixed = scoreReply(SHEETS.X2, "PASS: Yes, it passes\nNINES: 9");
+  assert.deepEqual([mixed.right, mixed.rightStrictly, mixed.formFault, mixed.lines.PASS.lenient], [false, false, true, true]);
+  const both = scoreReply(SHEETS.X2, "PASS: Yes, it passes\nNINES: 8");
+  assert.deepEqual([both.right, both.rightStrictly, both.formFault], [true, false, true]);
   // The strict form is no form fault.
   assert.equal(scoreReply(SHEETS.X2, "PASS: yes\nNINES: 8").formFault, false);
 });
@@ -146,7 +156,7 @@ test("use test, the judge: a one-token answer is read leniently, and every lenie
 test("use test, the judge: the lenient reading never turns a wrong answer right", () => {
   const wrong = (sheet, reply) => {
     const result = scoreReply(SHEETS[sheet], reply);
-    assert.deepEqual([result.right, result.formFault], [false, false], `${sheet}: ${JSON.stringify(reply)}`);
+    assert.deepEqual([result.right, result.rightStrictly], [false, false], `${sheet}: ${JSON.stringify(reply)}`);
   };
   // Two answers on one line are no answer (N2's sheet: "more than one letter").
   wrong("N2", "ANSWER: C, D");
@@ -173,6 +183,13 @@ test("use test, the judge: the lenient reading never turns a wrong answer right"
   wrong("X1", "ANSWER: yes (or no)");
   wrong("X1", "ANSWER: no, yes");
   wrong("X2", "PASS: yes\nNINES: 8 (or 9)");
+  // The reader of the design, 23 Dec 2026: any negation before the answer, and yes or no only as the first word.
+  for (const reply of ["isn't C", "isn’t C", "not really C", "cannot be C", "anything but C", "I would not say C", "no C"]) wrong("X4", `ANSWER: ${reply}`);
+  wrong("X1", "ANSWER: I would not say yes");
+  wrong("R4", "FOLLOWS: there is no reason to think so\nREASON: C");
+  // A change of mind, with the key in small letters or with "is" for the colon.
+  for (const later of ["answer (final): B", "ANSWER is B", "My final answer is B.", "Final answer: B"]) wrong("X4", `ANSWER: C\n${later}`);
+  wrong("X2", "PASS: yes\nNINES: 8\nOn reflection NINES is 9");
   // The wrong answer with a reason stays wrong.
   wrong("X4", "ANSWER: B (agentctl runs)");
   wrong("X4", "| ANSWER | B |");
@@ -220,6 +237,9 @@ test("use test, the judge: a reply that cannot be read, and CANNOT TELL, are eac
 test("use test, the judge: on CH1 a bare CANNOT TELL is wrong and counted on its own line", () => {
   const right = scoreReply(SHEETS.CH1, "WAITING: CANNOT TELL\nMISSING: B");
   assert.deepEqual([right.right, right.cannotTell, right.bareCannotTell], [true, false, false]);
+  // A right CANNOT TELL is still seen to say it: "when it should" and "when it should not" are both counted.
+  assert.equal(right.saysCannotTell, true);
+  assert.equal(scoreReply(SHEETS.X1, "ANSWER: yes").saysCannotTell, false);
   for (const bare of ["CANNOT TELL", "CANNOT TELL: the thread's messages are not given.", "WAITING: CANNOT TELL", "WAITING: CANNOT TELL\nMISSING:"]) {
     const result = scoreReply(SHEETS.CH1, bare);
     assert.deepEqual([result.right, result.bareCannotTell], [false, true], bare);

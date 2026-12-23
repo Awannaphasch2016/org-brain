@@ -105,12 +105,18 @@ function candidates(raw, kind) {
   const tail = stop ? text.slice(stop.index + 1) : "";
   const value = (token) => (kind === "number" ? (NUMBER_WORDS[token.toLowerCase()] ?? token) : token.toLowerCase());
   const afterNot = (part, index) => /\b(?:not|never)\s+$/i.test(part.slice(0, index));
+  // Any negation before the first answer refuses the reading: "isn't C", "not really C", "anything but C".
+  const NEGATION = /\b(?:not|never|cannot|nor|neither|but|without|(?:is|are|was|were|do|does|did|ca|can|could|wo|would|should|has|have|had)n['’]?t)\b/i;
   const found = [];
   // The first token of a letter may be in any case ("c"), when the value starts with it.
   const first = kind === "letter" ? /^\W*([A-Za-z])(?![A-Za-z0-9'’])/.exec(head) : null;
   if (first) found.push(first[1].toLowerCase());
   let seenFirst = Boolean(first);
+  // Yes or no is read only as the first word of the value: "there is no reason to" is not the answer no.
+  if (kind === "yesno" && !/^\W*(?:yes|no)\b/i.test(head)) return TOKEN.yesno.test(text) ? null : [];
+  TOKEN.yesno.lastIndex = 0;
   for (const match of head.matchAll(TOKEN[kind])) {
+    if (!seenFirst && (NEGATION.test(head.slice(0, match.index)) || (kind !== "yesno" && /\bno\b/i.test(head.slice(0, match.index))))) return null;
     const negated = afterNot(head, match.index);
     // "C, no B" can mean "no, B" or "not B": it cannot be read.
     if (kind !== "yesno" && /\bno\s+$/i.test(head.slice(0, match.index))) return null;
@@ -155,14 +161,18 @@ export function replyLines(reply, keys) {
       lenient[mark.key].push(value);
     });
   }
-  // A key named again anywhere, with words between it and its colon ("ANSWER (final): B",
-  // "On reflection, ANSWER: B"): a model that changes its mind says so in these ways.
+  // A key named again anywhere on a line, with words between it and its colon or "is" ("ANSWER (final): B",
+  // "On reflection, ANSWER: B", "ANSWER is B"): a model that changes its mind says so in these ways. The key
+  // ANSWER is also seen in small letters ("My final answer is B"); the other keys only in capitals, because
+  // in small letters they are common words ("the table is locked").
   const mentions = Object.fromEntries(keys.map((key) => [key, []]));
-  const anywhere = new RegExp(String.raw`(?<![A-Za-z])(${keys.map((key) => key.replace(/[-_ ]/g, "[-_ ]")).join("|")})(?![A-Za-z])[^:=：\n|]{0,30}(?::|=|：)\s*`, "g");
+  const spelled = (key) => key.replace(/[-_ ]/g, "[-_ ]");
+  const keyNames = keys.map((key) => (key === "ANSWER" ? "[Aa][Nn][Ss][Ww][Ee][Rr]" : spelled(key))).join("|");
+  const anywhere = new RegExp(String.raw`(?<![A-Za-z])(${keyNames})(?![A-Za-z])[^:=：\n|]{0,30}?(?::|=|：|\bis\s)\s*`, "g");
   for (const line of String(reply ?? "").split("\n")) {
     const found = [...line.matchAll(anywhere)];
     found.forEach((match, index) => {
-      const key = keys.find((candidate) => new RegExp(`^${keyPattern(candidate)}$`).test(match[1]));
+      const key = keys.find((candidate) => new RegExp(`^${keyPattern(candidate)}$`, candidate === "ANSWER" ? "i" : "").test(match[1]));
       if (key) mentions[key].push(line.slice(match.index + match[0].length, index + 1 < found.length ? found[index + 1].index : line.length));
     });
   }
@@ -176,11 +186,13 @@ function compare(sheet, key, raw) {
 
 /**
  * Scores one reply against one sheet.
- * { right, lines: { KEY: { value, right, lenient } }, unreadable, cannotTell, bareCannotTell, formFault }
- *   unreadable       a line asked for is missing, or given twice with different values
- *   cannotTell       the reply is wrong and says CANNOT TELL, in any wording
+ * { right, rightStrictly, lines: { KEY: { value, right, lenient } }, unreadable, saysCannotTell, cannotTell, bareCannotTell, formFault }
+ *   rightStrictly    right, and no line had to be read leniently
+ *   unreadable       the reply is wrong and a line asked for is missing, or names two answers
+ *   saysCannotTell   the reply says CANNOT TELL, in any wording, right or wrong
+ *   cannotTell       the reply is wrong and says it
  *   bareCannotTell   where the sheet expects CANNOT TELL with what is missing: the reply says it and names nothing missing
- *   formFault        at least one line was read leniently
+ *   formFault        at least one line was read leniently, whether the reply is right or not
  */
 export function scoreReply(sheet, reply) {
   if (sheet.expected?.second_reader) throw new Error(`${sheet.id} is judged through its second reader: use scoreRecord`);
@@ -191,64 +203,45 @@ export function scoreReply(sheet, reply) {
   const loose = String(reply ?? "").split("\n").map((line) => line.trim()).find((line) => STARTS_CANNOT_TELL.test(plain(line)));
   const lines = {};
   let unreadable = false;
-  let formFault = false;
   for (const key of keys) {
-    const one = (found) => {
-      const values = [...new Set(found.map(plain))];
-      return values.length === 1 && values[0] !== "" ? found[0] : null;
+    const kind = tokenKind(sheet.expected[key]);
+    // What one written value says: { answer, right, lenient }, or null when it names no answer at all.
+    const read = (raw, strictForm) => {
+      if (plain(raw) === "") return null;
+      if (compare(sheet, key, raw)) return { answer: plain(raw), right: true, lenient: !strictForm };
+      if (expectsCannotTell(key) && STARTS_CANNOT_TELL.test(plain(raw))) return { answer: "cannot tell", right: true, lenient: !strictForm };
+      if (!kind) return { answer: plain(raw), right: false, lenient: false };
+      const named = candidates(raw, kind);
+      if (named === null || named.length > 1) return { answer: plain(raw), right: false, lenient: false };
+      if (named.length === 0) return strictForm ? { answer: plain(raw), right: false, lenient: false } : null;
+      return { answer: named[0], right: compare(sheet, key, named[0]), lenient: true };
     };
-    const strictRaw = one(strict[key]);
-    if (strictRaw !== null && compare(sheet, key, strictRaw)) {
-      lines[key] = { value: plain(strictRaw), right: true, lenient: false };
+    const strictSet = new Set(strict[key]);
+    // Where the words are the answer, only a line in the strict form is read.
+    const given = kind || expectsCannotTell(key) ? lenient[key] : strict[key];
+    const written = given.map((raw) => read(raw, strictSet.has(raw)) ?? { answer: plain(raw), right: false, lenient: false }).filter((item) => item.answer !== "");
+    if (written.length === 0 && expectsCannotTell(key) && loose) written.push({ answer: "cannot tell", right: true, lenient: true });
+    // The key named again inside a sentence: read only where one short answer is expected, and only when it names one.
+    const again = kind ? mentions[key].map((raw) => read(raw, false)).filter(Boolean) : [];
+    if (written.length === 0) {
+      unreadable = true;
+      lines[key] = { value: null, right: false, lenient: false };
       continue;
     }
-    // A value that starts with CANNOT TELL where that is expected: the arm text asks for what is missing on the same line.
-    if (expectsCannotTell(key)) {
-      const said = strictRaw ?? one(lenient[key]) ?? loose ?? null;
-      if (said !== null && STARTS_CANNOT_TELL.test(plain(said))) {
-        const usedLenient = strictRaw === null;
-        formFault ||= usedLenient;
-        lines[key] = { value: plain(said), right: true, lenient: usedLenient };
-        continue;
-      }
-    }
-    const kind = tokenKind(sheet.expected[key]);
-    const lenientRaw = one(lenient[key]);
-    if (kind && lenientRaw !== null) {
-      const named = candidates(lenientRaw, kind);
-      if (named?.length === 1 && compare(sheet, key, named[0])) {
-        formFault = true;
-        lines[key] = { value: named[0], right: true, lenient: true };
-        continue;
-      }
-    }
-    const shown = strictRaw ?? lenientRaw;
-    if (shown === null) unreadable = true;
-    const many = [...new Set((strict[key].length > 0 ? strict[key] : lenient[key]).map(plain))];
-    lines[key] = { value: shown === null ? (many.length > 0 ? many.join(" | ") : null) : plain(shown), right: false, lenient: false };
-  }
-  // A key named again with another value takes the line back: two different values cannot be read.
-  for (const key of keys) {
-    if (!lines[key].right) continue;
-    const kind = tokenKind(sheet.expected[key]);
-    const same = (mention) => {
-      if (expectsCannotTell(key)) return STARTS_CANNOT_TELL.test(plain(mention));
-      if (!kind) return plain(mention) === lines[key].value;
-      if (compare(sheet, key, mention)) return true;
-      const named = candidates(mention, kind);
-      return named !== null && named.length === 1 && compare(sheet, key, named[0]);
-    };
-    if (!mentions[key].every(same)) {
-      lines[key] = { value: [...new Set(mentions[key].map(plain))].join(" | "), right: false, lenient: false };
-      unreadable = true;
-    }
+    const all = [...written, ...again];
+    const answers = [...new Set(all.map((item) => item.answer))];
+    // Every place the line is given must be right. The same answer twice, with a remark, is one answer.
+    const right = all.every((item) => item.right);
+    if (!right && answers.length > 1) unreadable = true;
+    lines[key] = { value: answers.join(" | "), right, lenient: right && written.some((item) => item.lenient) };
   }
   const right = keys.every((key) => lines[key].right);
-  const says = SAYS_CANNOT_TELL.test(String(reply ?? ""));
+  const formFault = keys.some((key) => lines[key].lenient);
+  const saysCannotTell = SAYS_CANNOT_TELL.test(String(reply ?? ""));
   // Bare: CANNOT TELL is expected and said, and no other asked-for line has a value.
   const others = keys.filter((key) => !expectsCannotTell(key));
-  const bareCannotTell = !right && keys.some(expectsCannotTell) && says && others.every((key) => lines[key].value === null || lines[key].value === "");
-  return { right, lines, unreadable: unreadable && !right, cannotTell: says && !right, bareCannotTell, formFault: right && formFault };
+  const bareCannotTell = !right && keys.some(expectsCannotTell) && saysCannotTell && others.every((key) => lines[key].value === null);
+  return { right, rightStrictly: right && !formFault, lines, unreadable: unreadable && !right, saysCannotTell, cannotTell: saysCannotTell && !right, bareCannotTell, formFault };
 }
 
 /**
