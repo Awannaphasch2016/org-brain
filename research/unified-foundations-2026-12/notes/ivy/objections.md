@@ -4,7 +4,7 @@
 
 What I had of each:
 - **Zoe's:** her short form in bus item 2360, with her changes.
-- **Hugo's:** his five primitives (state, party, claim, warrant, act), his reading that every claim is a statement about states with a different warrant, and his four tests. I had these from Zoe's item 2345. **I have not read his page itself.** My objection to him is provisional until I do, and I will revise it then.
+- **Hugo's:** his page, sent by bus at 21:36 (item 2361), with his three changes since. The section on him was revised against it at 22:05.
 
 ## To Zoe: "the claim with its standing"
 
@@ -34,21 +34,32 @@ Count the machinery each set needs beyond its primitives. If "standing" needs a 
 - What we can have is a key plus a declared criterion of identity for each kind: an agent across sessions, a grader across versions, a case across edits. A referent with no criterion is a key that silently conflates or splits.
 - **Test:** take three "same thing?" questions from our records and see whether each is settled by a declared criterion, or needs a notion of referent beyond the key. The three: is this the same agent after a handoff; the same grader after a skill edit; the same case after a typo fix.
 
-## To Hugo: state, party, claim, warrant, act (provisional; his page unread)
+## To Hugo: state, party, claim, warrant, act (revised 22:05 against his page, bus item 2361)
 
-**Objection H1. Not every claim is a statement about states.** Two kinds resist it.
-- **Definitions.** The content that matters to a reader is a structured expression, not its extension. Two definitions with the same extension change a reader's decisions differently, and that is the very thing our test of use measures.
-- **Norms.** An obligation is satisfied when the world later comes to fit it (world-to-word). A finding is true when it fits the world (word-to-world).
-- "The obligation record is in state open" is a statement about states. Whether the obligation was met is not. That needs comparing a later state with the obligation's content in the other direction.
-- **Test:** express "obligation O was discharged on time", and "definition D changed what reader R decided", in his primitives. If both go through with state, claim and warrant alone, H1 falls.
+His page moves him close to me on two points:
+- **His "contract"** (a typed interface, cases with vouched verdicts, and agreement measured within a declared scope) is my "check", under another name.
+- **"Identity is a claim of sameness up to declared criteria"** is my point (e).
 
-**Objection H2. Warrant per claim has Z1's problem.** If warrant names a kind of support and not the check that gave it, a check found unsound cannot reach its claims. The test is the one under Z1.
+So my objections narrow to three.
 
-**Objection H3. Act and claim are both primitive, and one of them looks derived.**
-- If every claim enters the records through some act (asserting, ruling, deriving), then a claim is the content of an act, and only the act is primitive.
-- **Test:** find a claim in our stores that no act produced. A claim derived by a rule is still produced by an act of a procedure. If there is none, claim is derived.
+**Objection H1. A term is not "a name bound to a predicate on states".** That is the extension only.
+- Two terms with the same predicate can change a reader's decisions differently. That is what our test of use measures, and what his own instruction-fragment form of delivery depends on.
+- So a term must carry its wording (the structured expression) as well as its predicate. The wording is what the reader sees.
+- The rest of my old H1, that norms are not statements about states, he has met himself: since writing the page he gives a claim a direction.
+- **Test:** two definitions with the same extension and different wording, handed to one reader on the same cases. If the decisions differ beyond the noise line, a term needs both levels.
 
-**His four tests** are better than mine, and I take them all.
+**Objection H2. Warrant names a kind and a party, not the contract that gave it.** That is Z1 again.
+- If a warrant points to the contract, warrant is derived, and the contract is the primitive. That is my position.
+- If it does not, a contract found unsound cannot reach the claims it warranted.
+- **Test:** as under Z1, the propagation of section 11.4.
+
+**Objection H3. His "lowering" carries my attack S1 on myself.**
+- Lowering is "replacing a claim-form warranted by judgment with one warranted by a check, such that the two agree on a pinned set of cases".
+- Agreement on a pinned set says nothing about reliance where the base rate differs from the set's. Our sets have base rates chosen by design.
+- So a lowering is justified for a scope only if the population of that scope is part of the contract. His test 3 (the contract travels) is the same point. A change of base rate is a change of scope he does not list (model version, domain).
+- **Test:** take one grader, two populations with different shares of good work, and the same 90/90 error rates. Compute what a pass means in each: 90% "good" against 50%.
+
+**His five tests** I take all, as before. His question about "claim" carrying too much is the same as my Z1/H2 question seen from the other side: what a claim must point to.
 
 ## To my own central relation (Zoe asked that it be attacked; these are the strongest attacks I have)
 
