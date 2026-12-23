@@ -274,3 +274,32 @@ test("the code inventory reads the four schemas, the commands and the value sets
   assert.ok(inventory.valueSets.includes("gateCardState"));
   assert.ok(inventory.files.includes("GLOSSARY.md"));
 });
+
+// ---- one planted fault for each rule that had none (found by switching each
+// rule off in turn and seeing which the tests did not notice, 23 Dec 2026)
+const DOER = "### Doer\n\nThe one who does a [unit of work].\n";
+
+test("check 1: an entry with no definition, a label given twice, a label the form does not have, and text after the lines", () => {
+  assert.ok(messages(planted(DOER, "### Doer\n"), 1).includes("no definition after the heading"));
+  assert.ok(messages(planted("- **Avoid:** worker, assignee\n", "- **Avoid:** worker\n- **Avoid:** assignee\n"), 1).includes('"Avoid" is given 2 times'));
+  assert.ok(messages(planted("- **From:** new\n\n### Obligation", "- **From:** new\n- **Mood:** calm\n\n### Obligation"), 1).includes('"Mood" is not a labelled line of the form'));
+  assert.ok(messages(planted("- **From:** new\n\n### Obligation", "- **From:** new\n\nA remark that belongs to no line.\n\n### Obligation"), 1).includes("text after the labelled lines"));
+});
+
+test("check 1: an Is a line that is neither a link nor the word nothing, and an empty In code or From line", () => {
+  assert.ok(messages(planted("- **Is a:** [unit of work]\n- **Differs from:** [unit of work], by who", "- **Is a:** a kind of work\n- **Differs from:** [unit of work], by who"), 1).includes('"Is a" is neither one link nor the word nothing'));
+  assert.ok(messages(planted("- **In code:** `units.doer` (column)\n", "- **In code:**\n"), 1).includes('"In code" is empty'));
+  assert.ok(messages(planted("- **In code:** `units.doer` (column)\n- **From:** new\n", "- **In code:** `units.doer` (column)\n- **From:**\n"), 1).includes('"From" is empty'));
+});
+
+test("check 2: a link that leads to two entries, two entries with one address, and a dictionary with no link list", () => {
+  // The same term twice: every link to it leads to two entries.
+  const twice = planted("### Record\n", "### Record\n\nA second entry under the same word.\n\n- **Book:** 1. Identity and record\n- **Is a:** nothing\n- **Differs from:** nothing\n- **Avoid:** nothing\n- **In code:** none yet\n- **From:** new\n\n### Record\n");
+  assert.ok(messages(twice, 2).some((message) => /^\[record\] leads to 2 entries$/i.test(message)), messages(twice, 2).join(" | "));
+  // Two different terms whose headings make the same address.
+  const shared = planted("### Requester\n", "### Unit-of-work\n\nA second heading that makes the address of [unit of work].\n\n- **Book:** 4. Work\n- **Is a:** nothing\n- **Differs from:** nothing\n- **Avoid:** nothing\n- **In code:** none yet\n- **From:** new\n\n### Requester\n");
+  assert.ok(messages(shared, 2).some((message) => /entries share the address #unit-of-work/.test(message)), messages(shared, 2).join(" | "));
+  const input = sample();
+  const bare = { ...input, glossary: input.glossary.slice(0, input.glossary.indexOf("<!-- entry links: start -->")) };
+  assert.ok(messages(bare, 2).includes("no link list at the foot of the dictionary"));
+});
