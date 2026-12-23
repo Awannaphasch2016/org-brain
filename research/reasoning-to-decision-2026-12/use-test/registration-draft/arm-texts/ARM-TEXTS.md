@@ -1,4 +1,4 @@
-# Arm texts (drafted by a fresh reader, corrected from Ivy's check; Hugo has not yet read them)
+# Arm texts (drafted by a fresh reader, corrected from Ivy's check; Hugo read them while building the look-up tool: everything the tool returns can be built as written and is)
 
 Everything inside a fenced block is shown to the AI exactly as written, except the markers, which a script replaces. Nothing outside a block is shown.
 

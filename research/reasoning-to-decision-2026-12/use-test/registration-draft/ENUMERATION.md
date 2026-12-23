@@ -2,16 +2,11 @@
 
 Keep this file from any AI that does the tasks, writes entries for arm D or has yet to mark. It holds no expected answer.
 
-**In short.** Every one of the 245,157 results still gets exactly one line in step 3, and exactly one row for each arm in step 2. None gets no line, and none gets two. **All counts are the same as on the text before this one.** That was expected. What changed is what harm counts for, and what is done when A holds fewer than 2 controls. When a row or a line applies did not change.
+**In short.** Every one of the 245,157 results still gets exactly one line in step 3, and exactly one row for each arm in step 2. None gets no line, and none gets two. **All counts are the same as on the text before this one.** The output is the same, character for character, on the old paper and on the new one.
 
-These are the results on the text folded in `CHANGES-11.md`. Compared line by line, the output differs from the output before it in two places only, and neither is a count of results: a new second line, on four sentences that the script now looks up in the paper, and the heading of step 2.
+These are the results on the text folded in `CHANGES-12.md`. The script is unchanged, and is the same file, byte for byte, as the copy in Hugo's harness (`evals/use-test/enumerate_steps.py`, commit `27035517`).
 
-**Do the new points touch what the script models?**
-
-- *Harm on the controls never counts towards shrinking the work.* This changes words in the first row of step 2, and not when that row applies: it always applied on *A clearly better* over the 16 tasks alone. The script never counted harm on the controls.
-- *No arm is loaded when A holds fewer than 2 controls.* This stands in step 4 and in the definition of *held back*. No row of step 2 and no line of step 3 reads the controls. The hold comes after the row is read.
-
-So no condition in the script was changed.
+**Do the new points touch what the script models?** No. Section 6 has three new sentences: what is in use while a result is held back, what ends the hold when A holds fewer than 2 controls, and what a winning C\* means in such a round. All three are about what is done after a result is read. No row of step 2 and no line of step 3 changed. The script does not look the three sentences up.
 
 Of the 8,814 results that once shared one line of step 3 (c), 7,354 are now the lead that finding the entries is probably the problem, and 1,460 are the lead under which step 3 changes nothing. Neither is acted on.
 
@@ -38,7 +33,7 @@ The 1,460 are 765 where C\* is 1 ahead of C, 356 where the two are level, and 33
 | All results | 245,157 | 245,157 | 0 | 0 |
 | The first line of step 1 applied | 162,591 | 162,591 | 0 | 0 |
 
-The words of the first row of step 2 were edited, and not when it applies. No line of step 3 was edited.
+The heading of step 2 in the output below speaks of an edit made in the round before this one.
 
 | Step 1: A is solid on | Ways for an arm to be clearly better |
 |---|---|
@@ -66,7 +61,7 @@ This is a count of states, not a chance: the 4 controls are meant to be easy, so
 - **The lines.** Each line is tested by itself, so a result with no line and a result with two would both show. In step 3 a result has "exactly one line" when one of the four readings in (b) fits and, where (c) is read, one line of (c) as well. The hold-back line of (b) and the lead in (d) are read on top of these by design, and are not counted.
 - **The ceiling, step 3 (a),** and **the first line of step 1** (A solid on 10 or more ends the reading: 82,566 results) are applied or left out, and both are shown.
 
-It also counts the states of the 4 controls in which A holds fewer than 2, the two sentences of step 0, and the second reading of C\* for 3 to 8 marked tasks, since the full list of them is still a blank.
+It also counts the states of the 4 controls in which A holds fewer than 2, the two sentences of step 0, and the second reading of C\* for 3 to 8 marked tasks, so the row for 5 is the one that holds now: the list has 5 tasks (N1, N2, N3, C1 and C3).
 
 ## What it does not model
 
