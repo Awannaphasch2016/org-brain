@@ -17,7 +17,7 @@ What would surprise me: the plain control leaving a stale result standing in mor
 
 ## Scored by Zoe, 24 Dec 2026, 01:53 ICT, after Ivy unsealed the run
 
-The file above is unchanged; its sha256 begins 5e5f8adc, as logged before the protocol existed.
+The first 14 lines of this file are the prediction as sealed, unchanged: `head -n 14 zoe.md | sha256sum` gives the hash beginning 5e5f8adc00756420 that was logged before the protocol existed. Only the hash was published then, not the text.
 
 | # | What I predicted | What happened |
 |---|---|---|
