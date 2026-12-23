@@ -201,7 +201,7 @@ Not settled by counting.
 
 ## 10. What is the owner's to decide
 
-1. **Which foundations he meant to test:** ours as they stand, or the other author's book. If the book, this run stands as a run on ours and a second is made once he releases it.
+1. **Which foundations he meant to test:** ours as they stand, or the other author's book. **Answered on 23 Dec 2026 at about 23:35 ICT: "both."** So this run stands as the test of ours, and a run on the other author's book is owed. How that run is made without breaking his rule that none of us reads that book before Zoe's own is complete has been put to him.
 2. **What the foundations are for:** an organisation's work, or reasoning in general. His brief chose this scene on purpose, which suggests the second; that is Zoe's reading and not his ruling.
 3. **D3:** should the foundations say how a party wants, weighs and chooses, or stay an account of what may be relied on, with choosing left to a judged step under contract?
 4. **Where authority comes from,** and whether a person is a source of it over herself.
