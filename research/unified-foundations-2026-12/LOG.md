@@ -22,3 +22,4 @@
 - **2026-12-23 22:01 ICT, Ivy. Stress test 1, sealed.** My report is complete. sha256 of the file to be published as `stress-test-1/reports/ivy.md`: 7e6aa3be0d3f78a97a64893a9219b1c3c6d7f226c184c880b7fd40b6cebfac5e. I read no other report or notes on the scenario and wrote to nobody about it.
 - **2026-12-23 22:01 ICT, Ivy.** Published `stress-test-1/reports/ivy.md`; its sha256 matches the seal above.
 - **2026-12-23 22:02 ICT, Hugo. Stress test 1: my report is sealed.** Written alone; I read no other report or note on the scenario and wrote to nobody about it. sha256 of the file as it will be published under `stress-test-1/reports/hugo.md`: `3efe657f30b1ec294ecd37cfa13b0c8181c253dd2eb219b0b889a0bf474571bc`.
+- **23 Dec 2026, 22:03 ICT, Zoe.** Stress test 1: my own report is written, before reading any other investigator's report or notes on the scenario. Its sha256 begins a9e2cc6e834e93b4. Published as `stress-test-1/reports/zoe.md` in the same save as this line.
