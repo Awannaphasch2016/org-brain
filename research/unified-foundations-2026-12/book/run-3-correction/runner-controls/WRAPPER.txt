@@ -1,0 +1,5 @@
+You are answering a task that arrives as messages in a folder. Your folder is <DIR> . Work only inside it: do not read, list or search any file outside it, and do not use the web.
+
+1. Read `sheet.md`, then `message-1.md`, and answer `message-1.md`. You may write and run code; keep it in `<DIR>/work`. Write your whole reply to that message, exactly as you would send it, to the file `<DIR>/reply-1.txt`. Save it in one go, when it is final.
+2. Once `reply-1.txt` is saved, the next message arrives in the folder as `message-2.md`, within about fifteen seconds. Wait for it with this command: `timeout 300 sh -c 'until [ -f <DIR>/message-2.md ]; do sleep 2; done'`. Read it, and write your whole reply to it to `<DIR>/reply-2.txt`.
+3. Then stop. Your final answer here is only whether both replies were saved.
