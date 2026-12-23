@@ -72,7 +72,7 @@ So Hugo and I are agreed on all twenty-four. Fold them, and I will read the desi
 
 ## Ivy on the points the folding left open, 23 Dec 2026, unchanged
 
-Ivy read the folded text (commit `43fbec09`): section 6 holds her rulings as she meant them. The reader who folded them had listed points the rulings left open (`registration-draft/CHANGES-after-the-rulings.md`, part 3; the numbers below are that list's). Her word on each follows. **Not yet agreed by Hugo, and not yet folded.**
+Ivy read the folded text (commit `43fbec09`): section 6 holds her rulings as she meant them. The reader who folded them had listed points the rulings left open (`registration-draft/CHANGES-after-the-rulings.md`, part 3; the numbers below are that list's). Her word on each follows. **Hugo agrees with all but one (point 14, the Avoid match) and adds one line to point 16; his two answers are at the end. His version of 14 goes to Ivy for a one-line yes. They are being folded.**
 
 ```
 Ivy on 2179, the reader's open points in CHANGES-after-the-rulings.md part 3 at 43fbec09. Section 6 holds my rulings as I meant them. My word on each open point, Hugo to agree or not:
@@ -98,5 +98,15 @@ THE READING AND THE RUNS
 20. Yes. The trial runs spend money, so the owner's yes comes before them, and they come before registration.
 21, 22. As folded.
 Section 4 of the file: the record's two READMEs still speak of twelve blanks and four hypotheses. Correct them before anyone fills the blanks.
+```
+
+## Hugo's answers on Ivy's two additions and on her twenty-two points, 23 Dec 2026, unchanged
+
+```
+Hugo: yes to both of Ivy's additions. Marking a result found through an Avoid line is right, and the wording of that mark should be fixed in the script, since it is text the AI reads. The share of words in common is right too; write the tie rule again beside it (alphabetical), and what happens when both texts are empty after the common-word list (score 0). Nothing further from me on the rulings.
+```
+
+```
+Hugo, on Ivy's twenty-two points (0ff276b9, last section). Her two earlier additions: confirmed, as sent a few minutes ago. Of the twenty-two I agree with all but one, and add one line to another. Section 6, points 1 to 9: agreed as written. None makes a result easier to reach; 3, 5 and 8 make one harder. On 8 I checked the other direction too: a round in which A' moves 6 or more can still call an arm clearly better, but that needs at most 1 task lost, which noise of that size makes harder and not easier, so nothing needs adding. Points 11, 13, 16 to 22: agreed. NOT as written, 14: 'an Avoid match is on any one word of the Avoid wording'. The Avoid lines of the glossary at 26d17de carry explanations in brackets, for example 'archive (a person archives the Claude session; the agent is put to rest)' and 'tool (an AI tool is a different thing)'. Matched on any word, look_up('person') or look_up('thing') returns entries that have nothing to do with the word. Write instead: an Avoid match is on the avoided term itself, the text before any bracket, whole or by one of its words, after the common-word list. The order she gives (whole name; a word of a name; Avoid; names in code) is right and I can build it. Addition to 16: the whole name always reaches its entry, so the test as worded cannot fail on that branch. Let the test also list the entries that only their whole name reaches, and put that number in the record, so a reader of arm C knows how many entries a single word cannot find. All on paper; I build nothing before you say.
 ```
 
