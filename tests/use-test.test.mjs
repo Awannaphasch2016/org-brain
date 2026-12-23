@@ -133,6 +133,10 @@ test("use test, the judge: a one-token answer is read leniently, and every lenie
   lenient("X1", "ANSWER: Yes. No other run counts.");
   lenient("X2", "PASS: yes\nNINES: 8 (lines 14 to 20 and 22)");
   lenient("R5", "DECISION: 4\nEFFECT: 2\nCONTROL: 0\nFOR: P, not G");
+  for (const reply of ["C. It is not B", "C. B is wrong", "C. Not B, because line 139 says so", "C, never B"]) lenient("X4", `ANSWER: ${reply}`);
+  lenient("X1", "ANSWER: yes. Not no.");
+  lenient("R5", "DECISION: four (4)\nEFFECT: 2\nCONTROL: none (0)\nFOR: P");
+  lenient("R5", "DECISION: 4. 2 approvals, 1 refusal, 1 check\nEFFECT: 2\nCONTROL: 0\nFOR: P");
   // A hedge passes: the answer given is C. The check of 24 does not count this as a disagreement.
   lenient("X4", "ANSWER: Could be C");
   // The strict form is no form fault.
@@ -164,6 +168,11 @@ test("use test, the judge: the lenient reading never turns a wrong answer right"
   wrong("X2", "PASS: yes\nNINES: 2 or 3");
   wrong("R5", "DECISION: 4\nEFFECT: 2\nCONTROL: 0\nFOR: G, not P");
   wrong("X4", "| ANSWER | C |\n| ANSWER | B |");
+  // Ivy's third look: a second answer does not hide in brackets, and "no" before a second answer cannot be read.
+  for (const reply of ["C (or B)", "C (or maybe B)", "C (B is also defensible)", "C (final answer: B)", "C, no B", "C. B.", "C. Final: B", "C! B", "C? Actually it's B", "C—B", "C; B", "C... or B", "C.B"]) wrong("X4", `ANSWER: ${reply}`);
+  wrong("X1", "ANSWER: yes (or no)");
+  wrong("X1", "ANSWER: no, yes");
+  wrong("X2", "PASS: yes\nNINES: 8 (or 9)");
   // The wrong answer with a reason stays wrong.
   wrong("X4", "ANSWER: B (agentctl runs)");
   wrong("X4", "| ANSWER | B |");

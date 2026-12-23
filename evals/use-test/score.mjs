@@ -75,6 +75,10 @@ export function tokenKind(expected) {
   return null;
 }
 
+// A word of choice inside brackets means the brackets name a second answer
+// ("C (or B)", "C (final answer: B)"); without one they only explain
+// ("8 (lines 14 to 20 and 22)") and are not read.
+const CHOICE = /\b(?:or|maybe|perhaps|also|rather|actually|final)\b/i;
 const TOKEN = {
   letter: /(?<![A-Za-z0-9'’])([A-Z])(?![A-Za-z0-9'’])/g,
   yesno: /\b(yes|no)\b/gi,
@@ -84,7 +88,8 @@ const TOKEN = {
 /**
  * Every answer of a kind that a value names, each once, as it would be
  * compared; null when the value cannot be read leniently at all.
- *   - What stands in brackets is not read.
+ *   - What stands in brackets is not read, unless a word of choice stands
+ *     in them ("C (or B)" names two).
  *   - Up to the first full stop every answer named counts, except one that follows
  *     "not" ("C, not A" names C). After the full stop an answer counts only
  *     when it stands alone, before a punctuation mark or the end ("C. A look
@@ -93,7 +98,7 @@ const TOKEN = {
  *     on a number ("-8", "8.5"), refuse the reading.
  */
 function candidates(raw, kind) {
-  const text = String(raw).replace(/[`*"“”‘’]/g, "").replace(/^\s*[(\[]\s*([A-Za-z0-9]+)\s*[)\]]/, "$1 ").replace(/\([^()]*\)|\[[^\][]*\]/g, " ").replace(/^\W*(?:option\s+)/i, "").trim();
+  const text = String(raw).replace(/[`*"“”‘’]/g, "").replace(/^\s*[(\[]\s*([A-Za-z0-9]+)\s*[)\]]/, "$1 ").replace(/\(([^()]*)\)|\[([^\][]*)\]/g, (whole, round, square) => (CHOICE.test(round ?? square) ? ` ; ${round ?? square} ; ` : " ")).replace(/^\W*(?:option\s+)/i, "").trim();
   if (kind === "number" && /[-−+]\s*\d|\d[.,]\d/.test(text)) return null;
   const stop = /\.(?:\s|$)/.exec(text);
   const head = stop ? text.slice(0, stop.index) : text;
@@ -106,7 +111,9 @@ function candidates(raw, kind) {
   if (first) found.push(first[1].toLowerCase());
   let seenFirst = Boolean(first);
   for (const match of head.matchAll(TOKEN[kind])) {
-    const negated = afterNot(head, match.index) || (kind !== "yesno" && /\bno\s+$/i.test(head.slice(0, match.index)));
+    const negated = afterNot(head, match.index);
+    // "C, no B" can mean "no, B" or "not B": it cannot be read.
+    if (kind !== "yesno" && /\bno\s+$/i.test(head.slice(0, match.index))) return null;
     if (!seenFirst) {
       if (negated) return null;
       seenFirst = true;
