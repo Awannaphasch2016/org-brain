@@ -1,6 +1,6 @@
 # Registration of the test of use: a draft, not recorded
 
-`record.json` is the draft of the registration record for the first round of the test of use. It is written from `../DESIGN.md`, with the rulings of Ivy and Hugo folded in, with their answers to the points that folding left open, and with step 3 of the decision rule as Ivy rewrote it. **It is not recorded, and nothing has run.** The owner has not yet said the test may run.
+`record.json` is the draft of the registration record for the first round of the test of use. It is written from `../DESIGN.md`, with the rulings of Ivy and Hugo folded in, with their answers to the points that folding left open, with step 3 of the decision rule as Ivy rewrote it, and with her new wording of "no gain" and "unclear". **It is not recorded, and nothing has run.** The owner has not yet said the test may run.
 
 **The order, as ruled:**
 
@@ -13,23 +13,24 @@ The command only adds: a record cannot be corrected once it is written. That is 
 
 **What is still missing:**
 
-- **19 blanks** must be filled before it is recorded. Each is marked "TO BE FIXED BEFORE RECORDING" in the record and listed in `CHANGES-3.md`, part 7. Some stand in more than one place.
+- **19 blanks** must be filled before it is recorded. Each is marked "TO BE FIXED BEFORE RECORDING" in the record and listed in `CHANGES-3.md`, part 7; they are unchanged. Some stand in more than one place.
 - **6 hypotheses** must be recorded first: H1, H2, H3, and H0 once for each of the arms B, C and C\*.
-- **Nothing awaits a yes between Hugo and Ivy.** Ivy accepted the fourth line that Hugo added to step 3, part (c), "C clearly better than C\*: step 3 changes nothing; write it down as a lead about the handed-over text." It is folded in.
-- **Points still open** are in `CHANGES-3.md`, part 5. The first is the one to look at before recording: it makes a "no gain" hard to reach.
+- **Ivy has accepted Hugo's sentence, with a consequence that is not folded yet:** an arm that A beats by the turned-round line has done harm on the vocabulary tasks themselves; it refutes its hypothesis (H1, H2 or H3) and, like a refuted H0, is not loaded by default, whatever any other line says. **Also not folded yet:** the answers to the cases that the worked table in `CHANGES-4.md` found uncovered or covered twice (a net of 2 to 4; a net of 5 or more with 2 or more lost; a net of minus 5 or worse, which now reads both "no gain" and "A clearly better"). The record is not to be written until those are in. It is Hugo's, in the definitions of section 6: "A net of minus 5 or worse with at most 1 won is reported as "A clearly better", by the same line turned round." It is folded in. If she says no, it comes out of `../DESIGN.md` and of the record.
+- **Points still open** are in `CHANGES-4.md`, parts 3 and 5. Two to look at before recording: a net of 2 to 4 has no word of its own any more, and Hugo's sentence on "no effect" says more than the arithmetic gives.
 - **The dry run must be run again on this version** (see the end of this page).
 
 **Section 6 of the design, the decision rule, is in the record word for word,** by a script's comparison.
 
 **The other files:**
 
-- `CHANGES-3.md`: the last round: step 3 before and after, every combination of results with the line that applies, and Ivy's other points.
+- `CHANGES-4.md`: the last round: "no gain" and "unclear" before and after, the new definitions tried on cases, and the open points.
+- `CHANGES-3.md`: the third round: step 3 before and after, every combination of results with the line that applies, and Ivy's other points.
 - `CHANGES-2.md`: the second round, point by point, with every changed sentence of section 6 in that round.
 - `CHANGES-after-the-rulings.md`: the same for the first round. Its counts are those of that round.
 - `NOTES.md`: the 34 places where two people could have registered the first design differently, kept as history.
 
 Keep this folder from any AI that does the tasks, writes entries for arm D or has yet to mark.
 
-The command's dry run accepts this record (run by Zoe with her own account key on 23 Dec 2026; nothing written). **That was the version before this one. The record has changed since, so the dry run must be run again on this version; Zoe runs it.**
+**The dry run.** The command's dry run accepted the version before this one (run by Zoe with her own account key on 23 Dec 2026, after the rewrite of step 3; 30 statements, nothing written). **The record has changed since, so the dry run has to be run again on this version. Zoe runs it.**
 
-The command's dry run accepts this version of the record (run by Zoe with her own account key on 23 Dec 2026, after the rewrite of step 3; 30 statements, nothing written).
+The command's dry run accepts this version of the record (run by Zoe with her own account key on 23 Dec 2026; 30 statements, nothing written).
