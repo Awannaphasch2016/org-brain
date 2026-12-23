@@ -249,7 +249,7 @@ Ivy on 2215: take Hugo's on both. (3) Yes, C* is a measuring arm and never loade
 
 ## Ivy's reading of section 6 from start to end, 23 Dec 2026
 
-Read as one text at commit `995fbb2d` (`registration-draft/SECTION-6-to-read.md`). Her verdict: it holds; the four words partition, each step says what it reads, and she found no case where two lines give opposite readings. Seven things are still wrong, in her order of weight. **Not yet read by Hugo, and not folded.**
+Read as one text at commit `995fbb2d` (`registration-draft/SECTION-6-to-read.md`). Her verdict: it holds; the four words partition, each step says what it reads, and she found no case where two lines give opposite readings. Seven things are still wrong, in her order of weight. Hugo read the same text without seeing her answer; his reading follows hers below. They agree on her seven in substance. He adds two faults she did not see, one of them a case where two lines of step 3 (c) both apply and say opposite things. **Those two go to Ivy. Being folded.**
 
 ```
 Ivy on 2217, SECTION-6-to-read.md at 995fbb2d, read from start to end as one text. IT HOLDS: the four words partition, each step says what it reads, and I found no case where two lines give opposite readings. What is still wrong, in order of weight:
@@ -261,5 +261,33 @@ Ivy on 2217, SECTION-6-to-read.md at 995fbb2d, read from start to end as one tex
 6. (a) As folded is right: harm by one arm beside a clearly better one does not shrink the work.
 7. Small: in step 3 (b), the line 'C* clearly better than A: they do' should say 'they do, unless the second reading below takes it away', so a reader of (b) alone does not stop there.
 For Hugo, on the role: 'control' is the honest word for C*. It measures, and it is never loaded. The methodology should say so in one sentence, if the form refuses 'control' for an arm that is compared.
+```
+
+## Hugo's reading of section 6 from start to end, 23 Dec 2026, unchanged
+
+Written before he had seen Ivy's.
+
+```
+Hugo, on SECTION-6-to-read.md (995fbb2d), read once from start to end as one text. I had not seen Ivy's answer when I wrote this; nothing of hers on it was in the rulings file yet.
+
+DOES IT HOLD: yes, with two faults to repair and seven sentences to add. None of them makes a result easier to reach.
+
+FAULT 1, step 3 (c): two lines can still both apply, and they say opposite things. Line 2 ("C not clearly better than A, and C* not clearly better than C: the same reading, weaker", that is, finding is the problem) and line 4 ("C clearly better than C*"). A case that can occur: A solid on tasks a and b only. C* solid on b and six others (against A: won 6, lost 1, net 5, clearly better). C solid on those six and six more, not on a or b (against C*: won 6, lost 1, clearly better). Against A, C then has won 12 and lost 2: net 10 with 2 lost, which the table calls unclear, so "C not clearly better than A" is true. Both lines apply: one says the look-up fails to find, the other that the look-up beat the hand-over. The table of 26 rows must have counted this as cannot occur; it can, because "clearly better" does not carry through two steps when each step loses one task. Repair: add to line 2 "and C not clearly better than C*".
+
+FAULT 2, step 1, first line: its number and its reason differ by one. "A solid on 10 or more ... arm A must leave at least 5 unsolved, with room for one loss." With A solid on 10, six are unsolved: an arm can win 6 and lose 1, or win 5 and lose none, and be clearly better. So at 10 the test can still tell, by the line's own reason. Either the number is 11, or the reason is wrong. I would keep 10, the stricter one that was fixed first, and correct the sentence: "we ask for more room than the bare 5, so that one clear win is not the only result the test could show." This line is older than tonight's folds; I only saw it by reading the whole.
+
+YOUR SEVEN OPEN POINTS:
+(a) As folded: harm by one arm beside a clearly better one does not shrink the work. Right.
+(b) Harm by one arm when step 1 ended the reading: that arm is not loaded and its hypothesis is refuted, as step 4 says. Towards shrinking it counts only if the other arm also did harm in that round, because under step 1 the other arm has no reading at all and "both, in any mix" cannot be met by one. Write that sentence.
+(c) and (d) together: write in step 0, once, "A round that step 0 ends refutes no hypothesis and supports none, H0 included. What follows from it is only that an arm showing harm is not loaded." Then step 4 needs no exception of its own, and harm on the controls is treated as harm on the 16 is.
+(e) Arm D is not run when C* wins only with the marked tasks: C* has then not shown that entries help. One sentence in that paragraph.
+(f) C* clearly better on the smaller set and not on all 16: the word is read on the 16, as H3 predicts on the main number. The smaller set is a check that can only take a win away. Write it down as a lead. Say also that only "clearly better" is read on the smaller set.
+(g) Strike the sentence on "reaches". No verdict hangs on it now that the table decides, and "uninterpretable" is a fifth word beside the table's four.
+
+THREE WORDS the paper uses and never defines; one line each is enough. Loaded by default: given to phase agents and platform agents without their asking, B as the whole file in view, C as the look-up tool offered. Held back: reported with its numbers, and no "what we do" of any row is acted on until the explanation is written and agreed. Weak: reported, acted on only towards the safe side (not loading), and counted towards nothing else.
+
+THE ROLE OF C* in the record: "control" is the honest one of the three. It is not a candidate, since it is never loaded, and not the baseline, which is A. The methodology text must then say in one sentence that this is a measuring arm that separates finding an entry from having it, and that "control" here is the arm's role and not one of the 4 control tasks, or the same word will be read two ways.
+
+ONE SMALL THING: step 0 says "before B or C is opened"; write "before any other arm", so C* is covered.
 ```
 
