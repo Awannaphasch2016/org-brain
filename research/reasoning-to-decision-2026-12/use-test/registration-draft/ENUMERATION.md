@@ -2,7 +2,47 @@
 
 Keep this file from any AI that does the tasks, writes entries for arm D or has yet to mark. It holds no expected answer.
 
-**In short.** After the edits, every result gets exactly one line in step 3 and exactly one row for each arm in step 2. Hugo's fault in step 3 (c) is real in the words of (c): 10 of the 245,157 results get two of its lines. But in all 10, C is solid on 12 tasks or more, and there the ceiling in (a) already says that (c) is not read. So with the whole step applied, no result had two lines before the edit either.
+**In short.** The second line of step 3 (c) is now two lines. Every one of the 245,157 results still gets exactly one line in step 3, and exactly one row for each arm in step 2. None gets no line, and none gets two. Of the 8,814 results that reached the old line, 7,354 now read "the same reading, weaker" and 1,460 change nothing and are written down as a lead.
+
+These are the results on the text folded in `CHANGES-9.md`. They replace the results of the version before it.
+
+## The results
+
+| Step 3 | Results | Exactly one line | No line | Two or more |
+|---|---|---|---|---|
+| All results, the ceiling in (a) applied, as the text says | 245,157 | 245,157 | 0 | 0 |
+| All results, the ceiling left out | 245,157 | 245,157 | 0 | 0 |
+| The ceiling and the first line of step 1 applied | 162,591 | 162,591 | 0 | 0 |
+
+| Where the results of the old second line of (c) went | The old line | Net of 2 or more: the same reading, weaker | Net of less than 2: nothing changes, a lead |
+|---|---|---|---|
+| The ceiling applied | 8,814 | **7,354** | **1,460** |
+| The ceiling left out | 10,018 | 7,742 | 2,276 |
+| The ceiling and step 1 applied | 8,792 | 7,332 | 1,460 |
+
+For every result that reached the old line, the script tests that exactly one of the two new lines fits.
+
+The 1,460 are 765 where C\* is 1 ahead of C, 356 where the two are level, and 339 where C is ahead. The 339 are the results that the last version of this file named as the trouble. None of them now reads that finding the entries is the problem.
+
+**The two answers differ on the 765.** Hugo's line, a net of 1 or more, would have read them as "the same reading, weaker". Ivy's line, a net of 2 or more, is the one folded.
+
+| Step 2, for each arm | Results | Exactly one row | No row | Two or more |
+|---|---|---|---|---|
+| All results | 245,157 | 245,157 | 0 | 0 |
+| The first line of step 1 applied | 162,591 | 162,591 | 0 | 0 |
+
+Step 2 is unchanged: from the heading "STEP 2" to the end, the output is the same as before, character for character.
+
+| Step 1: A is solid on | Ways for an arm to be clearly better |
+|---|---|
+| 9 | 5 (won 5 lost 0, won 6 lost 0, won 6 lost 1, won 7 lost 0, won 7 lost 1) |
+| 10 | 3 (won 5 lost 0, won 6 lost 0, won 6 lost 1) |
+| 11 | 1 (won 5 lost 0) |
+| 12 | 0 |
+
+These are the four counts in Hugo's sentence. The script stops if they are not.
+
+**Two planted faults were found.** With the line for a net of less than 2 taken out, the script reports 1,460 results with no line. With the other line widened to a net of 1 or more, it reports 765 results with two lines.
 
 ## What the script models
 
@@ -10,87 +50,28 @@ Keep this file from any AI that does the tasks, writes entries for arm D or has 
 - **The words.** For every pair of arms a step reads, it counts tasks won and lost and reads the word from the table of section 6. M′, the tasks moved between A and A′, is set to 0, 3, 6 and 16 in turn. It shifts results between *no gain* and *unclear*. The counts of one line, none, or more did not change with it.
 - **The lines.** Each line is tested by itself, so a result with no line and a result with two would both show. In step 3 a result has "exactly one line" when one of the four readings in (b) fits and, where (c) is read, one line of (c) as well. The hold-back line of (b) and the lead in (d) are read on top of these by design, and are not counted.
 - **The ceiling, step 3 (a),** and **the first line of step 1** (A solid on 10 or more ends the reading: 82,566 results) are applied or left out, and both are shown.
-- **Before and after.** Only one line that the script applies was changed in substance: (c), second line. Step 2 was not edited, so its counts are the same before and after.
 
-It also counts, apart from the two steps: the ways an arm can still be clearly better when A is solid on 9 to 12; the two sentences of step 0; and the second reading of C\*, for 3 to 8 marked tasks, since the full list of them is still a blank.
+It also counts the two sentences of step 0, and the second reading of C\* for 3 to 8 marked tasks, since the full list of them is still a blank.
 
 ## What it does not model
 
-- **How likely a result is.** It counts ways, not chances. "10 of 245,157" is not a probability.
+- **How likely a result is.** It counts ways, not chances. "1,460 of 245,157" is not a probability.
 - **All four arms at once.** B is not in the count for step 3. B can only add the hold-back line there.
 - **The second line of step 1** ("no arm is solid on more than 3") needs all four arms, so no result is left out for it.
 - **The effect of the second reading on step 3.** Where it takes a win away, (c) is not read. The script counts how often that can happen, and does not run step 3 on it.
 - **"Anything else" in step 2** is by the paper's own words what is left over. So a result with no row cannot occur in step 2, by construction. What the script tests there is that no arm gets two rows.
-- **The rest:** harm on the controls, step 5, rounds one after the other, and whether another reader would read a line as I did. I wrote each condition by hand from the text. The script checks that the lines it applies stand in `DESIGN.md` word for word (18 of 18), not that I understood them.
-
-## The results
-
-| Step 3 | Results | Exactly one line | No line | Two or more |
-|---|---|---|---|---|
-| Before, the ceiling left out | 245,157 | 245,147 | 0 | **10** |
-| Before, the ceiling applied, as the text says | 245,157 | 245,157 | 0 | 0 |
-| Before, the ceiling and step 1 applied | 162,591 | 162,591 | 0 | 0 |
-| After, the ceiling left out | 245,157 | 245,157 | 0 | 0 |
-| After, the ceiling applied, as the text says | 245,157 | 245,157 | 0 | 0 |
-| After, the ceiling and step 1 applied | 162,591 | 162,591 | 0 | 0 |
-
-| Step 2, for each arm | Results | Exactly one row | No row | Two or more |
-|---|---|---|---|---|
-| All results | 245,157 | 245,157 | 0 | 0 |
-| Step 1 applied | 162,591 | 162,591 | 0 | 0 |
-
-**Three of the 10 results with two lines,** before the edit and with the ceiling left out. In each, C is clearly better than C\* (won 6, lost 1), so lines 2 and 4 of (c) both fit:
-
-1. 6 tasks solid in C only, 6 in C and C\*, 1 in A only, 1 in A and C\*, 2 in all three. Solid: A 4, C 14, C\* 9.
-2. 6 in C only, 7 in C and C\*, 1 in A only, 1 in A and C\*, 1 in all three. Solid: A 3, C 14, C\* 9.
-3. 6 in C only, 8 in C and C\*, 1 in A only, 1 in A and C\*. Solid: A 2, C 14, C\* 9.
-
-Hugo's own case is among the 10: A solid on 2, C\* on 7, C on 12. No result had no line, so there is no example of that kind.
-
-**Why the ceiling always catches it.** C\* is at least 5 above A, and C at least 5 above C\*, so C is at least 10 above A. If C is solid on 11 or fewer, A is solid on 1 at most. C can then lose 1 at most, and is clearly better than A, so line 2 does not fit. This is what `CHANGES-6.md` said: its row 10 ("cannot occur") is for C under 12, and its row 21 lists the same words for 12 or more as possible. The script agrees with both rows.
-
-**The edit is still worth keeping.** With it, the lines of (c) exclude each other by their own words, without help from (a).
-
-**The script can find a hole.** With the third line of (c) taken out on purpose, it reports 3,846 results with no line.
-
-## What else the counts show
-
-None of these is a hole or an overlap in step 2 or 3. All are listed in `CHANGES-8.md`, part 5.
-
-- **The second line of (c) can fit although C is solid on more tasks than C\*:** 339 of its 8,792 results. For example A 2, C 11, C\* 7. The line then says that finding the entries is the problem, "weaker".
-- **Step 1, first line.** With A solid on 10, an arm can still be clearly better in 3 ways (won 5 lost 0, won 6 lost 0, won 6 lost 1); with 11, in 1 way; with 12, in none.
-- **Step 0.** Of 153 ways in which A′ can differ from A, 104 fit both the sentence that ends the round and the sentence after which "the round then goes on". The opening of section 6 settles it: in steps 0 to 2 the first line that applies decides.
+- **The rest:** harm on the controls, clearing an arm, step 5, rounds one after the other, and whether another reader would read a line in the same way. The conditions were written by hand from the text. The script checks that the lines it applies stand in `DESIGN.md` word for word (20 of 20), not that they were understood.
 
 ## The full output
 
-The command: `python3 enumerate_steps.py DESIGN.md`, with the new paper.
+The command: `python3 enumerate_steps.py DESIGN.md`, with the new paper. "Before" is the text as it stood with one second line in (c).
 
 ```
-Lines applied here that stand word for word in the file given: 18 of 18
+Lines applied here that stand word for word in the file given: 20 of 20
 
 Ways to split 16 tasks among 8 patterns: 245,157. With A solid on 10 or more: 82,566
 
-STEP 3, BEFORE the edit of (c) line 2
-  M'=0, all results, ceiling (a) left out: results 245,157; exactly one line 245,147; no line 0; two or more 10
-    example, many: 6 solid in C only; 6 solid in C and C* only; 1 solid in A only; 1 solid in A and C* only; 2 solid in all three. Solid: A 4, C 14, C* 9. C against A: won 12, lost 2. C* against A: won 6, lost 1. C against C*: won 6, lost 1. Lines: ['(b) clearly better', '(c) line 2', '(c) line 4']
-    example, many: 6 solid in C only; 7 solid in C and C* only; 1 solid in A only; 1 solid in A and C* only; 1 solid in all three. Solid: A 3, C 14, C* 9. C against A: won 13, lost 2. C* against A: won 7, lost 1. C against C*: won 6, lost 1. Lines: ['(b) clearly better', '(c) line 2', '(c) line 4']
-    example, many: 6 solid in C only; 8 solid in C and C* only; 1 solid in A only; 1 solid in A and C* only. Solid: A 2, C 14, C* 9. C against A: won 14, lost 2. C* against A: won 8, lost 1. C against C*: won 6, lost 1. Lines: ['(b) clearly better', '(c) line 2', '(c) line 4']
-    (c) is read in 23,777. Results per line: (b) harm 23,777; (b) clearly better 23,777; (b) no gain 40,339; (b) unclear 157,264; (c) line 1 7,045; (c) line 2 10,028; (c) line 3 6,363; (c) line 4 351
-    M'=3: the same counts of one, none and two or more; (b) no gain 40,339, (b) unclear 157,264
-    M'=6: the same counts of one, none and two or more; (b) no gain 52,637, (b) unclear 144,966
-    M'=16: the same counts of one, none and two or more; (b) no gain 114,357, (b) unclear 83,246
-  M'=0, all results, ceiling (a) applied: results 245,157; exactly one line 245,157; no line 0; two or more 0
-    (c) is read in 19,718. Results per line: (b) harm 23,777; (b) clearly better 23,777; (b) no gain 40,339; (b) unclear 157,264; (c) line 1 7,045; (c) line 2 8,814; (c) line 3 3,846; (c) line 4 13
-    M'=3: the same counts of one, none and two or more; (b) no gain 40,339, (b) unclear 157,264
-    M'=6: the same counts of one, none and two or more; (b) no gain 52,637, (b) unclear 144,966
-    M'=16: the same counts of one, none and two or more; (b) no gain 114,357, (b) unclear 83,246
-  M'=0, ceiling (a) and step 1's first line applied: results 162,591; exactly one line 162,591; no line 0; two or more 0
-    (c) is read in 19,377. Results per line: (b) harm 4,583; (b) clearly better 23,356; (b) no gain 24,404; (b) unclear 110,248; (c) line 1 6,726; (c) line 2 8,792; (c) line 3 3,846; (c) line 4 13
-    M'=3: the same counts of one, none and two or more; (b) no gain 24,404, (b) unclear 110,248
-    M'=6: the same counts of one, none and two or more; (b) no gain 31,455, (b) unclear 103,197
-    M'=16: the same counts of one, none and two or more; (b) no gain 71,223, (b) unclear 63,429
-
-STEP 3, AFTER the edit of (c) line 2
+STEP 3, BEFORE (c) line 2 was split
   M'=0, all results, ceiling (a) left out: results 245,157; exactly one line 245,157; no line 0; two or more 0
     (c) is read in 23,777. Results per line: (b) harm 23,777; (b) clearly better 23,777; (b) no gain 40,339; (b) unclear 157,264; (c) line 1 7,045; (c) line 2 10,018; (c) line 3 6,363; (c) line 4 351
     M'=3: the same counts of one, none and two or more; (b) no gain 40,339, (b) unclear 157,264
@@ -107,18 +88,41 @@ STEP 3, AFTER the edit of (c) line 2
     M'=6: the same counts of one, none and two or more; (b) no gain 31,455, (b) unclear 103,197
     M'=16: the same counts of one, none and two or more; (b) no gain 71,223, (b) unclear 63,429
 
-Hugo's kind of result (C* clearly better than A, C clearly better than C*, C not clearly better than A): 10; fewest tasks C is solid on among them: 12; with C under 12: 0
-  Hugo's own case: 2 solid in none; 6 solid in C only; 6 solid in C and C* only; 1 solid in A only; 1 solid in A and C* only. Solid: A 2, C 12, C* 7. C against A: won 12, lost 2. C* against A: won 6, lost 1. C against C*: won 6, lost 1 
+STEP 3, AFTER (c) line 2 was split
+  M'=0, all results, ceiling (a) left out: results 245,157; exactly one line 245,157; no line 0; two or more 0
+    (c) is read in 23,777. Results per line: (b) harm 23,777; (b) clearly better 23,777; (b) no gain 40,339; (b) unclear 157,264; (c) line 1 7,045; (c) line 2, net 2 or more 7,742; (c) line 2, net less than 2 2,276; (c) line 3 6,363; (c) line 4 351
+    M'=3: the same counts of one, none and two or more; (b) no gain 40,339, (b) unclear 157,264
+    M'=6: the same counts of one, none and two or more; (b) no gain 52,637, (b) unclear 144,966
+    M'=16: the same counts of one, none and two or more; (b) no gain 114,357, (b) unclear 83,246
+  M'=0, all results, ceiling (a) applied: results 245,157; exactly one line 245,157; no line 0; two or more 0
+    (c) is read in 19,718. Results per line: (b) harm 23,777; (b) clearly better 23,777; (b) no gain 40,339; (b) unclear 157,264; (c) line 1 7,045; (c) line 2, net 2 or more 7,354; (c) line 2, net less than 2 1,460; (c) line 3 3,846; (c) line 4 13
+    M'=3: the same counts of one, none and two or more; (b) no gain 40,339, (b) unclear 157,264
+    M'=6: the same counts of one, none and two or more; (b) no gain 52,637, (b) unclear 144,966
+    M'=16: the same counts of one, none and two or more; (b) no gain 114,357, (b) unclear 83,246
+  M'=0, ceiling (a) and step 1's first line applied: results 162,591; exactly one line 162,591; no line 0; two or more 0
+    (c) is read in 19,377. Results per line: (b) harm 4,583; (b) clearly better 23,356; (b) no gain 24,404; (b) unclear 110,248; (c) line 1 6,726; (c) line 2, net 2 or more 7,332; (c) line 2, net less than 2 1,460; (c) line 3 3,846; (c) line 4 13
+    M'=3: the same counts of one, none and two or more; (b) no gain 24,404, (b) unclear 110,248
+    M'=6: the same counts of one, none and two or more; (b) no gain 31,455, (b) unclear 103,197
+    M'=16: the same counts of one, none and two or more; (b) no gain 71,223, (b) unclear 63,429
 
-Not a hole or an overlap: (c) line 2 after the edit, ceiling and step 1 applied: 8,792 results; in 339 of them C is solid on MORE tasks than C*
-    example: 3 solid in C* only; 8 solid in C only; 3 solid in C and C* only; 1 solid in A only; 1 solid in A and C* only. Solid: A 2, C 11, C* 7. C against A: won 11, lost 2. C* against A: won 6, lost 1. C against C*: won 8, lost 4
-    example: 3 solid in C* only; 9 solid in C only; 2 solid in C and C* only; 2 solid in A and C* only. Solid: A 2, C 11, C* 7. C against A: won 11, lost 2. C* against A: won 5, lost 0. C against C*: won 9, lost 5
+WHERE THE RESULTS OF THE OLD LINE 2 WENT (M'=0; M' does not enter these lines)
+  all results, ceiling (a) left out: old line 10,018; net 2 or more 7,742; net less than 2 2,276 (of these C* ahead by 1: 1,003, level: 526, C ahead: 747); C ahead among net 2 or more: 0
+  all results, ceiling (a) applied: old line 8,814; net 2 or more 7,354; net less than 2 1,460 (of these C* ahead by 1: 765, level: 356, C ahead: 339); C ahead among net 2 or more: 0
+  ceiling (a) and step 1's first line applied: old line 8,792; net 2 or more 7,332; net less than 2 1,460 (of these C* ahead by 1: 765, level: 356, C ahead: 339); C ahead among net 2 or more: 0
+    example, net 2 or more: 1 solid in none; 9 solid in C* only; 4 solid in C only; 1 solid in A and C* only; 1 solid in all three. Solid: A 2, C 5, C* 11. C against A: won 4, lost 1. C* against A: won 9, lost 0. C against C*: won 4, lost 10
+    example, net less than 2: 2 solid in none; 1 solid in C* only; 3 solid in C only; 7 solid in C and C* only; 1 solid in A only; 1 solid in A and C* only; 1 solid in all three. Solid: A 3, C 11, C* 10. C against A: won 10, lost 2. C* against A: won 8, lost 1. C against C*: won 3, lost 2
 
-PLANTED FAULT: (c) line 3 taken out, ceiling and step 1 applied, M'=0. The script must report results with no line.
-  planted: results 162,591; exactly one line 158,745; no line 3,846; two or more 0
-    example, none: 4 solid in C* only; 6 solid in C and C* only; 1 solid in A and C* only; 1 solid in A and C only; 4 solid in all three. Solid: A 6, C 11, C* 15. C against A: won 6, lost 1. C* against A: won 10, lost 1. C against C*: won 1, lost 5. Lines: ['(b) clearly better']
-    example, none: 4 solid in C* only; 6 solid in C and C* only; 1 solid in A only; 5 solid in all three. Solid: A 6, C 11, C* 15. C against A: won 6, lost 1. C* against A: won 10, lost 1. C against C*: won 0, lost 4. Lines: ['(b) clearly better']
-    example, none: 4 solid in C* only; 7 solid in C and C* only; 1 solid in A and C* only; 1 solid in A and C only; 3 solid in all three. Solid: A 5, C 11, C* 15. C against A: won 7, lost 1. C* against A: won 11, lost 1. C against C*: won 1, lost 5. Lines: ['(b) clearly better']
+PLANTED FAULTS, ceiling and step 1 applied, M'=0
+  1. The line for a net of less than 2 taken out. The script must report results with no line.
+  planted: results 162,591; exactly one line 161,131; no line 1,460; two or more 0
+    example, none: 3 solid in C only; 6 solid in C and C* only; 5 solid in A and C* only; 1 solid in A and C only; 1 solid in all three. Solid: A 7, C 11, C* 12. C against A: won 9, lost 5. C* against A: won 6, lost 1. C against C*: won 4, lost 5. Lines: ['(b) clearly better']
+    example, none: 3 solid in C only; 6 solid in C and C* only; 1 solid in A only; 4 solid in A and C* only; 2 solid in all three. Solid: A 7, C 11, C* 12. C against A: won 9, lost 5. C* against A: won 6, lost 1. C against C*: won 3, lost 4. Lines: ['(b) clearly better']
+    example, none: 3 solid in C only; 7 solid in C and C* only; 5 solid in A and C* only; 1 solid in A and C only. Solid: A 6, C 11, C* 12. C against A: won 10, lost 5. C* against A: won 7, lost 1. C against C*: won 4, lost 5. Lines: ['(b) clearly better']
+  2. The other line widened to a net of 1 or more. The script must report results with two lines.
+  planted: results 162,591; exactly one line 161,826; no line 0; two or more 765
+    example, many: 3 solid in C only; 6 solid in C and C* only; 5 solid in A and C* only; 1 solid in A and C only; 1 solid in all three. Solid: A 7, C 11, C* 12. C against A: won 9, lost 5. C* against A: won 6, lost 1. C against C*: won 4, lost 5. Lines: ['(b) clearly better', '(c) line 2, net 2 or more', '(c) line 2, net less than 2']
+    example, many: 3 solid in C only; 6 solid in C and C* only; 1 solid in A only; 4 solid in A and C* only; 2 solid in all three. Solid: A 7, C 11, C* 12. C against A: won 9, lost 5. C* against A: won 6, lost 1. C against C*: won 3, lost 4. Lines: ['(b) clearly better', '(c) line 2, net 2 or more', '(c) line 2, net less than 2']
+    example, many: 3 solid in C only; 7 solid in C and C* only; 5 solid in A and C* only; 1 solid in A and C only. Solid: A 6, C 11, C* 12. C against A: won 10, lost 5. C* against A: won 7, lost 1. C against C*: won 4, lost 5. Lines: ['(b) clearly better', '(c) line 2, net 2 or more', '(c) line 2, net less than 2']
 
 STEP 2 (no row of it was edited, so before and after are the same)
   M'=0, all results: results 245,157; exactly one line 245,157; no line 0; two or more 0

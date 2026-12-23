@@ -74,14 +74,16 @@ B_LINES = {
     "(b) unclear": ("C* *unclear* against A, as defined above", lambda f: f["s_a"] == UN),
 }
 C_LINE_1 = ("C* clearly better than C: the entries work, and finding them is the problem.", lambda f: f["s_c"] == CB)
-C_LINE_2_BEFORE = ("C not clearly better than A, and C* not clearly better than C: the same reading, weaker.",
-                   lambda f: f["c_a"] != CB and f["s_c"] != CB)
-C_LINE_2_AFTER = ("C not clearly better than A, and C* not clearly better than C, and C not clearly better than C*: the same reading, weaker.",
-                  lambda f: f["c_a"] != CB and f["s_c"] != CB and f["c_s"] != CB)
+LEVEL = "C not clearly better than A, and C* not clearly better than C, and C not clearly better than C*"
+def level(f): return f["c_a"] != CB and f["s_c"] != CB and f["c_s"] != CB
+C_LINE_2_BEFORE = (LEVEL + ": the same reading, weaker.", level)
+C_LINE_2_MORE = (LEVEL + ", and C* against C has a net of 2 or more: the same reading, weaker.", lambda f: level(f) and f["net_s_c"] >= 2)
+C_LINE_2_LESS = (LEVEL + ", and C* against C has a net of less than 2: step 3 changes nothing; write it down as a lead.",
+                 lambda f: level(f) and f["net_s_c"] < 2)
 C_LINE_3 = ("C clearly better than A, and neither C nor C* clearly better than the other", lambda f: f["c_a"] == CB and f["s_c"] != CB and f["c_s"] != CB)
 C_LINE_4 = ("C clearly better than C*: step 3 changes nothing", lambda f: f["c_s"] == CB)
 C_BEFORE = {"(c) line 1": C_LINE_1, "(c) line 2": C_LINE_2_BEFORE, "(c) line 3": C_LINE_3, "(c) line 4": C_LINE_4}
-C_AFTER = {"(c) line 1": C_LINE_1, "(c) line 2": C_LINE_2_AFTER, "(c) line 3": C_LINE_3, "(c) line 4": C_LINE_4}
+C_AFTER = {"(c) line 1": C_LINE_1, "(c) line 2, net 2 or more": C_LINE_2_MORE, "(c) line 2, net less than 2": C_LINE_2_LESS, "(c) line 3": C_LINE_3, "(c) line 4": C_LINE_4}
 
 
 def step3(results, c_lines, ceiling, step1, mp):
@@ -89,7 +91,7 @@ def step3(results, c_lines, ceiling, step1, mp):
     for counts, a, c, s, sa, ca, sc in results:
         if step1 and a >= A_SOLID: continue
         out["results"] += 1
-        f = {"s_a": word(*sa, mp), "c_a": word(*ca, mp), "s_c": word(*sc, mp), "c_s": word(sc[1], sc[0], mp)}
+        f = {"s_a": word(*sa, mp), "c_a": word(*ca, mp), "s_c": word(*sc, mp), "c_s": word(sc[1], sc[0], mp), "net_s_c": sc[0] - sc[1]}
         b = [k for k, (_, test) in B_LINES.items() if test(f)]
         read_c = f["s_a"] == CB and not (ceiling and c >= CEILING)
         cs = [k for k, (_, test) in c_lines.items() if test(f)] if read_c else []
@@ -104,6 +106,8 @@ def step3(results, c_lines, ceiling, step1, mp):
 
 
 # ---- Step 2. Arms in the order A, B, C. ----
+STEP1_QUOTE = "With A solid on 9 there are 5 ways for an arm to be clearly better, on 10 there are 3, on 11 one, on 12 none; the reading stops at 10."
+STEP1_WAYS = {9: 5, 10: 3, 11: 1, 12: 0}
 STEP2_QUOTES = ["An arm that A beats clearly (it reads *A clearly better*)", "B is clearly better than A, C is not", "C is clearly better than A, B is not",
                 "Both are, and neither is clearly better than the other", "Both are, and B is clearly better than C",
                 "Both are, and C is clearly better than B", "Both show no gain", "Anything else",
@@ -148,7 +152,7 @@ def show(label, out, names):
 def main():
     if len(sys.argv) > 1:
         text = open(sys.argv[1], encoding="utf-8").read()
-        quotes = [q for q, _ in list(B_LINES.values()) + list(C_AFTER.values())] + STEP2_QUOTES
+        quotes = [q for q, _ in list(B_LINES.values()) + list(C_AFTER.values())] + STEP2_QUOTES + [STEP1_QUOTE]
         missing = [q for q in quotes if q not in text]
         print(f"Lines applied here that stand word for word in the file given: {len(quotes) - len(missing)} of {len(quotes)}")
         for q in missing: print("    not found:", q)
@@ -162,7 +166,7 @@ def main():
 
     scopes = [("all results, ceiling (a) left out", False, False), ("all results, ceiling (a) applied", True, False),
               ("ceiling (a) and step 1's first line applied", True, True)]
-    for title, lines in (("STEP 3, BEFORE the edit of (c) line 2", C_BEFORE), ("STEP 3, AFTER the edit of (c) line 2", C_AFTER)):
+    for title, lines in (("STEP 3, BEFORE (c) line 2 was split", C_BEFORE), ("STEP 3, AFTER (c) line 2 was split", C_AFTER)):
         print(title)
         for label, ceiling, step1 in scopes:
             for mp in M_PRIMES:
@@ -178,25 +182,31 @@ def main():
                     assert same
         print()
 
-    over = [r for r in r3 if word(*r[4], 0) == CB and word(*r[5], 0) != CB and word(r[6][1], r[6][0], 0) == CB]
-    print(f"Hugo's kind of result (C* clearly better than A, C clearly better than C*, C not clearly better than A): {len(over):,}; "
-          f"fewest tasks C is solid on among them: {min(r[2] for r in over)}; with C under {CEILING}: {sum(r[2] < CEILING for r in over)}")
-    hugo = [0] * 8
-    hugo[PATTERNS.index((1, 0, 0))] = 1; hugo[PATTERNS.index((1, 0, 1))] = 1
-    hugo[PATTERNS.index((0, 1, 1))] = 6; hugo[PATTERNS.index((0, 1, 0))] = 6; hugo[PATTERNS.index((0, 0, 0))] = 2
-    print("  Hugo's own case:", tell(hugo, names3), "\n")
-
-    odd = [r for r in r3 if r[1] < A_SOLID and r[2] < CEILING and word(*r[4], 0) == CB and C_LINE_2_AFTER[1](
-        {"c_a": word(*r[5], 0), "s_c": word(*r[6], 0), "c_s": word(r[6][1], r[6][0], 0)})]
-    more = sorted((r for r in odd if r[2] > r[3]), key=lambda r: r[3] - r[2])
-    print(f"Not a hole or an overlap: (c) line 2 after the edit, ceiling and step 1 applied: {len(odd):,} results; in {len(more):,} of them C is solid on MORE tasks than C*")
-    for r in more[:2]: print("    example:", tell(r[0], names3))
+    print("WHERE THE RESULTS OF THE OLD LINE 2 WENT (M'=0; M' does not enter these lines)")
+    for label, ceiling, step1 in scopes:
+        old, more, less = [], [], []
+        for r in r3:
+            if (step1 and r[1] >= A_SOLID) or word(*r[4], 0) != CB or (ceiling and r[2] >= CEILING): continue
+            f = {"c_a": word(*r[5], 0), "s_c": word(*r[6], 0), "c_s": word(r[6][1], r[6][0], 0), "net_s_c": r[6][0] - r[6][1]}
+            for box, line in ((old, C_LINE_2_BEFORE), (more, C_LINE_2_MORE), (less, C_LINE_2_LESS)):
+                if line[1](f): box.append(r)
+        assert sorted(old) == sorted(more + less)      # exactly one of the two for every result that reached the old line
+        nets = Counter((r[6][0] > r[6][1]) - (r[6][0] < r[6][1]) for r in less)
+        print(f"  {label}: old line {len(old):,}; net 2 or more {len(more):,}; net less than 2 {len(less):,}"
+              f" (of these C* ahead by 1: {nets[1]:,}, level: {nets[0]:,}, C ahead: {nets[-1]:,}); C ahead among net 2 or more: {sum(r[2] > r[3] for r in more)}")
+    for name, box in (("net 2 or more", more), ("net less than 2", less)): print(f"    example, {name}: {tell(box[len(box) // 2][0], names3)}")
     print()
 
-    print("PLANTED FAULT: (c) line 3 taken out, ceiling and step 1 applied, M'=0. The script must report results with no line.")
-    planted = step3(r3, {k: v for k, v in C_AFTER.items() if k != "(c) line 3"}, True, True, 0)
+    print("PLANTED FAULTS, ceiling and step 1 applied, M'=0")
+    print("  1. The line for a net of less than 2 taken out. The script must report results with no line.")
+    planted = step3(r3, {k: v for k, v in C_AFTER.items() if v is not C_LINE_2_LESS}, True, True, 0)
     show("  planted", planted, names3)
-    assert planted["none"]
+    assert planted["none"] and not planted["many"]
+    print("  2. The other line widened to a net of 1 or more. The script must report results with two lines.")
+    wide = (C_LINE_2_MORE[0], lambda f: level(f) and f["net_s_c"] >= 1)
+    planted = step3(r3, {**C_AFTER, "(c) line 2, net 2 or more": wide}, True, True, 0)
+    show("  planted", planted, names3)
+    assert planted["many"] and not planted["none"]
     print()
 
     print("STEP 2 (no row of it was edited, so before and after are the same)")
@@ -212,6 +222,7 @@ def main():
     print("STEP 1, first line: the ways an arm can still be clearly better than A, by the tasks A is solid on")
     for a in (9, 10, 11, 12):
         ways = [(w, l) for w in range(TASKS - a + 1) for l in range(a + 1) if word(w, l, 0) == CB]
+        assert len(ways) == STEP1_WAYS[a]
         print(f"  A solid on {a}, {TASKS - a} not solid: {len(ways)} way(s): " + ("; ".join(f"won {w}, lost {l}" for w, l in ways) or "none"))
     ended = Counter((word(*r[4], 0) == AB) + (word(*r[5], 0) == AB) for r in r2 if r[1] >= A_SOLID)
     print(f"  A solid on 10 or more, arms B and C: no harm in {ended[0]:,}; harm by one arm in {ended[1]:,}; harm by both in {ended[2]:,}")
