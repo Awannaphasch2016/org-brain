@@ -43,6 +43,22 @@ M9 Stage verified. Accept: every check green on the whole repository (today 1,79
 
 Dependencies: M0 -> M1 -> M2 -> M3 -> (M4, M5 in parallel) -> books live in the Org Brain UI -> M9. M6, M7's renames and M8 follow in the database phase.
 
+## Proposed: the milestones restated on the test of use
+
+**A proposal by Zoe, 23 Dec 2026. Not checked by Hugo or Ivy, and not approved.** The owner ruled on 23 Dec 2026 that a test of use replaces the coverage criteria: a milestone is accepted on what the vocabulary does for later work, not on how much it includes. The milestones above still state coverage. This is how each would read under his ruling. The test is `use-test/DESIGN.md` on branch `research/reasoning-to-decision-2026-12`.
+
+| Milestone | Accepted today when | Proposed: accepted when |
+|---|---|---|
+| M1 Form | The owner reads a sample and says the form is right | The same. Ten sample entries exist for him to read |
+| M2 Foundations ruled | Every conflict has a ruling; no entry uses a word defined later | Every conflict that a test task or a check depends on has a ruling, and the first round of the test has been run on today's glossary, so there is a figure to improve on. A conflict nothing depends on may wait |
+| M3 Dictionary | All 57 old entries mapped or dropped; links resolve; one entry per concept; a second platform agent checked each entry | Entries are written first for the words the test's tasks touch and for the words code or a check depends on. The dictionary is accepted when, on a second round of new tasks, entries handed to the AI are clearly better than none by the test's own line. If "no gain" is found twice, the work shrinks as the design says. Kept from before, as bookkeeping and not as the measure: each old entry is mapped or dropped with a reason, and links resolve |
+| M4 Books | Every book links only to existing entries; the owner reads two | A book section is accepted by the five conditions of the design's section 9: it names beforehand an event that happened, beats the short entry on new tasks, gains on reasoned tasks, does no harm, and a person can say it back. One section from each book that has such an event is tried first. The owner still reads two books of his choice |
+| M5 Renames in text | The lint finds no avoided word in documents, prompts and skills | The same |
+| Books live in the Org Brain UI | Shown live for Karant.ai | The same |
+| M9 Stage verified | Every check green on the whole repository; the owner accepts | The test of use has a verdict under its own rule for the dictionary and for at least one book section, every check is green or each finding is listed with a reason, and the owner accepts |
+
+What this changes in the order of work: the test's first round comes before the dictionary is written, not after. What it does not change: M1 first, the owner's acceptance last, and the renames of code and databases in the database phase.
+
 ## Defaults taken (owner may change)
 - Books live in books/ at the top of the Org Brain repository.
 - Infrastructure means what the company and product run on.
