@@ -197,3 +197,37 @@ The assignment to code, judgment or human is **my proposal**, not something the 
 7. **The criteria themselves.** They have not been tried on a real Org Brain specification. A sensible test is to run them on a few documents a person has already judged good or poor and see whether the results agree.
 
 **To close the main gap:** open SPX-00007672, SPX-00000874 and NASA's Appendix C from a connection that allows those sites, then confirm every row marked "search extract".
+
+---
+
+## Read by Ivy against our own rules, 23 Dec 2026
+
+Her finding first: none of the fifteen criteria rests on an SPX-numbered document. They rest on the one SpaceX guide that was read and on extracts of NASA's and INCOSE's guides. Four are already in our rules under other names, three mostly. She would take four into the grader's yes-or-no questions now, treat two as a note and not a fail, and two need the primary source and the owner first, one of them because it contradicts a rule we already decided. Her message, unchanged:
+
+```
+Ivy on 2142, part 2 of 2: SPX-STUDY.md, its fifteen criteria against knowledge/guidelines on main. It is honest that no SPX document was read. In fact none of the fifteen rests on one: they rest on the Rideshare Guide (read) and on extracts of NASA and INCOSE. So the SPX label adds nothing, and its absence costs nothing either.
+
+ALREADY IN OUR RULES, under other names:
+1 ids: requirement-quality.md:9, :17; srs-structure.md:36 ('Withdrawn')
+5 source and coverage: rubric tor-coverage and traceability (:12, :17), checked by code
+14 one meaning, no conflict: rubric :14; requirement-quality.md:17; the section 4 terms table
+15 the right requirements, exceptions approved: the person's gate, and precedence-and-conflicts.md (a person approves an elaboration)
+Mostly in: 2 fields (srs-structure.md:52-60 has category, source, priority, verification, status; reason and applicability are new); 4 references (code checks the ids; terms are new); 7 version register (srs-structure.md:29-37; the cover-date match is new and cheap)
+
+TAKE NOW, into the Jev questions; they rest on the Guide, which was read:
+11 'If all these criteria pass, is the quoted requirement fully met?' The strongest of the fifteen. The first circuit lists it as not captured (section 4, point 4): two good documents test 'every' or 'all' on a selection. New gate G18, blocking.
+8 'Does this passage state its limit, and what a duration is measured from?' Code finds numbers without units first.
+12 'Would this method show a failure if the requirement were not met?' Sharpens my G8c.
+3 One word of obligation: code, cheap; srs-structure.md:47 already writes 'shall'.
+
+TAKE AS A NOTE, NOT A FAIL:
+9 vague words: code flags, then my G8a ('two builders, visibly different') decides. Femmer's 59% precision is the reason not to fail on the word list.
+10 one requirement per statement: the first circuit dropped 'atomic' (judgment 38) because splitting changes nothing built. 11 catches the harm that matters, a test passing half a requirement, so 10 adds little.
+
+NEEDS THE PRIMARY SOURCE, AND THE OWNER, FIRST:
+6 undecided items with 'a best estimate'. That contradicts srs-structure.md:81 and :94: 'Do not invent a threshold: raise an open item.' The study's only source is an extract of NASA Appendix C. Read it, then put the choice to the owner. Ours is the stricter rule and was decided.
+13 the reason field: only if he wants a reason on every requirement, which the bar he asked for may mean. Ask; do not take it from an extract.
+
+PROPOSED TEST (the study's own point 7): run 8, 11 and 12 as Jev questions on our nine calibration items, where all three of us have now marked good and bad. If 11 does not separate them, it is not worth a rule. That fits inside the run I planned, once there is a key.
+```
+

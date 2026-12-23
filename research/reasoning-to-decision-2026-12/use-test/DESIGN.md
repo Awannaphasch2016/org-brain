@@ -10,6 +10,7 @@ A reader who did not write the glossary wrote the twenty task pages and their sc
 
 1. **This design named seven reasoned tasks in its table and also said to draw them at random.** That contradiction came in when Ivy's amendment 6 was folded in. The reader followed the draw (seed 20261223, period 15 to 23 Dec 2026, 308 candidates, fifteen draws for seven tasks; `tasks-2026-12-23/DRAW.md`). So the seven named in section 1 (C2, A2, S3, W1, W2, U1, U2) are not among the tasks. What went with them: no task now expects CANNOT TELL, no letter is read by a second AI reader, and nothing catches an AI that sees two senses everywhere.
 2. **Control C1 is not written.** It needs two rows of the experiments database, which the reader did not read.
+4. **The body below still describes the set that no longer exists.** Section 1's table, section 3's line on U1 and U2, section 4's second reader for W1 and W2, the risk rows of section 7 and the sizes in sections 5 and 8 all speak of the seven named tasks. They are to be restated for the set as it ends: the nine stated tasks, the seven drawn ones, the controls with C1 as it ends, and three chosen tasks (CH1 to CH3, in `tasks-2026-12-23/chosen/`) reported apart from the drawn ones, with the sizes computed again. This waits until Hugo and Ivy have confirmed the expected answers, because a task they do not confirm is repaired or dropped first. Until then this section holds where it and the body differ, and nothing may be registered from the body.
 3. **The glossary under test must be named by commit.** This design counted 64 entries, at commit `86ddcae` of branch `zoe/vocab-m1`. `main` at `26d17de` has 57. The test is about what platform agents and phase agents are given today, so the glossary under test is the one on `main`, and the numbers in section 2 and section 8 are to be measured again at that commit before the arms are written.
 
 ## The design in short
@@ -53,7 +54,7 @@ All four have the same scope: the one model named at registration, the 20 tasks 
 | H1 | The whole glossary makes the AI agent more accurate than none | B beats A by 5 or more tasks, losing at most 1 | B wins at most 1 more task than A |
 | H2 | Entries looked up on demand make it more accurate than none | C beats A by the same line | C wins at most 1 more task than A |
 | H3 | Entries help once they are found | C* beats A by the same line | C* wins at most 1 more task than A |
-| H0 | The vocabulary does no harm where it should not matter | On the 4 controls, B and C each keep what A holds | B or C loses 2 or more of the controls that A holds |
+| H0 | The vocabulary does no harm where it should not matter | On the 4 controls, B, C and C* each keep what A holds | B, C or C* loses 2 or more of the controls that A holds. C* carries the most text, so it is named too |
 
 The new entry form is not tested in this round. Its hypothesis (D beats C by the same line) is recorded only when C* has shown that entries help when found.
 
@@ -216,7 +217,7 @@ Fixed now. The steps are taken in order. Step 1 can end the reading. Steps 3 to 
 
 *Clearly better*: 5 or more net solid tasks, with at most 1 lost. *No gain*: 1 or fewer net, **and** fewer than 6 tasks moved (gained plus lost). *Unclear*: everything else, which includes a small net with 6 or more tasks moved: the vocabulary then plainly changes behaviour, even though the net is small.
 
-**Step 0. How large is the noise?** Read A′ against A first, by the same rule, before B or C is opened. If A′ "wins" or "loses" by 3 or more tasks, the line of 5 is too low for this model's run-to-run noise: the round is reported as unable to tell, and the line is set again before another round. A difference of 2 to 4 between real arms is uninterpretable only if the difference between A′ and A reaches it.
+**Step 0. How large is the noise?** Read A′ against A first, by the same rule, before B or C is opened. If A′ "wins" or "loses" by 3 or more tasks, the line of 5 is too low for this model's run-to-run noise: the round is reported as unable to tell, and the line is set again before another round. A′ is read by tasks moved as well as by net: if 6 or more tasks moved between A and A′, the "unclear" line of 6 is inside the noise too, and it is set again in the same way. A difference of 2 to 4 between real arms is uninterpretable only if the difference between A′ and A reaches it.
 
 **Step 1. Can the test tell?**
 - Arm A is solid on 10 or more of the 16: the verdict is **cannot tell**, not "no gain". An arm is clearly better only with 5 net tasks won, so arm A must leave at least 5 unsolved, with room for one loss. Nothing is proven about harder work. New entries wait until someone brings real tasks that this model fails.
