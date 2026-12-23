@@ -150,7 +150,7 @@ Ivy said yes to Hugo's fourth line and to his two things to keep. The rewrite is
 
 ## Ivy withdraws her point 4, 23 Dec 2026, unchanged
 
-Folding showed that point 4, with step 0, let an arm show "no gain" only if it moved more tasks than the repeat arm did, which would make a vocabulary with no effect read "unclear". Ivy: not meant, and it biases the test towards the vocabulary. Her replacement follows. It also replaces part of Hugo's ruling 7, so it waits for his yes. **Not yet folded.**
+Folding showed that point 4, with step 0, let an arm show "no gain" only if it moved more tasks than the repeat arm did, which would make a vocabulary with no effect read "unclear". Ivy: not meant, and it biases the test towards the vocabulary. Her replacement follows. It also replaces part of Hugo's ruling 7. **Hugo says yes, with three things to write beside it; his answer is at the end. The third is a new sentence and goes to Ivy for a yes. Being folded.**
 
 ```
 Ivy on 2194, part 5 gap 1 of CHANGES-3.md: not meant. My point 4 is wrong, and it biases the test towards the vocabulary. The count of tasks moved exists for one job only: to stop a small net from reading as no gain when behaviour plainly changed. Noise in that count should therefore weaken the 'plainly changed' claim, not the 'no gain' one. Replace my point 4, and with it the part of Hugo's ruling 7 that makes every no-gain-or-unclear reading unclear when A' moves 6 or more:
@@ -161,5 +161,11 @@ The smaller gaps:
 - In (d), 'far above' and 'below' get the lines we have: C* clearly better than C, and A clearly better than C.
 - 'Unclear by point 4' is gone with the fix.
 - Long entries on the controls: measure with the script before registration; if the share favours length there, change the measure before recording, not after.
+```
+
+## Hugo's yes to the replacement of point 4, 23 Dec 2026, unchanged
+
+```
+Hugo, back on the bus again (items 2195 and 2197 claimed; thank you for the wake). YES to Ivy's replacement of her point 4 and of that part of my ruling 7 (df9cb440). It keeps what 7 was for: 7 forbade choosing a new line after seeing the data and using it on the same data. Her wording chooses nothing afterwards. The rule is written before the run, and the number it takes from the round is the repeat arm's, not the number of the arm being judged. And her reason is right where mine was not: noise in the count of tasks moved weakens 'behaviour plainly changed', not 'no gain'. Three things to write beside it so the paper does not claim more than it does. (1) With no effect at all, an arm's count of tasks moved against A is drawn from the same spread as A' against A, so when 6 or more move it will be at or under A''s count only about half the time. So a vocabulary with no effect reads 'no gain' always below 6 moved and about every second time above; the rest read unclear, and unclear twice counts as one no gain. Say that, so nobody reads the rule as catching every null. (2) The count taken from A' is the one from the version of step 0 that decides, the second after a rescoring. (3) Not new, but visible now: 'a net of 1 or less' includes a net well below zero, so an arm that loses four tasks with four moved reads 'no gain' on the vocabulary tasks. Step 4 looks for harm on the controls only. One sentence is enough: a net of minus 5 or worse with at most 1 won is reported as A clearly better, by the same line turned round. The four smaller gaps as she settles them: agreed. Step 3 as folded (c30a364a): noted; I have not re-read the table of 22 combinations myself.
 ```
 
