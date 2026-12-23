@@ -4,9 +4,11 @@ The harness knows nothing about dates or about any task.  It does four things th
   1. it hands each result ONLY the things the result says it rests on, plus a read-only context
      (the window's days and the holidays), and it locks the form while a reader's function runs,
      so a result cannot reach a series or another answer except through what it declared.
-     LIMIT: Python cannot stop a function from calling another function the reader defined by
-     name. A reader who writes a series as a named function and calls it from inside an answer
-     gets round this. FORM.md forbids it; the harness cannot detect it.
+     WHAT IS CLAIMED, exactly (Ivy's wording after she passed the lock in a test): reading an
+     undeclared series is REFUSED when done through the inputs, the context or the form's
+     ordinary attributes. It is FORBIDDEN, NOT PREVENTED, by a series function called by name or
+     by reaching into the form's internals (its __dict__, object.__getattribute__). Python cannot
+     be sealed from inside. Each reader's form file is kept and checked for such a bypass.
   2. it refuses a result or a series that is ill formed, and says why;
   3. when a series is corrected, it marks STALE every result that rests on that series, directly
      or through other results, and no other; it recomputes the stale ones and leaves the rest;

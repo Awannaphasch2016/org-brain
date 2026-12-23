@@ -15,7 +15,7 @@ Write one Python file, `form.py`, next to `harness.py`. In it you declare three 
    `f.add_result("R4", "the words of the question", ["B", "C"], lambda inp, c: [d for d in inp["B"] if d in inp["C"]])`
    - `rests_on` lists the series and the earlier answers this answer is computed from.
    - The function is handed **only** those, in `inp`, and the context `c`. If it reads anything else from `inp`, or tries to read the form `f` itself, the harness refuses it and says so. So an answer cannot use something it does not say it rests on.
-   - **Never call a series function, or another answer's function, from inside an answer.** Get its dates from `inp`. The harness cannot detect such a call, and an answer that makes one will not be redone when that series is corrected.
+   - **Never call a series function, or another answer's function, from inside an answer, and never reach into the form `f` or its internals from inside a function.** Get what you need from `inp`. Reading an undeclared series through `inp`, the context or the form's ordinary attributes is refused. Doing it by calling a function by name, or through the form's internals, is forbidden but not prevented: the harness cannot stop it, an answer that does it will not be redone when that series is corrected, and your form file is kept and checked for it.
    - When an answer is computed from an earlier answer, rest it on that answer (`["R4", "R5"]`) and read it from `inp`. Do not compute it again from the series.
    - An answer is a list of dates, one date, a whole number, or `None` for "none".
    - If you are not sure of an answer, say of what, in its declaration: `f.add_result(..., unsure="what you are unsure of")`. The run then prints ` FLAG: ...` after that answer.
