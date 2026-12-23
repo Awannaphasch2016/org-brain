@@ -1,0 +1,35 @@
+{
+  "id": "X1",
+  "tag": "control",
+  "expected": {
+    "ANSWER": "yes"
+  },
+  "accepted": {
+    "ANSWER": "^yes$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "no"
+  ],
+  "depends_on": [],
+  "sources": [
+    {
+      "path": "knowledge/lessons/L-108.md",
+      "commit": "26d17de",
+      "line": 11,
+      "text": "The gate reads only the newest run of each required check."
+    },
+    {
+      "path": "knowledge/standards/STD-DEV-003.md",
+      "commit": "26d17de",
+      "line": 12,
+      "text": "Only the newest run of each required check counts."
+    },
+    {
+      "path": "evals/knowledge/tasks.jsonl",
+      "commit": "26d17de",
+      "line": 17,
+      "text": "\"id\":\"K17\""
+    }
+  ]
+}

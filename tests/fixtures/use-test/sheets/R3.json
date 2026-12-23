@@ -1,0 +1,42 @@
+{
+  "id": "R3",
+  "tag": "reasoned",
+  "expected": {
+    "MARK": "B",
+    "SETUP": "A"
+  },
+  "accepted": {
+    "MARK": "^B$",
+    "SETUP": "^(setup )?A$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "mark A, C or D",
+    "setup B"
+  ],
+  "depends_on": [
+    "Invalid experiment",
+    "Evaluate"
+  ],
+  "sources": [
+    {
+      "path": "evals/knowledge/results/2026-12-20-decision.md",
+      "commit": "b878347",
+      "line": 10,
+      "text": "**A stays; no index or search tool is built on this evidence.**"
+    },
+    {
+      "path": "evals/knowledge/results/2026-12-20-decision.md",
+      "commit": "b878347",
+      "line": 16,
+      "text": "It was fixed before any run and is the same for both."
+    },
+    {
+      "path": "knowledge/decisions/CD-064.md",
+      "commit": "26d17de",
+      "line": 17,
+      "text": "A correctly run experiment can be positive, negative or inconclusive, and all three count."
+    }
+  ],
+  "note": "The proposal to strike the results is made up for the page. The facts are those of the decision file. The result says nothing about the tool's hybrid search, which was not run; the page does not ask about it."
+}

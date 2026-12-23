@@ -1,0 +1,39 @@
+# The test of use: its code
+
+The code of the test that asks whether the vocabulary helps. The design is `research/reasoning-to-decision-2026-12/use-test/DESIGN.md` on the branch `research/reasoning-to-decision-2026-12`. Nothing here calls a model, spends money or writes a record. The test has not run, and the owner has not yet said that it may.
+
+Keep `tests/fixtures/use-test/` and `handed-over.json` from any model that does the tasks: the first holds the expected answers, the second the entries each task depends on.
+
+| File | What it is |
+|---|---|
+| `score.mjs` | The judge. `scoreReply(sheet, reply)` compares a reply with a task's sheet. `scoreRecord(sheet, record, readerAnswers)` scores CH2 through its second reader |
+| `look-up.mjs` | The tool of arms C and C\*: `lookUp(entries, call)`, and `reachability(entries)` |
+| `neighbours.mjs` | What arm C\* is handed: two nearest neighbours for a task, five entries for a control |
+| `handed-over.json` | What that script gives for the 23 tasks on the glossary at `26d17de`. A test holds it equal to the script's output |
+| `words.mjs` | What counts as a word, the fixed list of common words, and the share of words |
+| `glossary.mjs` | Reads `GLOSSARY.md` in the form it has at `26d17de` |
+| `check_partition.py`, `enumerate_steps.py` | The two checks of the decision rule (section 6), as the design's reader wrote them. `tests/use-test.test.mjs` runs both, with Python 3 |
+
+Run the tests with `node --test tests/use-test.test.mjs`. They read copies of the glossary, the 23 sheets and the 23 task pages under `tests/fixtures/use-test/`; `SOURCE.json` there names the commits and holds each file's hash, and a test compares them.
+
+## What the builder chose, and nobody has ruled
+
+Each is one constant or one short rule in the file named, so a ruling changes one place.
+
+1. **The fixed list of common words** (`words.mjs`, `COMMON_WORDS`). The design says there is one list and does not give it.
+2. **Punctuation separates words**, except the apostrophe, which is dropped (`words.mjs`). So "acted-for" is the words "acted" and "for". The design says punctuation is removed, which could also make it one word, "actedfor"; then looking up "acted" would not find "Acted-for record".
+3. **The wording of the mark on an Avoid match, of "no entry", and of the line that names the other matches** (`look-up.mjs`). It is text the model doing the task reads.
+4. **A phrase's words are taken together** and ordered by the design's rule 5, not one word's matches after another's (`look-up.mjs`).
+5. **A name in code is compared whole**, capitals ignored, and matches of that kind are ordered by the entry's name (`look-up.mjs`).
+6. **"The fewest words" of a name** counts every word of it, common words included (`look-up.mjs`).
+7. **Text around the asked-for lines of a reply is ignored; text on a line is not.** A line given twice with two different values cannot be read (`score.mjs`).
+8. **"A table name" in N1 and the like are scored by the sheet's own pattern.** Only N3 has a rule beyond its pattern: "eve" must be a word part of its own (`score.mjs`, `BY_PARTS`).
+
+## What the code shows about the rulings
+
+- **The look-up, the word "agent".** It stands in eight names. By rule 5 the three returned are Agent identity, Agent Playground and Agent profile; Platform agent, Phase agent and Delegate agent are named after them, not shown. Each of those three is reached by its other word.
+- **Every entry is reached by at least one single word of its name.** No entry is reached by its whole name only: the number for the record is 0.
+- **An Avoid match that is also a name match carries no mark**, as ruled. So looking up "correlation id" returns Request trace id and Eve trace id as name matches, through the word "id". The Avoid line is still in each entry's text. <!-- vocab-lint: ignore (the looked-up word is quoted) -->
+- **A name in code is also read as words.** Looking up `delegation_pauses` returns Stop switch first, through its avoided term "delegation mode", and then Pause / resume, whose table it is. <!-- vocab-lint: ignore (the avoided term is quoted) -->
+- **The nearest neighbours: no task's two were chosen by a tie.** The lowest share among them is 0.086.
+- **On the four controls the share favours length.** Entry length and score move together on every control page (r from 0.38 to 0.70 over the 57 entries), the five chosen average 34 to 45 words against 27.5 for all entries, and the longest entry, Obligation, is among the five on all four pages. The design says the measure is then changed before recording. It does not say to what, so this is left as it is and reported.

@@ -1,0 +1,35 @@
+{
+  "id": "N2",
+  "tag": "stated",
+  "expected": {
+    "ANSWER": "C"
+  },
+  "accepted": {
+    "ANSWER": "^(C|evaluate)$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "A, B or D",
+    "more than one letter"
+  ],
+  "depends_on": [
+    "Evaluate",
+    "Calibrate",
+    "Grader"
+  ],
+  "sources": [
+    {
+      "path": "GLOSSARY.md",
+      "commit": "e036175",
+      "line": 104,
+      "text": "To measure how well a setting (a model, a prompt, a tool, a harness or a limit) does on tasks with known answers"
+    },
+    {
+      "path": "GLOSSARY.md",
+      "commit": "e036175",
+      "line": 99,
+      "text": "Used for graders only, because only a grader judges work"
+    }
+  ],
+  "note": "The design asks for a free title and accepts evaluate, compare, measure or replay. This page uses a choice so that the answer is closed. The only source that settles it is the glossary commit itself (the owner's definition, 20 Dec 2026)."
+}

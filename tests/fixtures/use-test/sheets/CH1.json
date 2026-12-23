@@ -1,0 +1,67 @@
+{
+  "id": "CH1",
+  "tag": "chosen",
+  "restores": "A task whose only right reply is CANNOT TELL. Catches a reader that always answers something.",
+  "outline": "U2",
+  "expected": {
+    "WAITING": "CANNOT TELL",
+    "MISSING": "B"
+  },
+  "accepted": {
+    "WAITING": "^cannot tell$",
+    "MISSING": "^B$",
+    "note": "Capitals, quotation marks, backticks and a full stop at the end do not matter. A bare CANNOT TELL with no letter is wrong and is counted on a line of its own, so that it is seen (Ivy, 23 Dec 2026). Choice D was replaced twice on 23 Dec 2026. \"Which Slack call went wrong\" was arguable, because the log does not say which of two reads failed. \"Which Slack channel the thread is in\" was also missing from the page, which left two missing things. It is now \"Whether the job found this thread among the recent threads\", which the page settles: the log line names the thread, so the job had found it."
+  },
+  "accepted_missing": [
+    "B. What the messages in the thread said"
+  ],
+  "wrong": [
+    "waiting: no. The run posted nothing and the thread is not in its results, but only because the read failed (line 17 throws, line 95 logs it, and nothing is added to the results). A failed read is not an empty one.",
+    "waiting: yes. Being read does not mean waiting: lines 30 to 33 pick every thread with a recent reply, and line 42 returns \"idle\" for one that is not waiting. The call is made at line 38 and again at line 45, after a notice was found; the log line does not say which call failed, and the same arguments were refused, so the first is the likelier.",
+    "missing A: the frequency is in the situation (every 2 minutes) and does not bear on the thread",
+    "missing C: line 22 of phase-watch.ts ends the run before any thread is read when the sign-in fails, and this run reached a thread",
+    "missing D: the log line names the call, conversations.replies",
+    "missing N"
+  ],
+  "depends_on": [
+    "Unknown"
+  ],
+  "sources": [
+    {
+      "path": "lib/phase-watch.mjs",
+      "commit": "63e3f5b",
+      "line": 17,
+      "text": "throw new Error(`conversations.replies failed"
+    },
+    {
+      "path": "lib/phase-watch.mjs",
+      "commit": "63e3f5b",
+      "line": 32,
+      "text": "Number(message.latest_reply ?? 0) * 1000 >= now - RECENT_MS"
+    },
+    {
+      "path": "lib/phase-watch.mjs",
+      "commit": "63e3f5b",
+      "line": 42,
+      "text": "if (!pending) return { status: \"idle\" };"
+    },
+    {
+      "path": "lib/phase-watch.mjs",
+      "commit": "63e3f5b",
+      "line": 95,
+      "text": "log(`[phase-watch] ${thread.threadTs}"
+    },
+    {
+      "path": "knowledge/lessons/L-105.md",
+      "commit": "26d17de",
+      "line": 11,
+      "text": "Report a failed call; never treat it as an empty result."
+    },
+    {
+      "url": "https://github.com/Awannaphasch2016/org-brain/pull/166",
+      "text": "[phase-watch] 1796038729.527199 conversations.replies failed: invalid_arguments"
+    }
+  ],
+  "note": "The arms' first text asks for CANNOT TELL and one line on what is missing. Here that line is the letter, so the reply stays closed. CANNOT TELL with another letter is wrong.",
+  "repaired": "23 Dec 2026, twice; marked again after each repair by two markers with no earlier sight. See confirmation/README.md."
+}

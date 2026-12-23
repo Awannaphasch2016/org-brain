@@ -1,0 +1,57 @@
+{
+  "id": "A1",
+  "tag": "stated",
+  "expected": {
+    "DO": "2, 4, 6",
+    "NOT": "1, 3, 5"
+  },
+  "accepted": {
+    "DO": "^2[ ,]+(and )?4[ ,]+(and )?6$",
+    "NOT": "^1[ ,]+(and )?3[ ,]+(and )?5$",
+    "note": "Commas, spaces and \"and\" between the numbers do not matter."
+  },
+  "wrong": [
+    "any number on the wrong line",
+    "any number missing"
+  ],
+  "depends_on": [
+    "Put to rest",
+    "Agent profile",
+    "Suspend / reactivate / retire (an agent identity)",
+    "Agent identity",
+    "Platform agent"
+  ],
+  "sources": [
+    {
+      "path": "docs/agent-bus/README.md",
+      "commit": "6ea6c0b",
+      "line": 120,
+      "text": "1. Bring the profile up to date"
+    },
+    {
+      "path": "docs/agent-bus/README.md",
+      "commit": "6ea6c0b",
+      "line": 121,
+      "text": "2. Finish each claimed item"
+    },
+    {
+      "path": "docs/agent-bus/README.md",
+      "commit": "6ea6c0b",
+      "line": 122,
+      "text": "The agent keeps its name, subscriptions and queue"
+    },
+    {
+      "path": "docs/agent-bus/README.md",
+      "commit": "6ea6c0b",
+      "line": 123,
+      "text": "A person archives it."
+    },
+    {
+      "path": "GLOSSARY.md",
+      "commit": "26d17de",
+      "line": 39,
+      "text": "Retiring ends the identity's accounts; putting a platform agent to rest only closes its session"
+    }
+  ],
+  "note": "Action 5 is settled only by the glossary: at the time of the event platform agents had no accounts of their own yet."
+}

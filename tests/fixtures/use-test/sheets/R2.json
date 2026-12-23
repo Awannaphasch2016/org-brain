@@ -1,0 +1,40 @@
+{
+  "id": "R2",
+  "tag": "reasoned",
+  "expected": {
+    "TABLE": "C",
+    "CASE": "2"
+  },
+  "accepted": {
+    "TABLE": "^(C|obligations)$",
+    "CASE": "^2$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "A, B, D or E",
+    "case 1 or 3"
+  ],
+  "depends_on": [
+    "Obligation",
+    "Unknown",
+    "Acted-for record",
+    "Authority record"
+  ],
+  "sources": [
+    {
+      "url": "https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7954819130",
+      "text": "\"a record is owed, and by when\" already has a place: the obligation."
+    },
+    {
+      "url": "https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7954899130",
+      "text": "B7 through the obligation closes Ivy's condition."
+    },
+    {
+      "path": "lib/platform-schema.mjs",
+      "commit": "5b8c276",
+      "line": 1108,
+      "text": "create table if not exists obligations"
+    }
+  ],
+  "note": "Hugo adds that obligations are not yet created for every record a step owes. The page therefore asks what a row can say, not whether every case is covered."
+}
