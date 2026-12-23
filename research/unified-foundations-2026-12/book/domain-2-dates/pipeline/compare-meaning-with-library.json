@@ -1,0 +1,426 @@
+[
+ {
+  "id": "1a",
+  "n_meaning": 522,
+  "n_library": 522,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "2a",
+  "n_meaning": 120,
+  "n_library": 120,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "3a",
+  "n_meaning": 120,
+  "n_library": 120,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "4a",
+  "n_meaning": 120,
+  "n_library": 120,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "5a",
+  "n_meaning": 3,
+  "n_library": 3,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "5b",
+  "n_meaning": 10,
+  "n_library": 10,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "6a",
+  "n_meaning": 2609,
+  "n_library": 2609,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "7a",
+  "n_meaning": 261,
+  "n_library": 261,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "8a",
+  "n_meaning": 70,
+  "n_library": 70,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "8b",
+  "n_meaning": 120,
+  "n_library": 120,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "9a",
+  "n_meaning": 120,
+  "n_library": 120,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "10a",
+  "n_meaning": 120,
+  "n_library": 120,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "11a",
+  "n_meaning": 256,
+  "n_library": 256,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "11b",
+  "n_meaning": 255,
+  "n_library": 255,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "12a",
+  "n_meaning": 256,
+  "n_library": 256,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "12b",
+  "n_meaning": 255,
+  "n_library": 255,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "25a",
+  "n_meaning": 256,
+  "n_library": 256,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "25b",
+  "n_meaning": 256,
+  "n_library": 256,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "13a",
+  "n_meaning": 60,
+  "n_library": 60,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "13b",
+  "n_meaning": 59,
+  "n_library": 59,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "14a",
+  "n_meaning": 840,
+  "n_library": 840,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "14b",
+  "n_meaning": 840,
+  "status": "NOT TRANSLATED: one rule cannot say 'the seven days from the first Monday'; it needs seven rules or a span"
+ },
+ {
+  "id": "14c",
+  "n_meaning": 839,
+  "status": "NOT TRANSLATED: the days belong to two months; no single monthly rule lists them"
+ },
+ {
+  "id": "15a",
+  "n_meaning": 10,
+  "n_library": 10,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "16a",
+  "n_meaning": 10,
+  "n_library": 10,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "17a",
+  "n_meaning": 40,
+  "n_library": 40,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "17b",
+  "status": "no dates: needs a list of public holidays; none is given"
+ },
+ {
+  "id": "18a",
+  "n_meaning": 40,
+  "n_library": 40,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "18b",
+  "n_meaning": 40,
+  "n_library": 40,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "19a",
+  "n_meaning": 60,
+  "n_library": 60,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "20a",
+  "n_meaning": 120,
+  "n_library": 120,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "21a",
+  "n_meaning": 41,
+  "n_library": 41,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "21b",
+  "n_meaning": 40,
+  "n_library": 40,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "22a",
+  "n_meaning": 2609,
+  "n_library": 2609,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "23a",
+  "n_meaning": 240,
+  "n_library": 240,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "24a",
+  "n_meaning": 1043,
+  "n_library": 1043,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "26a",
+  "n_meaning": 1,
+  "n_library": 1,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "26b",
+  "n_meaning": 1,
+  "n_library": 1,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "27a",
+  "n_meaning": 2,
+  "n_library": 2,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "28a",
+  "n_meaning": 1,
+  "n_library": 1,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "28b",
+  "n_meaning": 14,
+  "n_library": 14,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "29a",
+  "n_meaning": 1,
+  "n_library": 1,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "30a",
+  "n_meaning": 7,
+  "n_library": 7,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ },
+ {
+  "id": "30b",
+  "n_meaning": 17,
+  "n_library": 17,
+  "missing_from_library": [],
+  "extra_in_library": [],
+  "n_missing": 0,
+  "n_extra": 0,
+  "status": "SAME over the range"
+ }
+]
