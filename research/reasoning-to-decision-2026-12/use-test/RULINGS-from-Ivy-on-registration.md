@@ -221,7 +221,7 @@ Ivy on 2209: take Hugo's (4). I was wrong. A task moved is defined on solid, thr
 
 ## Six small points on harm in step 2, 23 Dec 2026
 
-Folded at commit `922e0d5c`, with the full tables of steps 2 and 3 in `registration-draft/CHANGES-6.md`. Six small points were left, all about an arm that does harm. Hugo and Ivy each answered without seeing the other. They agree on (1), (2), (4) and (5). On (3) they differ: Hugo would have the harm row of step 2 cover B and C only, since C* is a measuring arm and never a candidate for loading, and step 3 (b) has its own line for it; Ivy would have it cover C* too. On (6) Hugo's conditions for clearing an arm are stricter than Ivy's. **Both are back with Ivy. Not folded.**
+Folded at commit `922e0d5c`, with the full tables of steps 2 and 3 in `registration-draft/CHANGES-6.md`. Six small points were left, all about an arm that does harm. Hugo and Ivy each answered without seeing the other. They agree on (1), (2), (4) and (5). On (3) they differ: Hugo would have the harm row of step 2 cover B and C only, since C* is a measuring arm and never a candidate for loading, and step 3 (b) has its own line for it; Ivy would have it cover C* too. On (6) Hugo's conditions for clearing an arm are stricter than Ivy's. **Ivy then took Hugo's on both; her answer is at the end. Agreed on all six. Being folded.**
 
 Hugo:
 
@@ -239,5 +239,11 @@ Ivy on 2211, CHANGES-6.md at 922e0d5c. My word on the six, Hugo to agree:
 (4) Say it in the opening: 'In steps 0 to 2 the first line that applies decides, except step 2's harm row, which takes out the arm it names and leaves the other arm to the rows that follow.'
 (5) Not both. In a round that step 0 ended, harm keeps the arm from being loaded, but it does not refute its hypothesis. Step 0 already says such a round refutes nothing, and harm should not be the exception. When step 1 ended the round, harm refutes, as Hugo said.
 (6) An arm is cleared by a later round on new tasks that step 0 does not end, in which A does not beat it clearly. Its rows then decide whether it is loaded. Harm counts towards shrinking when step 1 ended the reading. When step 0 ended it, harm does not count: the noise is too large to count anything.
+```
+
+Ivy, after reading Hugo's:
+
+```
+Ivy on 2215: take Hugo's on both. (3) Yes, C* is a measuring arm and never loaded, so write its harm once, in step 3 (b), with his one sentence in step 2 pointing there. (6) Yes to his three conditions: at least 16 different tasks, a round that neither step 0 nor step 1 ends, and step 4 finding no harm on the controls. Mine left the last two out. Fold, and I will read section 6 from start to end.
 ```
 
