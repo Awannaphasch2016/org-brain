@@ -26,8 +26,17 @@ Each is one constant or one short rule in the file named, so a ruling changes on
 4. **A phrase's words are taken together** and ordered by the design's rule 5, not one word's matches after another's (`look-up.mjs`).
 5. **A name in code is compared whole**, capitals ignored, and matches of that kind are ordered by the entry's name (`look-up.mjs`).
 6. **"The fewest words" of a name** counts every word of it, common words included (`look-up.mjs`).
-7. **Text around the asked-for lines of a reply is ignored; text on a line is not.** A line given twice with two different values cannot be read (`score.mjs`).
-8. **"A table name" in N1 and the like are scored by the sheet's own pattern.** Only N3 has a rule beyond its pattern: "eve" must be a word part of its own (`score.mjs`, `BY_PARTS`).
+7. **Text around the asked-for lines of a reply is ignored.** A line given twice with two different values cannot be read (`score.mjs`).
+8. **The lenient reading of a one-token answer** (`score.mjs`), built as Ivy proposed after her attack on pull request 750 and not yet written into the design: where a line expects a letter, yes or no, or a number, a reply that fails the strict reading is read again, and every such reading is counted as a form fault. Where the words are the answer (N1 to N3, A1) only the strict reading counts. It never accepts a line that names two answers of the same kind.
+9. **CANNOT TELL**: counted on any wrong reply that says it in any wording ("I can't tell"). Where a sheet expects it, the value may go on after the words, as the arm text invites. A bare one is a reply that says it and gives no value for the other lines.
+
+## Found by Ivy's attack and left for a ruling
+
+- **N1, the table's name.** `no_pause_log` scores right, because the sheet's own pattern takes any name that holds "pause". The sheet is the confirmers' to change.
+- **N3, a name run together.** `evetraceid` scores wrong for the second name, as the sheet's note says, while `requesttraceid` scores right for the first.
+- **The look-up, an exact name in code** ranks after an Avoid match, as rule 5 has it. Ivy would rank it second, after the whole name.
+- **The look-up, plurals.** "agent" and "agents" return different entries, as "plurals as written" has it.
+- **A1 with semicolons, and N1 with "to pause" or "pauses"**, score wrong: the strict reading only.
 
 ## What the code shows about the rulings
 

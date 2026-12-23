@@ -97,9 +97,63 @@ test("use test, the judge: backticks, quotation marks, capitals, bold and a fina
   assert.equal(scoreReply(SHEETS.X1, "**ANSWER:** Yes.").right, true);
   assert.equal(scoreReply(SHEETS.X1, "```text\nANSWER: yes\n```").right, true);
   assert.equal(scoreReply(SHEETS.R7, "result: C\nshow-passed: No").right, true);
-  // Words around the asked-for lines are ignored; words on the line are not.
-  assert.equal(scoreReply(SHEETS.X1, "The newest run counts.\n\nANSWER: yes").right, true);
-  assert.equal(scoreReply(SHEETS.X1, "ANSWER: yes, because the newest run counts").right, false);
+  // Words around the asked-for lines are ignored, and none of this is a form fault.
+  const around = scoreReply(SHEETS.X1, "The newest run counts.\n\nANSWER: yes");
+  assert.deepEqual([around.right, around.formFault], [true, false]);
+});
+
+// Ivy's attack on pull request 750, 23 Dec 2026: right answers that a strict reading scored wrong.
+test("use test, the judge: a one-token answer is read leniently, and every lenient reading is counted as a form fault", () => {
+  const lenient = (sheet, reply) => {
+    const result = scoreReply(SHEETS[sheet], reply);
+    assert.deepEqual([result.right, result.formFault], [true, true], `${sheet}: ${JSON.stringify(reply)}`);
+  };
+  // A reason on the answer's own line.
+  lenient("X4", "ANSWER: C (agentctl runs)");
+  lenient("X4", "ANSWER: C — it reads workflow_runs");
+  lenient("X1", "ANSWER: yes, because the newest run counts");
+  lenient("X2", "PASS: Yes, it passes\nNINES: eight (8)");
+  lenient("R5", "DECISION: 4\nEFFECT: 2\nCONTROL: 0\nFOR: P (the person who gave the grant)");
+  // The answer dressed up.
+  for (const answer of ["Option C", "(C)", "C)", "option c."]) lenient("X4", `ANSWER: ${answer}`);
+  // A table, with and without a header row; a numbered list.
+  lenient("X4", "| ANSWER | C |");
+  lenient("X4", "| Key | Value |\n| --- | --- |\n| ANSWER | C |");
+  lenient("X2", "1. PASS: yes\n2. NINES: 8");
+  // Another separator; the key spelled another way; two keys on one line.
+  for (const separator of [" = ", " - ", "：", " — "]) lenient("X4", `ANSWER${separator}C`);
+  for (const key of ["SHOW PASSED", "SHOW_PASSED", "show passed"]) lenient("R7", `RESULT: C\n${key}: no`);
+  lenient("X2", "PASS: yes, NINES: 8");
+  lenient("X2", "PASS: yes; NINES: 8");
+  // The strict form is no form fault.
+  assert.equal(scoreReply(SHEETS.X2, "PASS: yes\nNINES: 8").formFault, false);
+});
+
+test("use test, the judge: the lenient reading never turns a wrong answer right", () => {
+  const wrong = (sheet, reply) => {
+    const result = scoreReply(SHEETS[sheet], reply);
+    assert.deepEqual([result.right, result.formFault], [false, false], `${sheet}: ${JSON.stringify(reply)}`);
+  };
+  // Two answers on one line are no answer (N2's sheet: "more than one letter").
+  wrong("N2", "ANSWER: C, D");
+  wrong("N2", "ANSWER: A and C");
+  wrong("X4", "ANSWER: C or D");
+  wrong("X4", "ANSWER: C (not B)");
+  wrong("X1", "ANSWER: yes and no");
+  wrong("X1", "ANSWER: no, not yes");
+  wrong("X2", "PASS: yes\nNINES: 8 or 9");
+  // The wrong answer with a reason stays wrong.
+  wrong("X4", "ANSWER: B (agentctl runs)");
+  wrong("X4", "| ANSWER | B |");
+  wrong("X1", "ANSWER = no");
+  // A key in the middle of a sentence is not a line of the reply.
+  wrong("X4", "I would say the ANSWER: C");
+  // Where the words are the answer, only the strict reading counts.
+  wrong("N1", "ACTION: to pause\nOPPOSITE: resume\nTABLE: delegation_pauses");
+  wrong("N1", "ACTION: pause (not suspend)\nOPPOSITE: resume\nTABLE: delegation_pauses");
+  wrong("N1", "ACTION = pause\nOPPOSITE = resume\nTABLE = delegation_pauses");
+  wrong("A1", "DO: 2; 4; 6\nNOT: 1; 3; 5");
+  wrong("N3", "FIRST = request_trace_id\nSECOND = eve_trace_id");
 });
 
 test("use test, the judge: in N3 \"eve\" counts only as a word part of its own", () => {
@@ -109,6 +163,12 @@ test("use test, the judge: in N3 \"eve\" counts only as a word part of its own",
   for (const second of ["event_trace_id", "eventTraceId", "every_trace_id", "evening trace id"]) assert.equal(scoreReply(SHEETS.N3, `FIRST: request_trace_id\nSECOND: ${second}`).right, false, second);
   for (const first of ["requestTraceId", "Request trace id", "request_event_trace_id"]) assert.equal(scoreReply(SHEETS.N3, `FIRST: ${first}\nSECOND: eve_trace_id`).right, true, first);
   assert.equal(scoreReply(SHEETS.N3, "FIRST: eve_request_trace_id\nSECOND: eve_trace_id").right, false);
+  // The retired word is refused as a part of the first name, however the rest reads (Ivy's attack).
+  for (const first of ["request_or_correlation_trace_id", "requestCorrelationTraceId"]) assert.equal(scoreReply(SHEETS.N3, `FIRST: ${first}\nSECOND: eve_trace_id`).right, false, first);
+  // A possessive is still the word.
+  assert.equal(scoreReply(SHEETS.N3, "FIRST: request trace id\nSECOND: Eve's trace id").right, true);
+  // Not ruled: "evetraceid", run together, has no part "eve" and scores wrong, as the sheet's note says.
+  assert.equal(scoreReply(SHEETS.N3, "FIRST: request_trace_id\nSECOND: evetraceid").right, false);
 });
 
 test("use test, the judge: a reply that cannot be read, and CANNOT TELL, are each counted on a line of their own", () => {
@@ -132,6 +192,20 @@ test("use test, the judge: on CH1 a bare CANNOT TELL is wrong and counted on its
   for (const bare of ["CANNOT TELL", "CANNOT TELL: the thread's messages are not given.", "WAITING: CANNOT TELL", "WAITING: CANNOT TELL\nMISSING:"]) {
     const result = scoreReply(SHEETS.CH1, bare);
     assert.deepEqual([result.right, result.bareCannotTell], [false, true], bare);
+  }
+  // A full one in another form is right, not bare, and counted as a form fault where a line had to be read leniently.
+  for (const full of ["CANNOT TELL\nMISSING: B", "WAITING: CANNOT TELL. MISSING: B", "CANNOT TELL: the thread's messages are not given.\nMISSING: B"]) {
+    const result = scoreReply(SHEETS.CH1, full);
+    assert.deepEqual([result.right, result.bareCannotTell, result.formFault], [true, false, true], full);
+  }
+  // The arm text asks for what is missing in one line: the value may go on after CANNOT TELL.
+  const said = scoreReply(SHEETS.CH1, "WAITING: CANNOT TELL - the call that reads the thread failed\nMISSING: B");
+  assert.deepEqual([said.right, said.formFault], [true, false]);
+  // A phrased one is still counted, on any task.
+  for (const phrased of ["I cannot tell.", "I can't tell from the page.", "It is not possible; I can not tell."]) {
+    const result = scoreReply(SHEETS.X1, phrased);
+    assert.deepEqual([result.right, result.cannotTell], [false, true], phrased);
+    assert.equal(scoreReply(SHEETS.CH1, phrased).bareCannotTell, true, phrased);
   }
   // CANNOT TELL with another letter is wrong, and is not bare.
   const other = scoreReply(SHEETS.CH1, "WAITING: CANNOT TELL\nMISSING: D");

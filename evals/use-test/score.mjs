@@ -8,16 +8,32 @@
 // capitals, quotation marks, backticks, asterisks and a full stop at the end
 // are taken away.
 //
+// A reply is first read strictly: "KEY: value", the value alone on its line.
+// Where the expected value is one token (a letter, yes or no, or a number),
+// a reply that fails the strict reading is read again leniently, so that an
+// answer is not lost for its form (Ivy's attack on pull request 750,
+// 23 Dec 2026: an arm with more text may add remarks more often, and its
+// accuracy would then fall for form, not meaning). Every lenient reading is
+// counted as a form fault, so form is reported and not hidden. Where the
+// words are the answer (N1 to N3, A1), only the strict reading counts.
+//
+// Lenient, and counted: "=", " - " or a full-width colon for the colon; the
+// key written with a space, hyphen or underscore; a row of a table; two keys
+// on one line; "Option C", "(C)", "C)"; words after the answer on its line,
+// when they name no second answer of the same kind.
+//
 // Chosen by the builder, not yet ruled: text around the asked-for lines is
-// ignored (a reply may explain itself), and a line given twice with two
-// different values cannot be read.
+// ignored (a reply may explain itself), a line given twice with two
+// different values cannot be read, and the lenient reading as built here.
 
-const CANNOT_TELL = /^cannot tell\b/;
+const SAYS_CANNOT_TELL = /\bcan(?:not|'t|’t| not) tell\b/i;
+const STARTS_CANNOT_TELL = /^cannot tell\b/;
+const NUMBER_WORDS = { zero: "0", none: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10" };
 
 /** A value as it is compared: lower case, no quotation marks, backticks, asterisks or final full stop. */
 export function plain(value) {
   return String(value ?? "")
-    .replace(/[`*"'“”‘’]/g, "")
+    .replace(/[`*"“”‘’]|'(?!s\b)/g, "")
     .trim()
     .replace(/\.+$/, "")
     .trim()
@@ -25,9 +41,10 @@ export function plain(value) {
     .toLowerCase();
 }
 
-/** The parts of a name: snake_case, camelCase and spaces all split it. */
+/** The parts of a name: snake_case, camelCase and spaces all split it; a possessive "'s" is dropped. */
 export function nameParts(value) {
   return String(value ?? "")
+    .replace(/['’]s\b/g, "")
     .replace(/[`*"'“”‘’]/g, "")
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
@@ -38,61 +55,133 @@ export function nameParts(value) {
 
 // Where a sheet's note asks for more than its pattern can say. N3: "eve"
 // must stand as a word part of its own, so "event_trace_id" is wrong for the
-// second name and is not a reason to refuse the first.
+// second name and is no reason to refuse the first; and the retired word
+// "correlation" is refused as a part of the first name (the sheet's "wrong").
 const BY_PARTS = {
   N3: {
-    FIRST: (raw) => /request/.test(plain(raw)) && /trace/.test(plain(raw)) && !nameParts(raw).includes("eve"),
+    FIRST: (raw) => /request/.test(plain(raw)) && /trace/.test(plain(raw)) && !nameParts(raw).includes("eve") && !nameParts(raw).includes("correlation"),
     SECOND: (raw) => nameParts(raw).includes("eve") && /trace/.test(plain(raw)) && !/request/.test(plain(raw)),
   },
 };
 
-/** The lines of a reply that a sheet asks for: { KEY: [raw value, ...] }. */
-export function replyLines(reply, keys) {
-  const found = Object.fromEntries(keys.map((key) => [key, []]));
-  for (const line of String(reply ?? "").split("\n")) {
-    const match = /^[\s>*`#-]*([A-Za-z][A-Za-z0-9 _-]*?)[*`]*\s*:\s*(.*)$/.exec(line);
-    if (!match) continue;
-    const key = keys.find((candidate) => candidate.toLowerCase() === match[1].trim().toLowerCase());
-    if (key) found[key].push(match[2]);
+/** What kind of single token a line expects: "letter", "yesno", "number", or null when the words are the answer. */
+export function tokenKind(expected) {
+  const value = String(expected).trim();
+  if (/^[A-Za-z]$/.test(value)) return "letter";
+  if (/^(yes|no)$/i.test(value)) return "yesno";
+  if (/^\d+$/.test(value)) return "number";
+  return null;
+}
+
+/** Every answer of a kind that a value names, each once, as it would be compared. */
+function candidates(raw, kind) {
+  const text = String(raw).replace(/[`*"“”‘’]/g, "");
+  if (kind === "letter") {
+    // The first token in any case, then any other capital letter standing alone ("a" is a word, "A" an answer).
+    const first = /^\W*(?:option\s+)?([A-Za-z])(?![A-Za-z0-9])/i.exec(text);
+    const rest = [...(first ? text.slice(first[0].length) : text).matchAll(/(?<![A-Za-z0-9'’])([A-Z])(?![A-Za-z0-9'’])/g)].map((match) => match[1].toLowerCase());
+    return [...new Set([...(first ? [first[1].toLowerCase()] : []), ...rest])];
   }
-  return found;
+  if (kind === "yesno") return [...new Set([...text.toLowerCase().matchAll(/\b(yes|no)\b/g)].map((match) => match[1]))];
+  const words = [...text.toLowerCase().matchAll(/\b(\d+|zero|none|one|two|three|four|five|six|seven|eight|nine|ten)\b/g)].map((match) => NUMBER_WORDS[match[1]] ?? match[1]);
+  return [...new Set(words)];
+}
+
+const keyPattern = (key) => key.replace(/[-_ ]/g, "[-_ ]?");
+const SEPARATOR = String.raw`\s*(?::|=|：|\s-\s|\s—\s|\s–\s|\|)\s*`;
+
+/**
+ * The lines of a reply that a sheet asks for, read strictly and leniently.
+ * { strict: { KEY: [raw] }, lenient: { KEY: [raw] } }
+ */
+export function replyLines(reply, keys) {
+  const strict = Object.fromEntries(keys.map((key) => [key, []]));
+  const lenient = Object.fromEntries(keys.map((key) => [key, []]));
+  const anyKey = keys.map(keyPattern).join("|");
+  const atStart = new RegExp(String.raw`^[\s>*\`#|-]*(?:\d+[.)]\s*)?[*\`]*(${anyKey})[*\`]*${SEPARATOR}`, "i");
+  const later = new RegExp(String.raw`[.,;|]\s*[*\`]*(${anyKey})[*\`]*${SEPARATOR}`, "g");
+  const named = (written) => keys.find((key) => new RegExp(`^${keyPattern(key)}$`, "i").test(written.trim()));
+  for (const line of String(reply ?? "").split("\n")) {
+    const exact = /^[\s>*`#-]*([A-Za-z][A-Za-z0-9 _-]*?)[*`]*\s*:\s*(.*)$/.exec(line);
+    const exactKey = exact && keys.find((candidate) => candidate.toLowerCase() === exact[1].trim().toLowerCase());
+    if (exactKey) strict[exactKey].push(exact[2]);
+    const first = atStart.exec(line);
+    if (!first) continue;
+    // The value runs to the next key on the line, or to its end.
+    const marks = [{ key: named(first[1]), from: first[0].length, at: 0 }];
+    for (const match of line.slice(first[0].length).matchAll(later)) marks.push({ key: named(match[1]), from: first[0].length + match.index + match[0].length, at: first[0].length + match.index });
+    marks.forEach((mark, index) => {
+      const value = line.slice(mark.from, index + 1 < marks.length ? marks[index + 1].at : line.length).replace(/\s*\|\s*$/, "");
+      lenient[mark.key].push(value);
+    });
+  }
+  return { strict, lenient };
+}
+
+function compare(sheet, key, raw) {
+  const byParts = BY_PARTS[sheet.id]?.[key];
+  return byParts ? byParts(raw) : new RegExp(sheet.accepted[key], "i").test(plain(raw));
 }
 
 /**
  * Scores one reply against one sheet.
- * { right, lines: { KEY: { value, right } }, unreadable, cannotTell, bareCannotTell }
+ * { right, lines: { KEY: { value, right, lenient } }, unreadable, cannotTell, bareCannotTell, formFault }
  *   unreadable       a line asked for is missing, or given twice with different values
- *   cannotTell       the reply, or one of its lines, says CANNOT TELL and that is not the expected answer
- *   bareCannotTell   CANNOT TELL with nothing said about what is missing, where the sheet asks for that
+ *   cannotTell       the reply is wrong and says CANNOT TELL, in any wording
+ *   bareCannotTell   where the sheet expects CANNOT TELL with what is missing: the reply says it and names nothing missing
+ *   formFault        at least one line was read leniently
  */
 export function scoreReply(sheet, reply) {
   if (sheet.expected?.second_reader) throw new Error(`${sheet.id} is judged through its second reader: use scoreRecord`);
   const keys = Object.keys(sheet.expected);
-  const found = replyLines(reply, keys);
-  const whole = plain(String(reply ?? "").split("\n").find((line) => line.trim() !== "") ?? "");
+  const { strict, lenient } = replyLines(reply, keys);
+  const expectsCannotTell = (key) => STARTS_CANNOT_TELL.test(plain(sheet.expected[key]));
+  // A line "CANNOT TELL ..." with no key stands for the key that expects it.
+  const loose = String(reply ?? "").split("\n").map((line) => line.trim()).find((line) => STARTS_CANNOT_TELL.test(plain(line)));
   const lines = {};
   let unreadable = false;
-  let cannotTell = false;
+  let formFault = false;
   for (const key of keys) {
-    const values = [...new Set(found[key].map(plain))];
-    if (values.length !== 1 || values[0] === "") {
-      unreadable = true;
-      lines[key] = { value: values.length === 0 ? null : values.join(" | "), right: false };
+    const one = (found) => {
+      const values = [...new Set(found.map(plain))];
+      return values.length === 1 && values[0] !== "" ? found[0] : null;
+    };
+    const strictRaw = one(strict[key]);
+    if (strictRaw !== null && compare(sheet, key, strictRaw)) {
+      lines[key] = { value: plain(strictRaw), right: true, lenient: false };
       continue;
     }
-    const raw = found[key][0];
-    const byParts = BY_PARTS[sheet.id]?.[key];
-    const right = byParts ? byParts(raw) : new RegExp(sheet.accepted[key], "i").test(values[0]);
-    if (!right && CANNOT_TELL.test(values[0])) cannotTell = true;
-    lines[key] = { value: values[0], right };
+    // A value that starts with CANNOT TELL where that is expected: the arm text asks for what is missing on the same line.
+    if (expectsCannotTell(key)) {
+      const said = strictRaw ?? one(lenient[key]) ?? loose ?? null;
+      if (said !== null && STARTS_CANNOT_TELL.test(plain(said))) {
+        const usedLenient = strictRaw === null;
+        formFault ||= usedLenient;
+        lines[key] = { value: plain(said), right: true, lenient: usedLenient };
+        continue;
+      }
+    }
+    const kind = tokenKind(sheet.expected[key]);
+    const lenientRaw = one(lenient[key]);
+    if (kind && lenientRaw !== null) {
+      const named = candidates(lenientRaw, kind);
+      if (named.length === 1 && compare(sheet, key, named[0])) {
+        formFault = true;
+        lines[key] = { value: named[0], right: true, lenient: true };
+        continue;
+      }
+    }
+    const shown = strictRaw ?? lenientRaw;
+    if (shown === null) unreadable = true;
+    const many = [...new Set((strict[key].length > 0 ? strict[key] : lenient[key]).map(plain))];
+    lines[key] = { value: shown === null ? (many.length > 0 ? many.join(" | ") : null) : plain(shown), right: false, lenient: false };
   }
-  const right = !unreadable && keys.every((key) => lines[key].right);
-  const saysCannotTell = CANNOT_TELL.test(whole) || keys.some((key) => CANNOT_TELL.test(lines[key].value ?? ""));
-  if (!right && CANNOT_TELL.test(whole)) cannotTell = true;
-  // A bare CANNOT TELL: the reply says it and a line the sheet asks for beside it is missing.
-  const expectsCannotTell = keys.some((key) => CANNOT_TELL.test(plain(sheet.expected[key])));
-  const bareCannotTell = expectsCannotTell && saysCannotTell && unreadable;
-  return { right, lines, unreadable, cannotTell: cannotTell && !right, bareCannotTell };
+  const right = keys.every((key) => lines[key].right);
+  const says = SAYS_CANNOT_TELL.test(String(reply ?? ""));
+  // Bare: CANNOT TELL is expected and said, and no other asked-for line has a value.
+  const others = keys.filter((key) => !expectsCannotTell(key));
+  const bareCannotTell = !right && keys.some(expectsCannotTell) && says && others.every((key) => lines[key].value === null || lines[key].value === "");
+  return { right, lines, unreadable: unreadable && !right, cannotTell: says && !right, bareCannotTell, formFault: right && formFault };
 }
 
 /**
@@ -104,7 +193,7 @@ export function scoreRecord(sheet, record, readerAnswers) {
   const questions = Object.keys(sheet.expected.second_reader);
   const count = String(record ?? "").split(/\s+/).filter(Boolean).length;
   const tooLong = count > sheet.accepted.max_words;
-  const cannotTell = CANNOT_TELL.test(plain(record));
+  const cannotTell = STARTS_CANNOT_TELL.test(plain(record));
   const answers = {};
   for (const question of questions) {
     const value = plain(readerAnswers?.[question]);
