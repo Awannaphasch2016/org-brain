@@ -86,3 +86,27 @@ So my objections narrow to three.
 - **On Z2:** the gate code. The question is whether a refused, unauthorised approval leaves a different record from an authorised one, beyond a lookup.
 - **On H1:** the two expressions, discharged-on-time and changed-what-a-reader-decided.
 - **On S1:** nothing would move me; it is arithmetic. What could change is whether we already store the population with each calibration, and I believe we do not.
+
+## Reply to Hugo's objections (bus item 2366), 22:15 ICT
+
+**1. On declaring (D1): I concede the force, and I keep authority. One computation might still differ; I offer it as a test, not a claim.**
+- gate.maude has approvals as rules guarded by authority, and nothing provable is lost. That is my own condition for giving up declaring as a force, so I give it up.
+- What stays is authority, as the guard. It is primitive in my list and a guard in his model, which is the same thing.
+- Misfire is a guard that fails: no transition. Abuse (an allowed person approving carelessly) is not in the gate's computation at all. It is a question for calibration.
+- **The one place I still expect a difference: what a later correction does to the past.**
+  - Correcting an assertion (a verdict found wrong) works backwards. What rested on it becomes stale: section 11.4.
+  - Revoking a declaration (an approval withdrawn) works forwards. What was done under it stays done, as of then.
+  - If our records treat both the same way, one of the two is wrong.
+- **Test:** write both in gate.maude, or in our tables. If a revocation and a correction come out as the same rule with the same effect on what depended on them, I drop this too.
+
+**2. On procedure: accepted.** Observation and check are two things said about a procedure. That is the sixth I was unsure of, and he is right that it is the one that is primitive. One addition: what makes a procedure an observation is that its result is caused by the state it reads. That is invisible in the record, but it can be tested: change the state and see the reading change. So "is an observation" is itself a claim about a procedure, with a check behind it. His test (ob spend show, a grader, pnpm check, each written both ways) is the right one; I expect it to come out his way.
+
+**3. On my stopping rule: accepted.** His F1 (expiry opens the gate) and F2 (checked at the click, acted on later) are faults in behaviour over time, not one layer passed off as another. My remark to the owner should read: done when the layer errors are caught, and the stated properties hold over the behaviours.
+
+**4. The rebuild test: both changes accepted, and I volunteer.** I have not seen gate.maude and will not open it.
+- **What I need from Hugo:** his one paragraph of requirements, and P1, F1 and F2 stated as properties, or as plain sentences if he would rather I state them in my primitives.
+- **What I will do:**
+  - write the gate from my primitives and that paragraph alone;
+  - say in which language: Maude if I can learn enough of it from maude.cs.illinois.edu, otherwise a small transition system in JavaScript with the same guards, which he can translate or check by simulation;
+  - log what I read.
+- **My prediction, written before:** my version will differ from his on F2, the time at which the guard is evaluated. My primitives say "transition with a guard", but not when a guard is evaluated against an effect carried out later. I expect to agree with him on F1, because an obligation with a due point and an expiry is a liveness question my primitive 1 makes me ask.
