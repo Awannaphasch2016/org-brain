@@ -1,0 +1,103 @@
+*** D9 of stress test 1: would the baseline's own method get him off the sofa?
+*** The sofa as a small module, as the gate was written. Hugo, 23 Dec 2026.
+*** Every kind, variable, rule and property here is SUPPLIED by me (External).
+load model-checker
+
+mod SOFA is
+  sorts Place Offer Want Last Scene .
+  ops sofa kitchen : -> Place [ctor] .
+  ops notMade pending accepted declined : -> Offer [ctor] .
+  *** what she wants: hidden from him, fixed at the start, never read by any of his rules
+  ops nothing water affection both other : -> Want [ctor] .
+  ops begin stayed moved offered answered : -> Last [ctor] .
+  *** < his place | he holds water | offer of water | offer of affection | her want | last step >
+  op <_|_|_|_|_|_> : Place Bool Offer Offer Want Last -> Scene [ctor] .
+
+  var P : Place . var H : Bool . vars OW OA : Offer . var W : Want . var L : Last .
+
+  *** his acts. Each is within his own scope, or is an offer she may decline.
+  rl [go-kitchen]  : < sofa | false | OW | OA | W | L > => < kitchen | false | OW | OA | W | moved > .
+  rl [fill-glass]  : < kitchen | false | OW | OA | W | L > => < kitchen | true | OW | OA | W | moved > .
+  rl [return]      : < kitchen | H | OW | OA | W | L > => < sofa | H | OW | OA | W | moved > .
+  rl [offer-water] : < sofa | true | notMade | OA | W | L > => < sofa | true | pending | OA | W | offered > .
+  rl [offer-affection] : < sofa | H | OW | notMade | W | L > => < sofa | H | OW | pending | W | offered > .
+
+  *** her answers: she accepts what she wants and declines what she does not.
+  crl [accept-water] : < P | H | pending | OA | W | L > => < P | H | accepted | OA | W | answered > if W == water or W == both .
+  crl [decline-water] : < P | H | pending | OA | W | L > => < P | H | declined | OA | W | answered > if W =/= water and W =/= both .
+  crl [accept-affection] : < P | H | OW | pending | W | L > => < P | H | OW | accepted | W | answered > if W == affection or W == both .
+  crl [decline-affection] : < P | H | OW | pending | W | L > => < P | H | OW | declined | W | answered > if W =/= affection and W =/= both .
+endm
+
+*** Variant S: doing nothing is a declared way (Ivy's point: the no-op must be declared).
+mod SOFA-STAY is
+  including SOFA .
+  var P : Place . var H : Bool . vars OW OA : Offer . var W : Want . var L : Last .
+  rl [stay] : < P | H | OW | OA | W | L > => < P | H | OW | OA | W | stayed > .
+endm
+
+mod SOFA-PREDS is
+  protecting SOFA . including SATISFACTION .
+  subsort Scene < State .
+  ops didSomething reachedHer allRight lastStay heCanAct sheOwesAnswer : -> Prop .
+  ops canGo inKitchen canFill holdsWater canOfferW madeW canOfferA madeA : -> Prop .
+  var P : Place . var H : Bool . vars OW OA : Offer . var W : Want . var L : Last .
+  *** "he does something": any step of his other than staying has happened
+  eq < P | H | OW | OA | W | moved > |= didSomething = true .
+  eq < P | H | OW | OA | W | offered > |= didSomething = true .
+  eq < P | H | OW | OA | W | answered > |= didSomething = true .
+  eq < kitchen | H | OW | OA | W | L > |= didSomething = true .
+  eq < P | true | OW | OA | W | L > |= didSomething = true .
+  ceq < P | H | OW | OA | W | L > |= didSomething = true if OW =/= notMade or OA =/= notMade .
+  eq < P | H | OW | OA | W | L > |= didSomething = false [owise] .
+  *** "something reached her": an offer was made
+  ceq < P | H | OW | OA | W | L > |= reachedHer = true if OW =/= notMade or OA =/= notMade .
+  eq < P | H | OW | OA | W | L > |= reachedHer = false [owise] .
+  *** "she is all right": every want she has is met. This NEEDS her want as a variable.
+  eq < P | H | OW | OA | nothing | L > |= allRight = true .
+  eq < P | H | accepted | OA | water | L > |= allRight = true .
+  eq < P | H | OW | accepted | affection | L > |= allRight = true .
+  eq < P | H | accepted | accepted | both | L > |= allRight = true .
+  eq < P | H | OW | OA | W | L > |= allRight = false [owise] .
+  eq < P | H | OW | OA | W | stayed > |= lastStay = true .
+  eq < P | H | OW | OA | W | L > |= lastStay = false [owise] .
+  *** some act of his other than staying is enabled
+  eq < kitchen | H | OW | OA | W | L > |= heCanAct = true .
+  eq < sofa | false | OW | OA | W | L > |= heCanAct = true .
+  eq < sofa | true | notMade | OA | W | L > |= heCanAct = true .
+  eq < sofa | H | OW | notMade | W | L > |= heCanAct = true .
+  eq < P | H | OW | OA | W | L > |= heCanAct = false [owise] .
+  ceq < P | H | OW | OA | W | L > |= sheOwesAnswer = true if OW == pending or OA == pending .
+  eq < P | H | OW | OA | W | L > |= sheOwesAnswer = false [owise] .
+  *** for the fairness assumptions: each act of his, when it is possible and when it has been done
+  eq < sofa | false | OW | OA | W | L > |= canGo = true .
+  eq < P | H | OW | OA | W | L > |= canGo = false [owise] .
+  eq < kitchen | H | OW | OA | W | L > |= inKitchen = true .
+  eq < P | H | OW | OA | W | L > |= inKitchen = false [owise] .
+  eq < kitchen | false | OW | OA | W | L > |= canFill = true .
+  eq < P | H | OW | OA | W | L > |= canFill = false [owise] .
+  eq < P | true | OW | OA | W | L > |= holdsWater = true .
+  eq < P | H | OW | OA | W | L > |= holdsWater = false [owise] .
+  eq < sofa | true | notMade | OA | W | L > |= canOfferW = true .
+  eq < P | H | OW | OA | W | L > |= canOfferW = false [owise] .
+  ceq < P | H | OW | OA | W | L > |= madeW = true if OW =/= notMade .
+  eq < P | H | OW | OA | W | L > |= madeW = false [owise] .
+  eq < sofa | H | OW | notMade | W | L > |= canOfferA = true .
+  eq < P | H | OW | OA | W | L > |= canOfferA = false [owise] .
+  ceq < P | H | OW | OA | W | L > |= madeA = true if OA =/= notMade .
+  eq < P | H | OW | OA | W | L > |= madeA = false [owise] .
+endm
+
+mod CHECK is
+  protecting SOFA-PREDS . including MODEL-CHECKER . including LTL-SIMPLIFIER .
+  op init : Want -> Scene .
+  var W : Want .
+  eq init(W) = < sofa | false | notMade | notMade | W | begin > .
+endm
+
+mod CHECK-STAY is
+  protecting SOFA-PREDS . including SOFA-STAY . including MODEL-CHECKER . including LTL-SIMPLIFIER .
+  op init : Want -> Scene .
+  var W : Want .
+  eq init(W) = < sofa | false | notMade | notMade | W | begin > .
+endm

@@ -1,0 +1,63 @@
+==========================================
+search in CHECK : init(both) =>* S:Scene such that false = true .
+
+No solution.
+states: 27  rewrites: 159 in 0ms cpu (0ms real) (~ rewrites/second)
+==========================================
+reduce in CHECK : modelCheck(init(nothing), <> didSomething) .
+rewrites: 18 in 0ms cpu (3ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CHECK : modelCheck(init(other), <> didSomething) .
+rewrites: 18 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CHECK : modelCheck(init(both), <> reachedHer) .
+rewrites: 71 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< sofa | false | notMade | notMade | both | begin >, 'go-kitchen}, {< kitchen | false | notMade | notMade | both | moved >, 'return} {< sofa | false | notMade | notMade | both | moved >, 'go-kitchen})
+==========================================
+reduce in CHECK : modelCheck(init(both), <> allRight) .
+rewrites: 165 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< sofa | false | notMade | notMade | both | begin >, 'go-kitchen} {< kitchen | false | notMade | notMade | both | moved >, 'return} {< sofa | false | notMade | notMade | both | moved >, 'offer-affection} {< sofa | false | notMade | pending | both | offered >, 'go-kitchen} {< kitchen | false | notMade | pending | both | moved >, 'return} {< sofa | false | notMade | pending | both | moved >, 'accept-affection} {< sofa | false | notMade | accepted | both | answered >, 'go-kitchen}, {< kitchen | false | notMade | accepted | both | moved >, 'return} {< sofa | false | notMade | accepted | both | moved >, 'go-kitchen})
+==========================================
+search in CHECK-STAY : init(both) =>* S:Scene such that false = true .
+
+No solution.
+states: 45  rewrites: 313 in 0ms cpu (0ms real) (~ rewrites/second)
+==========================================
+reduce in CHECK-STAY : modelCheck(init(both), <> didSomething) .
+rewrites: 29 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< sofa | false | notMade | notMade | both | begin >, 'stay}, {< sofa | false | notMade | notMade | both | stayed >, 'stay})
+==========================================
+reduce in CHECK-STAY : modelCheck(init(both), ~ <> [](lastStay /\ heCanAct) -> <> didSomething) .
+rewrites: 77 in 0ms cpu (1ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CHECK-STAY : modelCheck(init(both), ~ <> [](lastStay /\ heCanAct) -> <> reachedHer) .
+rewrites: 159 in 4ms cpu (0ms real) (39750 rewrites/second)
+result ModelCheckResult: counterexample({< sofa | false | notMade | notMade | both | begin >, 'go-kitchen}, {< kitchen | false | notMade | notMade | both | moved >, 'return} {< sofa | false | notMade | notMade | both | moved >, 'go-kitchen})
+==========================================
+reduce in CHECK-STAY : modelCheck(init(both), ~ <> [](lastStay /\ heCanAct) -> <> allRight) .
+rewrites: 104 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< sofa | false | notMade | notMade | both | begin >, 'go-kitchen} {< kitchen | false | notMade | notMade | both | moved >, 'fill-glass} {< kitchen | true | notMade | notMade | both | moved >, 'return} {< sofa | true | notMade | notMade | both | moved >, 'offer-water} {< sofa | true | pending | notMade | both | offered >, 'offer-affection} {< sofa | true | pending | pending | both | offered >, 'accept-water} {< sofa | true | accepted | pending | both | answered >, 'stay}, {< sofa | true | accepted | pending | both | stayed >, 'stay})
+==========================================
+reduce in CHECK-STAY : modelCheck(init(both), ~ <> []sheOwesAnswer /\ ~ <> [](lastStay /\ heCanAct) -> <> allRight) .
+rewrites: 707 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< sofa | false | notMade | notMade | both | begin >, 'go-kitchen} {< kitchen | false | notMade | notMade | both | moved >, 'return} {< sofa | false | notMade | notMade | both | moved >, 'offer-affection} {< sofa | false | notMade | pending | both | offered >, 'go-kitchen} {< kitchen | false | notMade | pending | both | moved >, 'return} {< sofa | false | notMade | pending | both | moved >, 'accept-affection} {< sofa | false | notMade | accepted | both | answered >, 'go-kitchen}, {< kitchen | false | notMade | accepted | both | moved >, 'return} {< sofa | false | notMade | accepted | both | moved >, 'go-kitchen})
+==========================================
+reduce in CHECK-STAY : modelCheck(init(water), ~ <> []sheOwesAnswer /\ ~ <> [](lastStay /\ heCanAct) -> <> allRight) .
+rewrites: 631 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< sofa | false | notMade | notMade | water | begin >, 'go-kitchen} {< kitchen | false | notMade | notMade | water | moved >, 'return} {< sofa | false | notMade | notMade | water | moved >, 'offer-affection} {< sofa | false | notMade | pending | water | offered >, 'go-kitchen} {< kitchen | false | notMade | pending | water | moved >, 'return} {< sofa | false | notMade | pending | water | moved >, 'decline-affection} {< sofa | false | notMade | declined | water | answered >, 'go-kitchen}, {< kitchen | false | notMade | declined | water | moved >, 'return} {< sofa | false | notMade | declined | water | moved >, 'go-kitchen})
+==========================================
+reduce in CHECK-STAY : modelCheck(init(affection), ~ <> []sheOwesAnswer /\ ~ <> [](lastStay /\ heCanAct) -> <> allRight) .
+rewrites: 624 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< sofa | false | notMade | notMade | affection | begin >, 'go-kitchen}, {< kitchen | false | notMade | notMade | affection | moved >, 'return} {< sofa | false | notMade | notMade | affection | moved >, 'go-kitchen})
+==========================================
+reduce in CHECK-STAY : modelCheck(init(nothing), <> allRight) .
+rewrites: 8 in 0ms cpu (0ms real) (~ rewrites/second)
+result Bool: true
+==========================================
+reduce in CHECK-STAY : modelCheck(init(other), ~ <> []sheOwesAnswer /\ ~ <> [](lastStay /\ heCanAct) -> <> allRight) .
+rewrites: 246 in 0ms cpu (0ms real) (~ rewrites/second)
+result ModelCheckResult: counterexample({< sofa | false | notMade | notMade | other | begin >, 'go-kitchen} {< kitchen | false | notMade | notMade | other | moved >, 'fill-glass} {< kitchen | true | notMade | notMade | other | moved >, 'return} {< sofa | true | notMade | notMade | other | moved >, 'offer-water} {< sofa | true | pending | notMade | other | offered >, 'offer-affection} {< sofa | true | pending | pending | other | offered >, 'decline-water} {< sofa | true | declined | pending | other | answered >, 'decline-affection} {< sofa | true | declined | declined | other | answered >, 'stay}, {< sofa | true | declined | declined | other | stayed >, 'stay})
+loaded: True

@@ -1,0 +1,18 @@
+load sofa.maude
+select CHECK .
+search init(both) =>* S:Scene such that false .
+red modelCheck(init(nothing), <> didSomething) .
+red modelCheck(init(other), <> didSomething) .
+red modelCheck(init(both), <> reachedHer) .
+red modelCheck(init(both), <> allRight) .
+select CHECK-STAY .
+search init(both) =>* S:Scene such that false .
+red modelCheck(init(both), <> didSomething) .
+red modelCheck(init(both), (~ <> [] (heCanAct /\ lastStay)) -> <> didSomething) .
+red modelCheck(init(both), (~ <> [] (heCanAct /\ lastStay)) -> <> reachedHer) .
+red modelCheck(init(both), (~ <> [] (heCanAct /\ lastStay)) -> <> allRight) .
+red modelCheck(init(both), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer)) -> <> allRight) .
+red modelCheck(init(water), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer)) -> <> allRight) .
+red modelCheck(init(affection), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer)) -> <> allRight) .
+red modelCheck(init(nothing), <> allRight) .
+red modelCheck(init(other), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer)) -> <> allRight) .

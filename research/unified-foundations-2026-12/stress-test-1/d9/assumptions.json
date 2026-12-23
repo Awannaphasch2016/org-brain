@@ -1,0 +1,8 @@
+{
+ "A1 he does not stay for ever while he can act": "(~ <> [] (heCanAct /\\ lastStay))",
+ "A2 she answers every offer in the end": "(~ <> [] sheOwesAnswer)",
+ "A3 if he can go for water again and again, he goes": "([] <> canGo -> <> inKitchen)",
+ "A4 if he can fill the glass again and again, he fills it": "([] <> canFill -> <> holdsWater)",
+ "A5 if he can offer the water again and again, he offers it": "([] <> canOfferW -> <> madeW)",
+ "A6 if he can offer affection again and again, he offers it": "([] <> canOfferA -> <> madeA)"
+}

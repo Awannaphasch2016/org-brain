@@ -1,0 +1,16 @@
+load sofa.maude
+select CHECK-STAY .
+red modelCheck(init(both), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer) /\ ([] <> canGo -> <> inKitchen) /\ ([] <> canFill -> <> holdsWater) /\ ([] <> canOfferW -> <> madeW) /\ ([] <> canOfferA -> <> madeA)) -> <> allRight) .
+red modelCheck(init(water), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer) /\ ([] <> canGo -> <> inKitchen) /\ ([] <> canFill -> <> holdsWater) /\ ([] <> canOfferW -> <> madeW) /\ ([] <> canOfferA -> <> madeA)) -> <> allRight) .
+red modelCheck(init(affection), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer) /\ ([] <> canGo -> <> inKitchen) /\ ([] <> canFill -> <> holdsWater) /\ ([] <> canOfferW -> <> madeW) /\ ([] <> canOfferA -> <> madeA)) -> <> allRight) .
+red modelCheck(init(nothing), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer) /\ ([] <> canGo -> <> inKitchen) /\ ([] <> canFill -> <> holdsWater) /\ ([] <> canOfferW -> <> madeW) /\ ([] <> canOfferA -> <> madeA)) -> <> allRight) .
+red modelCheck(init(other), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer) /\ ([] <> canGo -> <> inKitchen) /\ ([] <> canFill -> <> holdsWater) /\ ([] <> canOfferW -> <> madeW) /\ ([] <> canOfferA -> <> madeA)) -> <> allRight) .
+red modelCheck(init(both), ((~ <> [] sheOwesAnswer) /\ ([] <> canGo -> <> inKitchen) /\ ([] <> canFill -> <> holdsWater) /\ ([] <> canOfferW -> <> madeW) /\ ([] <> canOfferA -> <> madeA)) -> <> allRight) .
+red modelCheck(init(both), ((~ <> [] (heCanAct /\ lastStay)) /\ ([] <> canGo -> <> inKitchen) /\ ([] <> canFill -> <> holdsWater) /\ ([] <> canOfferW -> <> madeW) /\ ([] <> canOfferA -> <> madeA)) -> <> allRight) .
+red modelCheck(init(both), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer) /\ ([] <> canFill -> <> holdsWater) /\ ([] <> canOfferW -> <> madeW) /\ ([] <> canOfferA -> <> madeA)) -> <> allRight) .
+red modelCheck(init(both), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer) /\ ([] <> canGo -> <> inKitchen) /\ ([] <> canOfferW -> <> madeW) /\ ([] <> canOfferA -> <> madeA)) -> <> allRight) .
+red modelCheck(init(both), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer) /\ ([] <> canGo -> <> inKitchen) /\ ([] <> canFill -> <> holdsWater) /\ ([] <> canOfferA -> <> madeA)) -> <> allRight) .
+red modelCheck(init(both), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer) /\ ([] <> canGo -> <> inKitchen) /\ ([] <> canFill -> <> holdsWater) /\ ([] <> canOfferW -> <> madeW)) -> <> allRight) .
+red modelCheck(init(both), ((~ <> [] (heCanAct /\ lastStay))) -> <> didSomething) .
+red modelCheck(init(both), ((~ <> [] (heCanAct /\ lastStay)) /\ ([] <> canOfferA -> <> madeA)) -> <> reachedHer) .
+red modelCheck(init(other), ((~ <> [] (heCanAct /\ lastStay)) /\ (~ <> [] sheOwesAnswer) /\ ([] <> canGo -> <> inKitchen) /\ ([] <> canFill -> <> holdsWater) /\ ([] <> canOfferW -> <> madeW) /\ ([] <> canOfferA -> <> madeA)) -> <> reachedHer) .
