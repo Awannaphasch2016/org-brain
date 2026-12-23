@@ -1,0 +1,16 @@
+== GATE2: 7 reachable states
+  approve  | right held                 | NOT falsifiable in the interval
+  approve  | obligation not open        | NOT falsifiable in the interval
+  approve  | still the latest decision  | NOT falsifiable in the interval
+  reject   | right held                 | NOT falsifiable in the interval
+  reject   | still the latest decision  | NOT falsifiable in the interval
+  revise   | right held                 | NOT falsifiable in the interval
+  revise   | still the latest decision  | NOT falsifiable in the interval
+== GATE2-OPEN: 44 reachable states
+  approve  | right held                 | FLAGGED: allow-approve > lose-right
+  approve  | obligation not open        | FLAGGED: allow-approve > raise
+  approve  | still the latest decision  | FLAGGED: allow-approve > replace-by-revise
+  reject   | right held                 | FLAGGED: allow-reject > lose-right
+  reject   | still the latest decision  | NOT falsifiable in the interval
+  revise   | right held                 | FLAGGED: allow-revise > lose-right
+  revise   | still the latest decision  | NOT falsifiable in the interval

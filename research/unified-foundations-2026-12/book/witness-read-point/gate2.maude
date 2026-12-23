@@ -1,0 +1,37 @@
+*** The gate with the three things a decision is checked against, each as state,
+*** so that the read-point check can be run on every guard of every delayed act.
+*** Hugo, 24 Dec 2026. Scratchpad only. Everything here is supplied by me.
+mod GATE2 is
+  sorts Obl Outcome Doing Right Latest Phase G .
+  ops atGate closed stopped working : -> Phase [ctor] .
+  ops noObl open : -> Obl [ctor] .
+  ops approve reject revise : -> Outcome [ctor] .
+  op idle : -> Doing [ctor] .  op pending : Outcome -> Doing [ctor] .
+  ops has lost : -> Right [ctor] .                 *** the decider's right to decide
+  op none : -> Latest [ctor] . op last : Outcome -> Latest [ctor] .   *** the latest decision recorded on this commit
+  *** < phase | obligation | effect being carried out | decider's right | latest decision >
+  op <_|_|_|_|_> : Phase Obl Doing Right Latest -> G [ctor] .
+  var O : Obl . var D : Doing . var R : Right . var L : Latest . var X : Outcome .
+
+  *** DECISIONS. Guards as the platform reads them AT THE CLICK:
+  ***   approve: right held, obligation not open, no decision yet on this commit
+  ***   reject, revise: right held, no decision yet
+  rl [allow-approve] : < atGate | noObl | idle | has | none > => < atGate | noObl | pending(approve) | has | last(approve) > .
+  rl [allow-reject]  : < atGate | O | idle | has | none > => < atGate | O | pending(reject) | has | last(reject) > .
+  rl [allow-revise]  : < atGate | O | idle | has | none > => < atGate | O | pending(revise) | has | last(revise) > .
+  *** EFFECTS, carried out later with no second look (the code as it was, simplified)
+  rl [approve-lands] : < atGate | O | pending(approve) | R | L > => < closed | O | idle | R | L > .
+  rl [reject-lands]  : < atGate | O | pending(reject) | R | L > => < stopped | O | idle | R | L > .
+  rl [revise-lands]  : < atGate | O | pending(revise) | R | L > => < working | O | idle | R | L > .
+endm
+
+*** What other parties and the world may do in between. Each rule is one writer of one guarded variable.
+mod GATE2-OPEN is
+  including GATE2 .
+  var O : Obl . var D : Doing . var R : Right . var L : Latest . var X : Outcome . var P : Phase .
+  rl [raise]      : < atGate | noObl | D | R | L > => < atGate | open | D | R | L > .           *** an obligation is recorded
+  rl [lose-right] : < atGate | O | D | has | L > => < atGate | O | D | lost | L > .             *** the decider's right is taken back
+  *** a later revision or rejection replaces an approval while it is unmerged (decideOpenCard)
+  rl [replace-by-revise] : < atGate | O | pending(approve) | R | last(approve) > => < atGate | O | pending(approve) | R | last(revise) > .
+  rl [replace-by-reject] : < atGate | O | pending(approve) | R | last(approve) > => < atGate | O | pending(approve) | R | last(reject) > .
+endm

@@ -1,0 +1,7 @@
+load gate-as-it-stood.maude
+*** The one guard of a delayed act in the witness as it stood: allow-approve needs the obligation not open.
+*** Interval: doing = pending(approve). Search for a state inside the interval where the guard is false.
+select CHECK-A .
+search [1] init =>* < P:Phase | open | C:Clock | pending(approve) | L:Last > .
+select CHECK-B .
+search [1] init =>* < P:Phase | open | C:Clock | pending(approve) | L:Last > .

@@ -1,0 +1,6 @@
+search [1] in CHECK-A : init =>* < P:Phase | open | C:Clock | pending(approve) | L:Last > .
+No solution.
+states: 170  rewrites: 561 in 0ms cpu (0ms real) (~ rewrites/second)
+search [1] in CHECK-B : init =>* < P:Phase | open | C:Clock | pending(approve) | L:Last > .
+Solution 1 (state 28)
+states: 29  rewrites: 42 in 0ms cpu (0ms real) (~ rewrites/second)
