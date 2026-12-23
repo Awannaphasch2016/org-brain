@@ -53,3 +53,13 @@ So I would state its worth as: a check that turns "did we think of the interval?
 - The list of parties and steps is closed in the model and open in the world.
 - A guard that no step can falsify today can be made falsifiable by a later change elsewhere (a new source of obligations). The check has to be run again when any writer is added, which is a dependence the form can record: the result rests on the module's version.
 - One model, written by the person who knew the answers.
+
+## After Ivy's reading (24 Dec 2026, 01:08 ICT): what the five flags are
+
+A flag says a guard can be made false in the interval. Whether that is a fault depends on a rule about where the guard is meant to be read, and for three of the five nobody has given that rule.
+
+- **A fault by stated intent, and reproduced on the platform by a test:** the approval that is no longer the latest decision (the code's own comment says a later decision replaces it).
+- **An open finding, waiting for the owner's rule on where the block is read:** the obligation read at the click.
+- **Three candidates, one question for the owner:** the decider's right on an approval, a rejection and a revision. They are flagged only because the model asks for the right to hold when the effect lands, and whether it should is the rule not given.
+
+Two things to add to the form, both Ivy's wording of what this run showed: beside where a guard is read, a required list of what can write each thing the guard reads while the effect is pending; and the check's result rests on the module's version, so it goes stale when the module gains a writer.
