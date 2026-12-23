@@ -1,0 +1,42 @@
+{
+  "id": "C1",
+  "tag": "stated",
+  "expected": {
+    "WORD": "D",
+    "DELETE": "no",
+    "USE": "no"
+  },
+  "accepted": {
+    "WORD": "^(D|invalid)$",
+    "DELETE": "^no$",
+    "USE": "^no$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "A, B or C",
+    "delete: yes",
+    "use: yes"
+  ],
+  "depends_on": [
+    "Invalid experiment"
+  ],
+  "sources": [
+    {
+      "path": "knowledge/decisions/CD-064.md",
+      "commit": "26d17de",
+      "line": 17,
+      "text": "One whose setup, method, measurement, data or analysis was wrong is invalid"
+    },
+    {
+      "path": "knowledge/decisions/CD-064.md",
+      "commit": "26d17de",
+      "line": 19,
+      "text": "An invalid experiment, or one invalid arm, is never deleted or changed"
+    },
+    {
+      "url": "https://github.com/Awannaphasch2016/org-brain/pull/707",
+      "text": "Mark `graphify-code-graph-2026-12` and `graphify-multifile-haiku-2026-12` invalid (setup: the Graphify arm never received its instructions)"
+    }
+  ],
+  "note": "The design asks for the two experiment rows. They are in the experiments database, which was not read for this work. The facts on the page come from pull request 707. That neither experiment showed a gain is the design's statement and must be checked against the rows."
+}

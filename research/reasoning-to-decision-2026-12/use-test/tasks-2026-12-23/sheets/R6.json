@@ -1,0 +1,40 @@
+{
+  "id": "R6",
+  "tag": "reasoned",
+  "expected": {
+    "FINISHED": "no",
+    "TITLE": "D"
+  },
+  "accepted": {
+    "FINISHED": "^no$",
+    "TITLE": "^D$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "finished: yes",
+    "title A, B or C"
+  ],
+  "depends_on": [
+    "Phase agent",
+    "Run",
+    "Stop reason"
+  ],
+  "sources": [
+    {
+      "path": "lib/thread-messages.mjs",
+      "commit": "61e1850",
+      "line": 432,
+      "text": "without a card has replied; whether its step is done is for the reply"
+    },
+    {
+      "path": "docs/slack-message-style.md",
+      "commit": "61e1850",
+      "line": 32,
+      "text": "Release · replied, no card"
+    },
+    {
+      "url": "https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7718740227",
+      "text": "A step that ends without an approval card no longer shows a green tick."
+    }
+  ]
+}

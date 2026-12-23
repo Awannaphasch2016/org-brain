@@ -1,0 +1,53 @@
+{
+  "id": "S2",
+  "tag": "stated",
+  "expected": {
+    "TEXT1": "C",
+    "TEXT2": "B",
+    "TEXT3": "A",
+    "COUNT": "3"
+  },
+  "accepted": {
+    "TEXT1": "^C$",
+    "TEXT2": "^B$",
+    "TEXT3": "^A$",
+    "COUNT": "^(3|three)$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "any other letter",
+    "any other number"
+  ],
+  "depends_on": [
+    "Platform agent",
+    "Delegate agent",
+    "Phase agent"
+  ],
+  "sources": [
+    {
+      "path": "GLOSSARY.md",
+      "commit": "0625387",
+      "line": 11,
+      "text": "three different things carry the name"
+    },
+    {
+      "path": "docs/agent-bus/README.md",
+      "commit": "57615c9",
+      "line": 3,
+      "text": "lets Claude Code sessions act as persistent agents"
+    },
+    {
+      "path": "docs/agent-delegation.md",
+      "commit": "57615c9",
+      "line": 3,
+      "text": "A person can register an AI agent and give it some of their own gate decisions"
+    },
+    {
+      "path": "agents/architecture/agent/core.md",
+      "commit": "57615c9",
+      "line": 1,
+      "text": "You turn one approved SRS into an architecture design"
+    }
+  ],
+  "note": "Arm A may well be right on this page, because each text describes its own agent. The commit message of 0625387 is the record of the event."
+}

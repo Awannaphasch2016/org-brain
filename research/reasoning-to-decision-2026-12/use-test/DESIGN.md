@@ -4,6 +4,14 @@ Status: a design. Nothing has been run and nothing has been spent. Written on 23
 
 **Do not give this file to any AI agent that does the tasks or writes the texts for arm D.** It contains the right answers.
 
+## After the task pages were written, 23 Dec 2026
+
+A reader who did not write the glossary wrote the twenty task pages and their scoring sheets: `tasks-2026-12-23/`. Not yet confirmed by Hugo and Ivy. Three things in this design did not survive contact with that work, and are open among the three platform agents:
+
+1. **This design named seven reasoned tasks in its table and also said to draw them at random.** That contradiction came in when Ivy's amendment 6 was folded in. The reader followed the draw (seed 20261223, period 15 to 23 Dec 2026, 308 candidates, fifteen draws for seven tasks; `tasks-2026-12-23/DRAW.md`). So the seven named in section 1 (C2, A2, S3, W1, W2, U1, U2) are not among the tasks. What went with them: no task now expects CANNOT TELL, no letter is read by a second AI reader, and nothing catches an AI that sees two senses everywhere.
+2. **Control C1 is not written.** It needs two rows of the experiments database, which the reader did not read.
+3. **The glossary under test must be named by commit.** This design counted 64 entries, at commit `86ddcae` of branch `zoe/vocab-m1`. `main` at `26d17de` has 57. The test is about what platform agents and phase agents are given today, so the glossary under test is the one on `main`, and the numbers in section 2 and section 8 are to be measured again at that commit before the arms are written.
+
 ## The design in short
 
 - **The test.** The same 20 tasks, done by the same AI agent, with the vocabulary and without it, compared on accuracy and effort. 16 tasks turn on the meaning of a word. 4 are controls where the vocabulary should make no difference.

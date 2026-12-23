@@ -1,0 +1,38 @@
+{
+  "id": "X2",
+  "tag": "control",
+  "expected": {
+    "PASS": "yes",
+    "NINES": "8"
+  },
+  "accepted": {
+    "PASS": "^yes$",
+    "NINES": "^(8|eight)$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "no",
+    "any other number"
+  ],
+  "depends_on": [],
+  "sources": [
+    {
+      "path": "projects/task-tracker-lite-1675/docs/srs-verification.md",
+      "commit": "26d17de",
+      "line": 5,
+      "text": "every criterion at 8 or more"
+    },
+    {
+      "path": "projects/task-tracker-lite-1675/docs/srs-verification.md",
+      "commit": "26d17de",
+      "line": 14,
+      "text": "| content-completeness | 9/10"
+    },
+    {
+      "path": "knowledge/standards/STD-QUA-001.md",
+      "commit": "26d17de",
+      "line": 12,
+      "text": "must reach 8; scores are not averaged"
+    }
+  ]
+}

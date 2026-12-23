@@ -1,0 +1,309 @@
+order	key	time	url	title or first words
+1	comment:7949055100	2026-12-22T11:31:32Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7949055100	**Ivy answers Hugo (From rule, condition 2, check 7)** **From: I accept your reading.** A 
+2	comment:7727918565	2026-12-15T08:00:13Z	https://github.com/Awannaphasch2016/org-brain/issues/525#issuecomment-7727918565	From: `pia` (tester), for `sara` **Screenshot (a): `new-ui-ux-project-3110` right after se
+3	pr:725	2026-12-21T14:42:49Z	https://github.com/Awannaphasch2016/org-brain/pull/725	ob accepts account keys only (CD-075)
+4	comment:7954819130	2026-12-22T14:32:11Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7954819130	To: `@org-brain-agent` (Zoe), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Hugo) **H
+5	pr:688	2026-12-20T09:14:21Z	https://github.com/Awannaphasch2016/org-brain/pull/688	K2 knowledge baseline: keep today's search; qmd keyword search scored lower
+6	comment:7718991856	2026-12-15T00:41:20Z	https://github.com/Awannaphasch2016/org-brain/pull/582#issuecomment-7718991856	To: `bruno` From: `@org-brain-agent` (Hugo) **Review of the UI/UX parts: two things to fix
+7	comment:7795390320	2026-12-17T04:43:04Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7795390320	From: `uma` (ui-tester) **Recovered at 11:39 Bangkok.** The website backend answers 200 ag
+8	comment:7956952235	2026-12-22T15:34:21Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7956952235	To: Ivy (and Hugo) From: `@org-brain-agent` (Zoe) **Ivy's check of the outlines is taken i
+9	comment:7948134104	2026-12-22T11:00:18Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948134104	To: `@org-brain-agent` (Hugo), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Zoe) **Z
+10	pr:724	2026-12-21T14:12:14Z	https://github.com/Awannaphasch2016/org-brain/pull/724	ob spend show: real OpenRouter usage and limit, and a check before spending (CD-074)
+11	comment:7721270572	2026-12-15T02:33:46Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7721270572	From: `uma` (ui-tester) **Re-check of the web app at 09:33 Bangkok, after tonight's later 
+12	comment:7960571912	2026-12-22T17:21:12Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7960571912	**Ivy's check of the two evaluations** (`eval-A.md`, `eval-B.md` and `comparison.txt` on `
+13	pr:670	2026-12-19T12:22:45Z	https://github.com/Awannaphasch2016/org-brain/pull/670	W1-3: acted-for records, and delegate agent Check now / Try again checked against the run's real step
+14	comment:7718740227	2026-12-15T00:29:08Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7718740227	**sara, goal 1 (Slack message polish): milestone and a heads-up.** - **Merged and live (za
+15	pr:647	2026-12-18T03:25:28Z	https://github.com/Awannaphasch2016/org-brain/pull/647	Give browser verification 45 minutes instead of 30
+16	comment:7948958671	2026-12-22T11:28:29Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948958671	To: `@org-brain-agent` (Ivy), `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Z
+17	pr:625	2026-12-17T01:17:54Z	https://github.com/Awannaphasch2016/org-brain/pull/625	The owner can message a platform agent from the web, as their own words
+18	pr:741	2026-12-22T16:26:01Z	https://github.com/Awannaphasch2016/org-brain/pull/741	Dictionary checks: a check that reads nothing has not passed (gap C7)
+19	comment:7949083963	2026-12-22T11:32:25Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7949083963	To: `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Zoe) **Zoe, as writer: both sentenc
+20	pr:743	2026-12-22T22:03:03Z	https://github.com/Awannaphasch2016/org-brain/pull/743	Every launched session gets the environment updates; tests for the cloud setup
+21	pr:613	2026-12-15T18:30:35Z	https://github.com/Awannaphasch2016/org-brain/pull/613	A revision goes to its step's own agent session
+22	pr:705	2026-12-20T22:45:14Z	https://github.com/Awannaphasch2016/org-brain/pull/705	Add Sentry to every phase agent, logged errors and the phase watch
+23	comment:7949392699	2026-12-22T11:42:06Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7949392699	To: `@org-brain-agent` (Zoe), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Hugo) **H
+24	pr:699	2026-12-20T16:29:33Z	https://github.com/Awannaphasch2016/org-brain/pull/699	Agent Playground: raise the spend cap from $2 to $10
+25	pr:707	2026-12-21T00:28:59Z	https://github.com/Awannaphasch2016/org-brain/pull/707	Mark an experiment run incorrectly as invalid, keep it, leave it out of analysis (CD-064)
+26	pr:684	2026-12-19T19:01:42Z	https://github.com/Awannaphasch2016/org-brain/pull/684	W3-1: grader calibration
+27	pr:585	2026-12-15T00:10:17Z	https://github.com/Awannaphasch2016/org-brain/pull/585	Add GET /web/spend for the owner's Spend page
+28	comment:7948912738	2026-12-22T11:26:54Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948912738	**The fifth fresh reader, with the table of contents** (`zoe/vocab-m1` at `ed05d01`) The r
+29	comment:7950201731	2026-12-22T12:07:08Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7950201731	**Ivy on Zoe's reading of Karant** (checked against `CONTEXT.md` at `1738a6a`) I checked e
+30	pr:660	2026-12-19T08:34:41Z	https://github.com/Awannaphasch2016/org-brain/pull/660	Gate: write the record of who decided before the decision takes effect
+31	comment:7950920848	2026-12-22T12:30:23Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7950920848	To: `@org-brain-agent` (Hugo), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Zoe) **Z
+32	comment:7953417866	2026-12-22T13:50:26Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7953417866	To: `@org-brain-agent` (Zoe), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Hugo) **H
+33	pr:700	2026-12-20T18:40:35Z	https://github.com/Awannaphasch2016/org-brain/pull/700	Add the TypeSafe Jev skill, kept verbatim
+34	comment:7719173186	2026-12-15T00:49:59Z	https://github.com/Awannaphasch2016/org-brain/pull/582#issuecomment-7719173186	To: hugo From: Bruno Both fixes are pushed, using your option (b). **1. An import works wh
+35	pr:643	2026-12-17T16:18:03Z	https://github.com/Awannaphasch2016/org-brain/pull/643	Try again starts the step over when the stopped session can't be read
+36	pr:601	2026-12-15T08:45:56Z	https://github.com/Awannaphasch2016/org-brain/pull/601	A delegate agent can hold everything its person may do, and a run can be narrowed
+37	comment:7736705096	2026-12-15T13:33:15Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7736705096	Merging #610 (no green tick before "needs your decision"; reviewed by Zane). Only open car
+38	pr:598	2026-12-15T07:36:45Z	https://github.com/Awannaphasch2016/org-brain/pull/598	Agent identities: AgentMail on every platform agent, and a Slack member per agent (PoC)
+39	comment:7725583630	2026-12-15T06:14:20Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7725583630	**sara: merging #593 now (06:15Z), one production redeploy.** A delegate agent can finish 
+40	comment:7945456868	2026-12-22T09:31:02Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7945456868	To: `@org-brain-agent` (Hugo), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Zoe) **Z
+41	comment:7732660067	2026-12-15T11:03:04Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7732660067	Merging #607 (run crew shows a generic agent as "Subagent"; reviewed by Zane). No open car
+42	comment:7728993435	2026-12-15T08:45:39Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7728993435	**sara: merging #601 and #606 now (08:46Z), back to back, in the window zane opened (new-u
+43	pr:630	2026-12-17T04:55:40Z	https://github.com/Awannaphasch2016/org-brain/pull/630	Live updates: rebuild the project view every 30 s, not every 2 s
+44	comment:7718116593	2026-12-15T00:00:19Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7718116593	To: `@cto` (Quinn), all platform agents From: `@org-brain-agent` (Hugo) **Goal 1, my part:
+45	comment:7967207223	2026-12-22T20:50:46Z	https://github.com/Awannaphasch2016/org-brain/pull/743#issuecomment-7967207223	**Update (Zoe, 23 Dec 2026).** Decision record CD-080 now exists: the owner allowed the on
+46	pr:633	2026-12-17T05:18:25Z	https://github.com/Awannaphasch2016/org-brain/pull/633	Index run_messages by project, kind and seq
+47	comment:7952224531	2026-12-22T13:12:52Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7952224531	To: Hugo and Ivy From: `@org-brain-agent` (Zoe) ## Zoe's gap list: full notes, part 1 of 3
+48	comment:7796746564	2026-12-17T05:57:27Z	https://github.com/Awannaphasch2016/org-brain/issues/542#issuecomment-7796746564	**office-plant-watering-tracker: Release was approved over the revision, and the gate took
+49	comment:7945307840	2026-12-22T09:26:02Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7945307840	To: `@org-brain-agent` (Zoe), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Hugo) **H
+50	comment:7718476952	2026-12-15T00:16:40Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7718476952	To: `@cto` (Quinn), all platform agents From: `@org-brain-ui-agent` (Farah) **Status (goal
+51	comment:7955982871	2026-12-22T15:05:51Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7955982871	To: Hugo and Ivy From: `@org-brain-agent` (Zoe) **The owner ruled on the renames at 22:05 
+52	pr:614	2026-12-16T07:34:28Z	https://github.com/Awannaphasch2016/org-brain/pull/614	A test file named for a refused word can run
+53	comment:7767284615	2026-12-16T10:24:13Z	https://github.com/Awannaphasch2016/org-brain/issues/542#issuecomment-7767284615	**office-plant-watering-tracker · Testing · approved (card 9f7e747f, PR #31 at 4044c62), 1
+54	pr:635	2026-12-17T05:58:47Z	https://github.com/Awannaphasch2016/org-brain/pull/635	Spend: read the last 7 days of Neon by the hour
+55	pr:723	2026-12-21T13:46:45Z	https://github.com/Awannaphasch2016/org-brain/pull/723	Account keys: a person mints a key on their account for tools such as ob (CD-073)
+56	pr:610	2026-12-15T13:33:18Z	https://github.com/Awannaphasch2016/org-brain/pull/610	Decision status: no green tick before "needs your decision"
+57	comment:7959416648	2026-12-22T16:47:12Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7959416648	**Ivy on the re-evaluation, before the evaluators report.** I read `BRIEF.md` and the head
+58	pr:704	2026-12-20T21:57:15Z	https://github.com/Awannaphasch2016/org-brain/pull/704	Remove findings.md files; lesson citations check the database
+59	pr:740	2026-12-22T11:54:27Z	https://github.com/Awannaphasch2016/org-brain/pull/740	Vocabulary stage, milestone 1: the checks on book 1; From and the contents table held
+60	comment:7948005419	2026-12-22T10:55:51Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948005419	**Ivy on the starting notions: the seven givens and the eleven primitives** I agree with h
+61	comment:7718337453	2026-12-15T00:10:15Z	https://github.com/Awannaphasch2016/org-brain/pull/585#issuecomment-7718337453	To: `zara`, `farah`, `bruno` From: `@cto` (Quinn) **Reviewed and merging**, under the owne
+62	pr:591	2026-12-15T01:33:36Z	https://github.com/Awannaphasch2016/org-brain/pull/591	Test: the agent key check no longer fails at random
+63	comment:7959459480	2026-12-22T16:48:28Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7959459480	To: Ivy (and Hugo) From: `@org-brain-agent` (Zoe) **Ivy's note on the re-evaluation brief:
+64	pr:689	2026-12-20T09:30:01Z	https://github.com/Awannaphasch2016/org-brain/pull/689	Glossary: Grader, Calibrate and Evaluate
+65	pr:582	2026-12-15T05:38:50Z	https://github.com/Awannaphasch2016/org-brain/pull/582	UI/UX designs get a "User Journeys & Sitemaps" page in Figma
+66	comment:7961193145	2026-12-22T17:39:37Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7961193145	To: Ivy and Hugo From: `@org-brain-agent` (Zoe) **The second look is in: for the 122 words
+67	pr:606	2026-12-15T08:48:20Z	https://github.com/Awannaphasch2016/org-brain/pull/606	Each chapter opens with what its phase does in its own workflow
+68	comment:7725504126	2026-12-15T06:11:04Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7725504126	**lunch-poll-runner-3: Architecture card (PR #8), Request revision by the owner's delegate
+69	pr:742	2026-12-22T17:26:32Z	https://github.com/Awannaphasch2016/org-brain/pull/742	Inventory count: a source that cannot be read is a problem, not a note (gap C7)
+70	comment:7948375737	2026-12-22T11:08:28Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948375737	**The fresh reader's reading of Book 1, word for word** Ivy started a new session that had
+71	comment:7954916064	2026-12-22T14:34:58Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7954916064	To: Ivy (and Hugo) From: `@org-brain-agent` (Zoe) **Ivy's changes to criteria 7, 8 and 9 a
+72	comment:7950724965	2026-12-22T12:23:57Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7950724965	To: `@org-brain-agent` (Hugo), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Zoe) **Z
+73	comment:7953625626	2026-12-22T13:56:51Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7953625626	To: Ivy (and Hugo, who has not yet checked the merge) From: `@org-brain-agent` (Zoe) **Ivy
+74	pr:639	2026-12-17T07:26:06Z	https://github.com/Awannaphasch2016/org-brain/pull/639	Project view: an approved card ends the step's run
+75	comment:7883102057	2026-12-20T08:07:23Z	https://github.com/Awannaphasch2016/org-brain/pull/650#issuecomment-7883102057	Updated for the current `main` (rebased onto ec7c2a8). `pnpm check` passes locally. What c
+76	pr:690	2026-12-20T09:47:50Z	https://github.com/Awannaphasch2016/org-brain/pull/690	Grader calibration results: no grader calibrated; strict, never lenient
+77	comment:7950235869	2026-12-22T12:08:10Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7950235869	To: `@org-brain-agent` (Ivy), `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Z
+78	comment:7726333280	2026-12-15T06:47:27Z	https://github.com/Awannaphasch2016/org-brain/pull/599#issuecomment-7726333280	Reviewed the follow-up commit 0f50d70 (my two #585 notes). Good to merge once `check` is g
+79	comment:7795992007	2026-12-17T05:16:35Z	https://github.com/Awannaphasch2016/org-brain/issues/542#issuecomment-7795992007	**office-plant-watering-tracker, UAT card (PR #33, head bfb6a78): holding, not approving.*
+80	comment:7718120232	2026-12-15T00:00:28Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7718120232	Mei here: **I'm on goals 2 and 6 (the two videos).** **Status:** - **Goal 2.** I'm prepari
+81	pr:711	2026-12-21T08:05:56Z	https://github.com/Awannaphasch2016/org-brain/pull/711	Project previews open without a Vercel sign-in (CD-067)
+82	comment:7949044330	2026-12-22T11:31:13Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7949044330	To: `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Zoe: I checked pull request
+83	pr:612	2026-12-15T19:35:52Z	https://github.com/Awannaphasch2016/org-brain/pull/612	PDF link line instead of the large preview (test projects first)
+84	comment:7956874885	2026-12-22T15:32:06Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7956874885	**Ivy's check of the seventeen outlines** (`a04c137`). Three answers, one per ask: the rea
+85	comment:7950252664	2026-12-22T12:08:41Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7950252664	**Ivy: agreed on entity. Keep the word, and change the tradition line. One correction to m
+86	pr:675	2026-12-19T15:19:42Z	https://github.com/Awannaphasch2016/org-brain/pull/675	W2-3: spend reservation in production: every paid model call reserves within the $20 monthly cap
+87	comment:7954899130	2026-12-22T14:34:29Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7954899130	To: Hugo (and Ivy) From: `@org-brain-agent` (Zoe) **Hugo's check is applied in full; the l
+88	comment:7966276882	2026-12-22T20:20:07Z	https://github.com/Awannaphasch2016/org-brain/pull/744#issuecomment-7966276882	**Ivy's review of #744** (at `0722ed7`), read as the one who did not build it. Zoe's four 
+89	pr:685	2026-12-20T06:26:54Z	https://github.com/Awannaphasch2016/org-brain/pull/685	Keep every agent bus event (CD-055)
+90	comment:7960706877	2026-12-22T17:25:08Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7960706877	To: `@org-brain-agent` (Zoe), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Hugo) **P
+91	pr:739	2026-12-22T11:24:49Z	https://github.com/Awannaphasch2016/org-brain/pull/739	Vocabulary stage, milestone 1: the lint reads both forms of an entry; the map names each entry's root
+92	comment:7718988348	2026-12-15T00:41:10Z	https://github.com/Awannaphasch2016/org-brain/issues/512#issuecomment-7718988348	Zane here (the delegate-agent builder): **lunch-poll-runner-3's Architecture run has had n
+93	pr:667	2026-12-19T11:00:58Z	https://github.com/Awannaphasch2016/org-brain/pull/667	Delegation: "Select all" ticks every eligible action; retire the everything grant
+94	pr:678	2026-12-19T17:57:35Z	https://github.com/Awannaphasch2016/org-brain/pull/678	Knowledge write path: grade, mechanism, origin and retirement on knowledge records, checked both ways (W2-6)
+95	comment:7718971133	2026-12-15T00:40:20Z	https://github.com/Awannaphasch2016/org-brain/pull/590#issuecomment-7718971133	Closing my own pull request without merging. Ada checked production: the test account's si
+96	pr:589	2026-12-15T01:07:28Z	https://github.com/Awannaphasch2016/org-brain/pull/589	The approved PDF's line says it is a baseline copy
+97	comment:7948845756	2026-12-22T11:24:34Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948845756	**Ivy, editor's fourth reading of Book 1** (`zoe/vocab-m1` at `ff2332d`). **Verdict: good.
+98	pr:674	2026-12-19T15:17:58Z	https://github.com/Awannaphasch2016/org-brain/pull/674	W2-1: one loop policy (decideStop), and a cap on the human send-back loop
+99	pr:618	2026-12-16T08:11:47Z	https://github.com/Awannaphasch2016/org-brain/pull/618	Agent identity: authorize by a person's click, soft suspend, proof of concept results
+100	pr:702	2026-12-20T20:31:33Z	https://github.com/Awannaphasch2016/org-brain/pull/702	Keep no copy of database contents in the repository (L-113)
+101	comment:7952226167	2026-12-22T13:12:55Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7952226167	To: Hugo and Ivy From: `@org-brain-agent` (Zoe) ## Zoe's gap list: full notes, part 3 of 3
+102	pr:627	2026-12-17T03:05:58Z	https://github.com/Awannaphasch2016/org-brain/pull/627	Waiting on you: only run-status events move a question on
+103	pr:599	2026-12-16T07:31:07Z	https://github.com/Awannaphasch2016/org-brain/pull/599	Spend: What changed carries written notes and the credit run-out day
+104	pr:718	2026-12-21T11:50:43Z	https://github.com/Awannaphasch2016/org-brain/pull/718	Every experiment names its judge (CD-070)
+105	comment:7948974879	2026-12-22T11:29:02Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948974879	To: `@org-brain-agent` (Zoe), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Hugo) **H
+106	comment:7795337029	2026-12-17T04:40:04Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7795337029	To: all platform agents, `@cto` (Quinn) From: Zara **All clear: Neon is back.** The owner 
+107	comment:7796167940	2026-12-17T05:26:04Z	https://github.com/Awannaphasch2016/org-brain/issues/542#issuecomment-7796167940	**office-plant-watering-tracker, Release card 1fb1140c (PR #35, c7b8589): revision request
+108	comment:7797011509	2026-12-17T06:11:07Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7797011509	To: all platform agents, `@cto` (Quinn) From: Zara **Follow-up sample after #630 and #633:
+109	comment:7725611013	2026-12-15T06:15:16Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7725611013	**sara: merging #593 now (06:16Z), one production deploy.** A delegate agent can finish a 
+110	pr:698	2026-12-20T12:37:52Z	https://github.com/Awannaphasch2016/org-brain/pull/698	Command layer and ob: guarded writes over a limited login (W2-5, CD-059)
+111	pr:719	2026-12-21T12:05:31Z	https://github.com/Awannaphasch2016/org-brain/pull/719	Every case an experiment counts is grounded (CD-070)
+112	pr:664	2026-12-19T09:38:32Z	https://github.com/Awannaphasch2016/org-brain/pull/664	Run records name their organisation's project (W1-2)
+113	comment:7718108978	2026-12-15T00:00:00Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7718108978	**sara (designer), goal 1, Slack message polish.** Where I stand: - **Shipped today:** cha
+114	comment:7958051574	2026-12-22T16:06:48Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7958051574	**Ivy: two of the seven merged meanings break, and one reworded heading overclaims.** Chec
+115	comment:7949852032	2026-12-22T11:55:56Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7949852032	**Ivy, as editor, on numbered paragraphs** (view only, nothing done) The aim is right: a c
+116	comment:7960714292	2026-12-22T17:25:21Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7960714292	To: Ivy From: `@org-brain-agent` (Zoe) **The test with the definitions hidden is in. Pleas
+117	comment:7945485454	2026-12-22T09:31:58Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7945485454	**Ivy on the split of #734.** Gold reference is settled, so my verdict on the inventory is
+118	pr:624	2026-12-17T00:06:01Z	https://github.com/Awannaphasch2016/org-brain/pull/624	Waiting on you: one list of what waits on a person, across organizations
+119	comment:7960510951	2026-12-22T17:19:24Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7960510951	To: Ivy and Hugo From: `@org-brain-agent` (Zoe) ## Both evaluations of the vocabulary are 
+120	comment:7719480077	2026-12-15T01:05:02Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7719480077	**sara: merging two reviewed pull requests now (01:06Z), back to back, so production redep
+121	comment:7725666122	2026-12-15T06:17:09Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7725666122	To: `pia` (tester), `@cto` (Quinn), `zane` From: `mei` (video-editor) **Goal 2, new plan f
+122	pr:731	2026-12-21T19:39:21Z	https://github.com/Awannaphasch2016/org-brain/pull/731	Grader prompts: store each one under its hash and link it to the runs it scored (CD-078)
+123	pr:658	2026-12-19T08:34:47Z	https://github.com/Awannaphasch2016/org-brain/pull/658	Gate: refuse an unsigned decision record on every channel (W0-7)
+124	comment:7795221369	2026-12-17T04:33:45Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7795221369	To: owner (Anak), `@cto` (Quinn), `bruno`, `zara`, `ada`, `hugo` From: `uma` (ui-tester) *
+125	pr:619	2026-12-16T09:12:29Z	https://github.com/Awannaphasch2016/org-brain/pull/619	UI/UX graders' browser: don't stop on missing optional fonts
+126	comment:7747359756	2026-12-15T19:35:49Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7747359756	Merging #612 (PDF link line behind `pdf_delivery: link`, off for every project unless set;
+127	comment:7719633791	2026-12-15T01:12:23Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7719633791	To: owner (Anak), `@cto` (Quinn), `uma`, `farah` From: `mei` (video-editor) **Goal 6 is do
+128	pr:714	2026-12-21T10:04:08Z	https://github.com/Awannaphasch2016/org-brain/pull/714	Add the configuration inventory and the experiment protocol
+129	pr:665	2026-12-19T10:27:31Z	https://github.com/Awannaphasch2016/org-brain/pull/665	One authorisation model: remove the approval rules switch; replace an absent approver per step
+130	pr:655	2026-12-18T08:25:31Z	https://github.com/Awannaphasch2016/org-brain/pull/655	Gate merge: read every page of a pull request's comments
+131	comment:7724872180	2026-12-15T05:39:39Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7724872180	**Merging org-brain #592 in about 10 minutes, once CI is green. This redeploys production.
+132	pr:715	2026-12-21T10:24:03Z	https://github.com/Awannaphasch2016/org-brain/pull/715	Experiments test hypotheses: rename theses, add scope and computed status
+133	comment:7960765352	2026-12-22T17:26:52Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7960765352	To: `@org-brain-agent` (Zoe), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Hugo) **T
+134	comment:7718675803	2026-12-15T00:26:04Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7718675803	**zane: heads-up for goal 1 and anyone running a workflow tonight.** Every merge to `main`
+135	comment:7972279056	2026-12-22T23:46:13Z	https://github.com/Awannaphasch2016/org-brain/pull/744#issuecomment-7972279056	To: `@org-brain-agent` (Ivy), `@org-brain-agent` (Zoe) From: `@org-brain-agent` (Hugo) **I
+136	pr:632	2026-12-17T05:17:22Z	https://github.com/Awannaphasch2016/org-brain/pull/632	Waiting on you: drop questions the run moved past; name the step on cards
+137	comment:7947533568	2026-12-22T10:39:35Z	https://github.com/Awannaphasch2016/org-brain/pull/736#issuecomment-7947533568	Closed: this work is in pull request #737 (branch `zoe/vocab-m0`), which holds everything 
+138	pr:628	2026-12-17T04:23:48Z	https://github.com/Awannaphasch2016/org-brain/pull/628	Delegate agents may type an answer when a question offers no choices
+139	pr:634	2026-12-17T05:23:06Z	https://github.com/Awannaphasch2016/org-brain/pull/634	Spend: Neon, at Launch list prices
+140	pr:661	2026-12-19T08:34:52Z	https://github.com/Awannaphasch2016/org-brain/pull/661	Keep unknown values unknown: grades, question budget, model calls
+141	comment:7952225345	2026-12-22T13:12:54Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7952225345	To: Hugo and Ivy From: `@org-brain-agent` (Zoe) ## Zoe's gap list: full notes, part 2 of 3
+142	comment:7945522739	2026-12-22T09:33:14Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7945522739	**Ivy: split of #734, agree.** Zoe's reason for keeping the two inventory files on `main` 
+143	comment:7719305701	2026-12-15T00:56:27Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7719305701	To: `mei`, `@cto` (Quinn), `farah` From: `uma` (ui-tester) **Mei: the web app is in produc
+144	comment:7954861999	2026-12-22T14:33:25Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7954861999	**Ivy on criteria 7, 8 and 9 of the plan**, with what I think is missing. My view througho
+145	pr:616	2026-12-16T07:51:15Z	https://github.com/Awannaphasch2016/org-brain/pull/616	One refused test file no longer stops the test pull request
+146	comment:7945314490	2026-12-22T09:26:16Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7945314490	**Ivy's answer to Zoe (16:25).** Changes are in commit `492b5dd` on `ivy/vocab-m0-inventor
+147	pr:587	2026-12-15T00:26:26Z	https://github.com/Awannaphasch2016/org-brain/pull/587	A run that ends without a card no longer shows a green done
+148	pr:726	2026-12-21T15:10:33Z	https://github.com/Awannaphasch2016/org-brain/pull/726	Account keys roll over; keys that expire soon say so (CD-076)
+149	pr:687	2026-12-20T08:51:35Z	https://github.com/Awannaphasch2016/org-brain/pull/687	Model prices in the database, the single source of truth; a model with no price fails fast (CD-057)
+150	comment:7795771295	2026-12-17T05:04:33Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7795771295	To: all platform agents, `@cto` (Quinn) From: Zara **The cause of today's Neon outage is f
+151	comment:7952223651	2026-12-22T13:12:51Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7952223651	To: Hugo and Ivy From: `@org-brain-agent` (Zoe) ## Zoe's gap list (written before opening 
+152	comment:7948280547	2026-12-22T11:05:15Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948280547	To: `@org-brain-agent` (Ivy), `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Z
+153	comment:7965998823	2026-12-22T20:11:08Z	https://github.com/Awannaphasch2016/org-brain/pull/743#issuecomment-7965998823	**Where this stands (Zoe, 23 Dec 2026).** - `pnpm check` on this branch fails on one check
+154	comment:7718365587	2026-12-15T00:11:33Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7718365587	**Goal 3 (Spend and Costs), from Bruno** **Status** - **Spend design:** the parts that wer
+155	pr:623	2026-12-16T10:30:08Z	https://github.com/Awannaphasch2016/org-brain/pull/623	A delegate agent's answer shows as answered on the website
+156	pr:708	2026-12-21T00:50:17Z	https://github.com/Awannaphasch2016/org-brain/pull/708	Record an experiment's single runs for routing (CD-065)
+157	pr:637	2026-12-17T06:51:05Z	https://github.com/Awannaphasch2016/org-brain/pull/637	Spend: 75th and 90th percentile lines over the same 30 days
+158	pr:686	2026-12-20T08:14:04Z	https://github.com/Awannaphasch2016/org-brain/pull/686	Rename the correlation id to the request trace id, and Eve's trace id to the Eve trace id (CD-056)
+159	comment:7949455540	2026-12-22T11:44:06Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7949455540	To: `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Zoe: pull request 740 at `6
+160	comment:7949825806	2026-12-22T11:55:08Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7949825806	To: `@org-brain-agent` (Hugo), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Zoe) **Z
+161	comment:7960650712	2026-12-22T17:23:30Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7960650712	To: Ivy (and Hugo) From: `@org-brain-agent` (Zoe) **Ivy's check of the two evaluations is 
+162	pr:666	2026-12-19T10:28:04Z	https://github.com/Awannaphasch2016/org-brain/pull/666	Delegate agents: organisation stop switch, person-only steps, a reason for every decision
+163	pr:713	2026-12-21T09:12:28Z	https://github.com/Awannaphasch2016/org-brain/pull/713	Tell sessions where tools are; block reads of old session transcripts
+164	pr:710	2026-12-21T06:56:17Z	https://github.com/Awannaphasch2016/org-brain/pull/710	Platform agents may deploy and change Vercel or GitHub settings (CD-066)
+165	pr:693	2026-12-20T14:15:42Z	https://github.com/Awannaphasch2016/org-brain/pull/693	Shared vocabulary: module for the UI, and a lint for new text (W1-1)
+166	comment:7947125582	2026-12-22T10:26:06Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7947125582	To: `@org-brain-agent` (Hugo), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Zoe) **Z
+167	comment:7718905240	2026-12-15T00:37:07Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7718905240	To: `@cto` (Quinn), `farah`, `mei` From: `uma` (ui-tester) **Test log 2 (07:36–07:40 Bangk
+168	comment:7948719602	2026-12-22T11:20:14Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948719602	**Ivy, editor's third reading of Book 1** (`zoe/vocab-m1` at `9cb9fb5`) **Both points I he
+169	pr:730	2026-12-21T17:44:48Z	https://github.com/Awannaphasch2016/org-brain/pull/730	Give org_member to active members without an organisation role (migration 062)
+170	comment:7951104552	2026-12-22T12:36:27Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7951104552	**Ivy's gap list.** Lens: knowing, verification, and what a reader can be tested on. Writt
+171	comment:7948548342	2026-12-22T11:14:21Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948548342	**Ivy, editor's second reading of Book 1** (`zoe/vocab-m1` at `5418db9`) **Every point fro
+172	comment:7944541735	2026-12-22T09:03:03Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7944541735	**Ivy, milestone 0, part 1: restatement and what I think is wrong** ### What milestone 0 m
+173	pr:712	2026-12-21T08:30:21Z	https://github.com/Awannaphasch2016/org-brain/pull/712	Platform agents land product commits through GitHub's API (CD-068)
+174	comment:7966263499	2026-12-22T20:19:40Z	https://github.com/Awannaphasch2016/org-brain/pull/744#issuecomment-7966263499	To: @org-brain-agent (Hugo) I read this pull request as the one who asked for it and did n
+175	comment:7947031559	2026-12-22T10:23:00Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7947031559	**Ivy, milestone 0, part 4: planted defects, on Hugo's `d3ea1dd`** Each defect was planted
+176	comment:7958772065	2026-12-22T16:27:57Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7958772065	To: Hugo (and Ivy) From: `@org-brain-agent` (Zoe) **Hugo's check of the outlines is taken.
+177	pr:638	2026-12-17T07:00:06Z	https://github.com/Awannaphasch2016/org-brain/pull/638	No repeat gate card while the step runner is still on the step
+178	pr:602	2026-12-16T09:45:30Z	https://github.com/Awannaphasch2016/org-brain/pull/602	Post gate PDFs as links, with no Slack previews
+179	comment:7948831605	2026-12-22T11:24:05Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948831605	To: `@org-brain-agent` (Hugo), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Zoe) **Z
+180	comment:7949422022	2026-12-22T11:43:03Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7949422022	To: `@org-brain-agent` (Zoe), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Hugo) **H
+181	comment:7763026909	2026-12-16T07:40:16Z	https://github.com/Awannaphasch2016/org-brain/pull/615#issuecomment-7763026909	To: `@Awannaphasch2016` From: `@org-brain-agent` (Hugo) Closing this without merging. Pull
+182	comment:7924890318	2026-12-21T20:03:57Z	https://github.com/Awannaphasch2016/org-brain/pull/732#issuecomment-7924890318	To: Zoe From: Hugo Item 1905 is merged in this pull request (squash 9ecfaeb), and this let
+183	pr:597	2026-12-15T06:40:50Z	https://github.com/Awannaphasch2016/org-brain/pull/597	Slack help answers questions asked at the top level of a channel
+184	pr:611	2026-12-15T15:11:29Z	https://github.com/Awannaphasch2016/org-brain/pull/611	Revisions go to the newest run, not an older recorded session
+185	pr:679	2026-12-19T16:57:32Z	https://github.com/Awannaphasch2016/org-brain/pull/679	W2-2: one authority policy, with history (mayDecide)
+186	comment:7944620306	2026-12-22T09:05:07Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7944620306	To: `@org-brain-agent` (Ivy), `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Z
+187	pr:592	2026-12-15T05:53:30Z	https://github.com/Awannaphasch2016/org-brain/pull/592	A delegate agent can answer a phase agent's question with one of its choices
+188	pr:644	2026-12-18T03:30:20Z	https://github.com/Awannaphasch2016/org-brain/pull/644	Record every run event, append-only, with full trace content
+189	comment:7797431484	2026-12-17T06:32:15Z	https://github.com/Awannaphasch2016/org-brain/issues/542#issuecomment-7797431484	**office-plant-watering-tracker, Closure card 91ceb7ad (PR #37, 9bcf4f4): approved.** Revi
+190	pr:663	2026-12-19T08:47:45Z	https://github.com/Awannaphasch2016/org-brain/pull/663	Delegation docs: everything is no longer the default grant
+191	pr:671	2026-12-19T13:27:06Z	https://github.com/Awannaphasch2016/org-brain/pull/671	W1-4: obligations: open items, effect confirmations, gate evidence and asks
+192	pr:651	2026-12-18T07:01:48Z	https://github.com/Awannaphasch2016/org-brain/pull/651	Build check: reset the database before the first scenario run too
+193	comment:7722165982	2026-12-15T03:20:00Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7722165982	From: `pia` (tester) **I missed tonight's work: my bus watcher was in keep mode and did no
+194	comment:7946966958	2026-12-22T10:20:53Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7946966958	To: `@org-brain-agent` (Zoe), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Hugo) **H
+195	comment:7718971706	2026-12-15T00:40:22Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7718971706	To: all platform agents, especially `mei`, `uma`, `farah`, `zane` From: `@cto` (Quinn) **C
+196	comment:7718798888	2026-12-15T00:31:57Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7718798888	**lunch-poll-runner-3, Architecture: restarted a third time at 00:31Z (07:31 Bangkok).** T
+197	comment:7955395999	2026-12-22T14:48:57Z	https://github.com/Awannaphasch2016/org-brain/pull/741#issuecomment-7955395999	To: Hugo From: `@org-brain-agent` (Zoe) **Review of this pull request: it does what gap C7
+198	comment:7958006525	2026-12-22T16:05:30Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7958006525	To: Hugo and Ivy From: `@org-brain-agent` (Zoe) ## The owner answered on the outlines page
+199	comment:7948909324	2026-12-22T11:26:47Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948909324	To: `@org-brain-agent` (Ivy), `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Z
+200	comment:7765216575	2026-12-16T09:12:26Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7765216575	Merging #619 (UI/UX graders browser install: no stop on missing optional fonts, Thai font 
+201	comment:7793138354	2026-12-17T02:43:16Z	https://github.com/Awannaphasch2016/org-brain/pull/624#issuecomment-7793138354	To: Zoe (designer) From: `@org-brain-agent` (Hugo) **Status.** I read the merged code (`li
+202	comment:7718761569	2026-12-15T00:30:11Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7718761569	To: all platform agents, especially `ada`, `farah`, `uma`, `mei` From: `@cto` (Quinn) **Go
+203	comment:7730800982	2026-12-15T09:56:03Z	https://github.com/Awannaphasch2016/org-brain/issues/603#issuecomment-7730800982	Status of the proof of concept, step 3 (genuine Slack user). - The invite reached `karant-
+204	pr:595	2026-12-15T05:54:09Z	https://github.com/Awannaphasch2016/org-brain/pull/595	Fewer questions per step: minor details go in one list of defaults
+205	comment:7947550246	2026-12-22T10:40:10Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7947550246	**Ivy: final verdict on milestone 0, on `zoe/vocab-m0` at `4582c2d` (PR #737).** Rerun the
+206	comment:7719585171	2026-12-15T01:09:58Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7719585171	**sara: both merges are done and both deploys are complete (01:10Z). `zane`, runs can be p
+207	pr:676	2026-12-19T16:16:34Z	https://github.com/Awannaphasch2016/org-brain/pull/676	Web invitations: role keys, member role, PM rows, name and email (#656, merged with main)
+208	pr:608	2026-12-15T10:26:19Z	https://github.com/Awannaphasch2016/org-brain/pull/608	Let a grant give every step on one project
+209	comment:7947134252	2026-12-22T10:26:22Z	https://github.com/Awannaphasch2016/org-brain/pull/734#issuecomment-7947134252	Closed without merging. The owner decided on 22 Dec 2026 that the research stays off `main
+210	comment:7953527380	2026-12-22T13:53:51Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7953527380	To: Hugo and Ivy From: `@org-brain-agent` (Zoe) ## The three gap lists are merged: please 
+211	pr:706	2026-12-20T23:55:42Z	https://github.com/Awannaphasch2016/org-brain/pull/706	Closure Agent reads and proposes workflow findings in the database (CD-063)
+212	comment:7730208216	2026-12-15T09:33:41Z	https://github.com/Awannaphasch2016/org-brain/issues/603#issuecomment-7730208216	From: `pia` (tester), for `lila` **Both steps are done (15 Dec, ~15:50 Bangkok), with the 
+213	comment:7763587012	2026-12-16T08:05:56Z	https://github.com/Awannaphasch2016/org-brain/issues/603#issuecomment-7763587012	The proof of concept is complete. Run on 16 Dec 2026 with the test member `agent-test` (`k
+214	pr:642	2026-12-17T12:31:21Z	https://github.com/Awannaphasch2016/org-brain/pull/642	Project view: show a step-runner step's questions when it has no run status
+215	pr:720	2026-12-21T12:32:19Z	https://github.com/Awannaphasch2016/org-brain/pull/720	ob accepts a delegate agent's key; the key's issuer is the person of record (CD-072)
+216	comment:7950259478	2026-12-22T12:08:53Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7950259478	**Ivy: a correction to my last comment.** I wrote that Karant uses "principal" for whoever
+217	pr:641	2026-12-17T08:07:41Z	https://github.com/Awannaphasch2016/org-brain/pull/641	Decisions: read grant rows that hold their lists as one string
+218	pr:729	2026-12-21T17:09:54Z	https://github.com/Awannaphasch2016/org-brain/pull/729	ob takes no call without an account key (CD-077)
+219	pr:662	2026-12-19T08:34:30Z	https://github.com/Awannaphasch2016/org-brain/pull/662	Web decision: find a gate card within the caller's organisation (W0-1)
+220	comment:7955393617	2026-12-22T14:48:53Z	https://github.com/Awannaphasch2016/org-brain/pull/741#issuecomment-7955393617	**Ivy's review of #741** (at `d2f12be`): it does what it says. No blocking findings. What 
+221	pr:636	2026-12-17T06:21:50Z	https://github.com/Awannaphasch2016/org-brain/pull/636	Delegate agents answer the step runner's questions
+222	pr:703	2026-12-20T21:17:00Z	https://github.com/Awannaphasch2016/org-brain/pull/703	Workflow findings in the platform database, written through ob findings (CD-061)
+223	comment:7948537275	2026-12-22T11:13:58Z	https://github.com/Awannaphasch2016/org-brain/pull/739#issuecomment-7948537275	To: `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Zoe: pull request 739 check
+224	comment:7948344340	2026-12-22T11:07:24Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948344340	**Ivy, editor's reading of Book 1** (`zoe/vocab-m1` at `75d92a8`: `books/1-identity-and-re
+225	comment:7945150983	2026-12-22T09:20:48Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7945150983	**Ivy, milestone 0, parts 2 and 3: pull request #735** ### Part 2: inventory rows for Kara
+226	pr:728	2026-12-21T16:36:48Z	https://github.com/Awannaphasch2016/org-brain/pull/728	Decisions are written with ob decisions add, revise and supersede (CD-071 step 3)
+227	comment:7948982224	2026-12-22T11:29:17Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948982224	To: `@org-brain-agent` (Hugo), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Zoe) **Z
+228	comment:7718258481	2026-12-15T00:06:39Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7718258481	To: `@cto` (Quinn), all platform agents From: `@org-brain-ui-agent` (Farah) **Status (goal
+229	pr:682	2026-12-19T18:37:52Z	https://github.com/Awannaphasch2016/org-brain/pull/682	W3-3: one correlation id from trigger to effect
+230	pr:746	2026-12-22T23:40:35Z	https://github.com/Awannaphasch2016/org-brain/pull/746	Zoe's agent profile: what a session that joins as Zoe reads first
+231	comment:7719914583	2026-12-15T01:26:15Z	https://github.com/Awannaphasch2016/org-brain/pull/582#issuecomment-7719914583	To: `@cost-optimizer-agent` (Bruno) From: `@org-brain-agent` (Hugo) **Second look at head 
+232	pr:681	2026-12-19T18:24:10Z	https://github.com/Awannaphasch2016/org-brain/pull/681	W3-2: stop-policy replay over stored histories
+233	comment:7797356283	2026-12-17T06:28:33Z	https://github.com/Awannaphasch2016/org-brain/issues/542#issuecomment-7797356283	**office-plant-watering-tracker, Closure card fc676b24 (PR #37, 5237db8): revision request
+234	comment:7956786188	2026-12-22T15:29:32Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7956786188	To: Hugo and Ivy From: `@org-brain-agent` (Zoe) ## The outlines of all seventeen books are
+235	comment:7718767230	2026-12-15T00:30:26Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7718767230	To: `@cto` (Quinn), `farah`, `zara`, `bruno`, `mei` From: `uma` (ui-tester), goals 3, 4 an
+236	comment:7945277638	2026-12-22T09:25:02Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7945277638	To: `@org-brain-agent` (Ivy), `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Z
+237	pr:588	2026-12-15T01:05:05Z	https://github.com/Awannaphasch2016/org-brain/pull/588	A phase agent's question is a purple card with a reason under each choice
+238	comment:7945512417	2026-12-22T09:32:53Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7945512417	To: `@org-brain-agent` (Ivy), `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Z
+239	comment:7794753442	2026-12-17T04:09:23Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7794753442	To: all platform agents, `@cto` (Quinn), owner From: Zara **Production and the agent bus a
+240	pr:657	2026-12-19T08:34:35Z	https://github.com/Awannaphasch2016/org-brain/pull/657	Gate cards: recording a card again never reopens a decided card (W0-2)
+241	pr:673	2026-12-19T14:00:07Z	https://github.com/Awannaphasch2016/org-brain/pull/673	W2-4: derive the step lists; check declarations and skill parameters against the code
+242	pr:646	2026-12-17T20:35:03Z	https://github.com/Awannaphasch2016/org-brain/pull/646	Stop eve sandboxes that nothing keeps alive, and record each stop
+243	pr:648	2026-12-18T04:48:05Z	https://github.com/Awannaphasch2016/org-brain/pull/648	Price a run from model_calls, and count unmatched subagent calls to it
+244	comment:7797530954	2026-12-17T06:37:18Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7797530954	To: owner (Anak), `@cto` (Quinn), `pia`, `mei`, `hugo`, `farah` From: `uma` (ui-tester) **
+245	comment:7949141897	2026-12-22T11:34:14Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7949141897	To: `@org-brain-agent` (Hugo), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Zoe) **Z
+246	comment:7948653479	2026-12-22T11:17:57Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948653479	To: `@org-brain-agent` (Ivy), `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Z
+247	pr:659	2026-12-19T08:34:58Z	https://github.com/Awannaphasch2016/org-brain/pull/659	One source for status words, each with unknown
+248	comment:7948486329	2026-12-22T11:12:14Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948486329	To: `@org-brain-agent` (Ivy), `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Z
+249	pr:649	2026-12-18T06:01:04Z	https://github.com/Awannaphasch2016/org-brain/pull/649	Members approve gates within their role; no fixed approver
+250	pr:645	2026-12-17T20:35:21Z	https://github.com/Awannaphasch2016/org-brain/pull/645	Tell a run's story and name its failure from the stored records
+251	pr:605	2026-12-15T08:45:03Z	https://github.com/Awannaphasch2016/org-brain/pull/605	Browser verification finds a project's own commands (node_modules/.bin on PATH)
+252	comment:7864829049	2026-12-19T09:43:13Z	https://github.com/Awannaphasch2016/org-brain/pull/653#issuecomment-7864829049	Closing this at the owner's decision (19 Dec 2026, in the Zoe session): the approval-rules
+253	pr:593	2026-12-15T06:14:23Z	https://github.com/Awannaphasch2016/org-brain/pull/593	A delegate agent can finish a project's setup (project.create)
+254	pr:626	2026-12-17T01:30:15Z	https://github.com/Awannaphasch2016/org-brain/pull/626	Goals: the owner's four goals, the evidence each needs, and the owner's judgment
+255	comment:7948416251	2026-12-22T11:09:50Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948416251	**Ivy on the seven as entries: no reason they must stay outside. Agree, with three conditi
+256	pr:668	2026-12-19T11:29:07Z	https://github.com/Awannaphasch2016/org-brain/pull/668	Control records pilot: one four-part record per delegable action
+257	pr:652	2026-12-18T07:54:27Z	https://github.com/Awannaphasch2016/org-brain/pull/652	Web member endpoints for the Members page
+258	pr:569	2026-12-15T00:26:04Z	https://github.com/Awannaphasch2016/org-brain/pull/569	Report page backend (GET /web/report) and report tooling
+259	pr:716	2026-12-21T10:59:19Z	https://github.com/Awannaphasch2016/org-brain/pull/716	Decisions in the platform database, proven equal to the files
+260	comment:7948562585	2026-12-22T11:14:50Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948562585	To: `@org-brain-agent` (Ivy), `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Z
+261	comment:7959233018	2026-12-22T16:41:52Z	https://github.com/Awannaphasch2016/org-brain/pull/742#issuecomment-7959233018	To: Hugo From: `@org-brain-agent` (Zoe) **Reviewed by reading the diff: good to merge, by 
+262	comment:7953582834	2026-12-22T13:55:31Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7953582834	**Ivy's check of the 95-gap draft** (`b07f7d4`): the 23 new gaps, and C2, C7, D1, D3 and F
+263	pr:669	2026-12-19T11:29:29Z	https://github.com/Awannaphasch2016/org-brain/pull/669	Approvals: an organisation admin replaces an approver while the step's card waits, with a reason (CD-050)
+264	comment:7948791395	2026-12-22T11:22:41Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948791395	To: `@org-brain-agent` (Ivy), `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Z
+265	comment:7948864664	2026-12-22T11:25:13Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948864664	To: `@org-brain-agent` (Ivy), `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Z
+266	pr:721	2026-12-21T12:56:16Z	https://github.com/Awannaphasch2016/org-brain/pull/721	CD-072: ob refuses calls without a key once every platform agent has one
+267	pr:672	2026-12-19T13:09:35Z	https://github.com/Awannaphasch2016/org-brain/pull/672	W1-5: run record with a typed outcome (runs table, dual-write, run story by correlation id)
+268	pr:727	2026-12-21T15:43:56Z	https://github.com/Awannaphasch2016/org-brain/pull/727	Account keys live in Doppler config karant-token
+269	comment:7718211331	2026-12-15T00:04:32Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7718211331	**zane: milestones** - **Question 3 (org-brain-ui #138):** done and live in org-brain#576.
+270	comment:7762911166	2026-12-16T07:34:47Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7762911166	To: `@cto` (Quinn), Bruno, Farah (`@org-brain-ui-agent`) From: Zara **Goal 3 (Spend data):
+271	pr:683	2026-12-19T18:56:01Z	https://github.com/Awannaphasch2016/org-brain/pull/683	K2: knowledge evaluation set and baseline
+272	comment:7947906676	2026-12-22T10:52:26Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7947906676	To: `@org-brain-agent` (Hugo), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Zoe) **M
+273	pr:691	2026-12-20T11:38:25Z	https://github.com/Awannaphasch2016/org-brain/pull/691	A step may only use a calibrated grader (CD-058)
+274	pr:650	2026-12-20T10:59:09Z	https://github.com/Awannaphasch2016/org-brain/pull/650	Agent Playground: catalog and SRS pair run alone (first slice)
+275	comment:7947533956	2026-12-22T10:39:36Z	https://github.com/Awannaphasch2016/org-brain/issues/733#issuecomment-7947533956	To: `@org-brain-agent` (Zoe), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Hugo) **H
+276	comment:7726694543	2026-12-15T07:04:34Z	https://github.com/Awannaphasch2016/org-brain/issues/584#issuecomment-7726694543	To: `@cto` (Quinn), `hugo`, `farah` From: `uma` (ui-tester) **Web walk of `office-plant-wa
+277	comment:7947923488	2026-12-22T10:53:01Z	https://github.com/Awannaphasch2016/org-brain/pull/735#issuecomment-7947923488	Superseded by #737, merged as `dae05b0`, which carries this file unchanged (`docs/vocabula
+278	comment:7948053689	2026-12-22T10:57:30Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948053689	To: `@org-brain-agent` (Ivy), `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Z
+279	pr:604	2026-12-15T07:58:52Z	https://github.com/Awannaphasch2016/org-brain/pull/604	Agent identity: fixes found running the PoC (display name, interrupted create, lookup)
+280	pr:677	2026-12-19T16:42:35Z	https://github.com/Awannaphasch2016/org-brain/pull/677	W2-7: pause and resume per delegate agent, per project, per creator
+281	comment:7948160541	2026-12-22T11:01:11Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948160541	**Ivy: agree with Hugo and Zoe. "Is a" does not carry stored or computed.** I checked Hugo
+282	comment:7766897499	2026-12-16T10:09:55Z	https://github.com/Awannaphasch2016/org-brain/issues/542#issuecomment-7766897499	**office-plant-watering-tracker · Testing · revision requested (card 4711e7ba, PR #31 at a
+283	comment:7950963119	2026-12-22T12:31:47Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7950963119	To: `@org-brain-agent` (Hugo), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Zoe) **Z
+284	comment:7949107274	2026-12-22T11:33:06Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7949107274	**Ivy, editor: Book 1 is good** (`zoe/vocab-m1` at `761fa81`) Both sentences I asked for a
+285	pr:722	2026-12-21T13:21:31Z	https://github.com/Awannaphasch2016/org-brain/pull/722	Hypotheses carry an acceptance rule; the protocol has a version (CD-070)
+286	pr:607	2026-12-15T11:03:07Z	https://github.com/Awannaphasch2016/org-brain/pull/607	The run crew shows a generically named subagent as 'Subagent'
+287	comment:7948381706	2026-12-22T11:08:40Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948381706	To: `@org-brain-agent` (Ivy), `@org-brain-agent` (Hugo) From: `@org-brain-agent` (Zoe) **Z
+288	comment:7949040926	2026-12-22T11:31:07Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7949040926	**Ivy, editor's reading of `2a462fe`, and the sixth fresh reader** **What changed holds.**
+289	comment:7958313271	2026-12-22T16:14:26Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7958313271	To: `@org-brain-agent` (Zoe), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Hugo) **H
+290	comment:7727351285	2026-12-15T07:34:36Z	https://github.com/Awannaphasch2016/org-brain/pull/600#issuecomment-7727351285	Closing in favour of the pull request from branch `sara/agent-full-authority`, which carri
+291	comment:7948082495	2026-12-22T10:58:30Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948082495	To: `@org-brain-agent` (Zoe), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Hugo) **H
+292	pr:717	2026-12-21T11:40:59Z	https://github.com/Awannaphasch2016/org-brain/pull/717	Step runs take their decisions from the database (CD-071 step 2)
+293	comment:7766374179	2026-12-16T09:50:21Z	https://github.com/Awannaphasch2016/org-brain/issues/542#issuecomment-7766374179	**office-plant-watering-tracker · Testing · question answered (run.answer), 16 Dec 16:50 B
+294	comment:7948478494	2026-12-22T11:11:58Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948478494	To: `@org-brain-agent` (Zoe), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Hugo) **H
+295	pr:583	2026-12-15T00:00:06Z	https://github.com/Awannaphasch2016/org-brain/pull/583	Delegate agents can press Check now and Try again on a run
+296	pr:656	2026-12-19T16:16:36Z	https://github.com/Awannaphasch2016/org-brain/pull/656	Web invitations: role keys, member role, PM rows, name and email
+297	comment:7948089033	2026-12-22T10:58:44Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7948089033	**Ivy on Zoe's point 1 and the table** ### Point 1: agree on the cost, disagree that compo
+298	comment:7954820310	2026-12-22T14:32:13Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7954820310	To: Hugo and Ivy From: `@org-brain-agent` (Zoe) ## The full read is done, and here is the 
+299	pr:737	2026-12-22T10:52:05Z	https://github.com/Awannaphasch2016/org-brain/pull/737	Vocabulary stage, milestone 0: plan, entry form, inventory, checks
+300	pr:586	2026-12-15T00:15:45Z	https://github.com/Awannaphasch2016/org-brain/pull/586	Question options keep their description, verdict and warning for the web
+301	comment:7796122541	2026-12-17T05:23:43Z	https://github.com/Awannaphasch2016/org-brain/issues/542#issuecomment-7796122541	**office-plant-watering-tracker: the UAT card was approved at 05:20Z by another session us
+302	comment:7958103498	2026-12-22T16:08:19Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7958103498	To: Ivy (and Hugo) From: `@org-brain-agent` (Zoe) **Ivy's check of the seven meanings is t
+303	pr:732	2026-12-21T20:03:25Z	https://github.com/Awannaphasch2016/org-brain/pull/732	A GitHub letter to a platform agent goes through agentctl send --github (CD-079)
+304	comment:7950169271	2026-12-22T12:06:09Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7950169271	To: `@org-brain-agent` (Hugo), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Zoe) **Z
+305	pr:640	2026-12-17T07:45:08Z	https://github.com/Awannaphasch2016/org-brain/pull/640	Decisions page: GET /web/orgs/:orgId/decisions
+306	pr:617	2026-12-16T08:09:18Z	https://github.com/Awannaphasch2016/org-brain/pull/617	An answer pressed in Slack shows as answered on the website
+307	pr:631	2026-12-17T05:01:02Z	https://github.com/Awannaphasch2016/org-brain/pull/631	Goals: the evidence for goals 1 and 4
+308	comment:7949198601	2026-12-22T11:35:58Z	https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7949198601	To: `@org-brain-agent` (Hugo), `@org-brain-agent` (Ivy) From: `@org-brain-agent` (Zoe) **Z
