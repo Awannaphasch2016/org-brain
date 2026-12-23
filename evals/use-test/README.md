@@ -22,7 +22,7 @@ Each is one constant or one short rule in the file named, so a ruling changes on
 
 1. **The fixed list of common words** (`words.mjs`, `COMMON_WORDS`). The design says there is one list and does not give it.
 2. **Punctuation separates words**, except the apostrophe, which is dropped (`words.mjs`). So "acted-for" is the words "acted" and "for". The design says punctuation is removed, which could also make it one word, "actedfor"; then looking up "acted" would not find "Acted-for record".
-3. **The wording of the mark on an Avoid match, of "no entry", and of the line that names the other matches** (`look-up.mjs`). It is text the model doing the task reads.
+3. (Settled: the words the look-up gives back are now those of `registration-draft/arm-texts/ARM-TEXTS.md` on the research branch, word for word.)
 4. **A phrase's words are taken together** and ordered by the design's rule 5, not one word's matches after another's (`look-up.mjs`).
 5. **A name in code is compared whole**, capitals ignored, and matches of that kind are ordered by the entry's name (`look-up.mjs`).
 6. **"The fewest words" of a name** counts every word of it, common words included (`look-up.mjs`).

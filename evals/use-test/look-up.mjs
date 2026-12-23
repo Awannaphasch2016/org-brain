@@ -17,15 +17,18 @@
 //   6. At most three entries; the names of all other matches are listed.
 //   7. Otherwise "no entry". Never a near match.
 //
-// Chosen by the builder, not yet ruled: the wording of AVOID_MARK and of
-// NO_ENTRY (text the model doing the task reads); that the words of a phrase are taken
+// The words the tool gives back are fixed by the arm texts (use-test
+// registration-draft/arm-texts/ARM-TEXTS.md, "What look_up returns").
+//
+// Chosen by the builder, not yet ruled: that the words of a phrase are taken
 // together and ordered by rule 5, not one word's matches after another's;
 // and that names in code are compared whole, capitals ignored.
 import { allWords, words } from "./words.mjs";
 
 export const LIMIT = 3;
 export const NO_ENTRY = "no entry";
-export const AVOID_MARK = (term) => `Found through an Avoid line: "${term}" is a word this glossary avoids. The entry below is the word it uses instead.`;
+export const AVOID_MARK = "(found through an Avoid line)";
+export const OTHERS = "Other names that match:";
 
 const byName = (a, b) => a.entry.name.toLowerCase().localeCompare(b.entry.name.toLowerCase(), "en");
 
@@ -73,10 +76,14 @@ export function lookUp(entries, call) {
   const shown = all.slice(0, LIMIT).map((item) => ({
     name: item.entry.name,
     how: item.how,
-    text: item.how === "avoid" ? `${AVOID_MARK(item.term)}\n${item.entry.text}` : item.entry.text,
+    // The mark stands on its own line, directly above the entry it belongs to.
+    text: item.how === "avoid" ? `${AVOID_MARK}\n${item.entry.text}` : item.entry.text,
   }));
-  const others = all.slice(LIMIT).map((item) => item.entry.name);
-  const text = shown.length === 0 ? NO_ENTRY : [...shown.map((item) => item.text), ...(others.length > 0 ? [`Other entries that match: ${others.join("; ")}`] : [])].join("\n\n");
+  // A name listed after the three carries the same mark, on the same line.
+  const rest = all.slice(LIMIT);
+  const others = rest.map((item) => item.entry.name);
+  const listed = rest.map((item) => (item.how === "avoid" ? `${item.entry.name} ${AVOID_MARK}` : item.entry.name));
+  const text = shown.length === 0 ? NO_ENTRY : [...shown.map((item) => item.text), ...(listed.length > 0 ? [`${OTHERS}\n${listed.join("\n")}`] : [])].join("\n\n");
   return { entries: shown, others, text };
 }
 

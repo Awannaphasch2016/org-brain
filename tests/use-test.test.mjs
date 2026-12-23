@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { avoidedTerms, entryNamed, parseGlossary } from "../evals/use-test/glossary.mjs";
-import { AVOID_MARK, LIMIT, NO_ENTRY, lookUp, matches, reachability } from "../evals/use-test/look-up.mjs";
+import { AVOID_MARK, LIMIT, NO_ENTRY, OTHERS, lookUp, matches, reachability } from "../evals/use-test/look-up.mjs";
 import { correlation, forControl, handedOver, nearestNeighbours, readInputs } from "../evals/use-test/neighbours.mjs";
 import { expectedReply, nameParts, plain, scoreRecord, scoreReply } from "../evals/use-test/score.mjs";
 import { COMMON_WORDS, share, words } from "../evals/use-test/words.mjs";
@@ -203,7 +203,13 @@ test("use test, the look-up: a whole name comes first, then a word of a name by 
   // The limit hides nothing: every other match is named after the three.
   assert.equal(agent.entries.length, LIMIT);
   for (const name of ["Delegate agent", "Phase agent", "Platform agent", "Pause / resume (a delegate agent)", "Suspend / reactivate / retire (an agent identity)"]) assert.ok(agent.others.includes(name), name);
-  assert.match(agent.text, /Other entries that match: /);
+  // The words are those of the arm texts: the three entries as they stand in the file, an empty line between them, then the other names one on a line.
+  const pieces = agent.text.split("\n\n");
+  assert.deepEqual(pieces.slice(0, 3), ["Agent identity", "Agent Playground", "Agent profile"].map((name) => entryNamed(ENTRIES, name).text));
+  assert.equal(pieces.length, 4);
+  assert.deepEqual(pieces[3].split("\n"), [OTHERS, "Delegate agent", "Phase agent", "Platform agent", "Pause / resume (a delegate agent)", "Suspend / reactivate / retire (an agent identity)", `Run crew ${AVOID_MARK}`, `Subagent ${AVOID_MARK}`, `Calibrate ${AVOID_MARK}`]);
+  // With three matches or fewer, nothing is listed.
+  assert.ok(!lookUp(ENTRIES, "resume").text.includes(OTHERS));
   // A part of a name between brackets or after a slash is a word of it.
   assert.deepEqual(names(lookUp(ENTRIES, "resume")).slice(0, 1), ["Pause / resume (a delegate agent)"]);
   assert.deepEqual(names(lookUp(ENTRIES, "reactivate")), ["Suspend / reactivate / retire (an agent identity)"]);
@@ -214,8 +220,12 @@ test("use test, the look-up: a whole name comes first, then a word of a name by 
 test("use test, the look-up: an avoided term returns the entry that avoids it, with the mark; a name match carries none", () => {
   const retire = lookUp(ENTRIES, "retire");
   assert.deepEqual(retire.entries.map((entry) => [entry.name, entry.how]), [["Suspend / reactivate / retire (an agent identity)", "word of name"], ["Put to rest", "avoid"]]);
-  assert.ok(retire.entries[1].text.startsWith(AVOID_MARK("retire")));
-  assert.ok(!retire.entries[0].text.includes("Found through an Avoid line"));
+  assert.equal(AVOID_MARK, "(found through an Avoid line)");
+  assert.equal(retire.entries[1].text, `${AVOID_MARK}\n${entryNamed(ENTRIES, "Put to rest").text}`);
+  assert.equal(retire.text, `${retire.entries[0].text}\n\n${retire.entries[1].text}`);
+  // A name listed after the three carries the mark on its own line of the list.
+  assert.ok(lookUp(ENTRIES, "agent").text.split("\n").includes(`Subagent ${AVOID_MARK}`));
+  assert.ok(!retire.entries[0].text.includes(AVOID_MARK));
   // The explanation in brackets is not the avoided term: "person" stands only in a bracket of Put to rest's Avoid line.
   assert.ok(!matches(ENTRIES, "archives").some((match) => match.entry.name === "Put to rest"));
   assert.ok(matches(ENTRIES, "archive").some((match) => match.entry.name === "Put to rest" && match.how === "avoid"));
