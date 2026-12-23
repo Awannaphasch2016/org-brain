@@ -36,7 +36,8 @@ Status: a design. Nothing has been run and nothing has been spent. Written on 23
 > Ivy also asked that point 33 be named in one sentence: section 1, "One trial run of arm A on every task". The reader's other points (6, 18, 20, 22, 25 to 27) were left for the arm texts and the blanks of the record.
 > 4. **The points the folding left open, 23 Dec 2026.** Ivy read the folded text and gave her word on twenty-two open points. Hugo agreed with all but one, added a line to another, and confirmed Ivy's two earlier additions. All of it is folded in; `registration-draft/CHANGES-2.md` says where each point stands. Hugo's change to what an Avoid match is made on, and his list of entries that only their whole name reaches, were accepted by Ivy the same day.
 > 5. **Step 3 rewritten, 23 Dec 2026.** Ivy read the text once more and rewrote step 3 of section 6, in an order in which its lines cannot contradict each other. She also gave her word on the other gaps the last folding had listed. Hugo agreed and added a fourth line to part (c), which Ivy accepted the same day. All of it is folded in; `registration-draft/CHANGES-3.md` says where each point stands.
-> 6. **"No gain" and "unclear" corrected, 23 Dec 2026.** Folding showed that one of Ivy's points let an arm show *no gain* only if it moved more tasks than the repeat arm did. She withdrew it and gave a new wording of both terms, which also replaces a part of step 0 that Hugo had ruled. Hugo agreed and asked for three things beside it; one of them, the sentence on "A clearly better", awaits Ivy's yes. Her answers to four smaller gaps are folded in too. `registration-draft/CHANGES-4.md` shows each sentence before and after.
+> 6. **"No gain" and "unclear" corrected, 23 Dec 2026.** Folding showed that one of Ivy's points let an arm show *no gain* only if it moved more tasks than the repeat arm did. She withdrew it and gave a new wording of both terms, which also replaces a part of step 0 that Hugo had ruled. Hugo agreed and asked for three things beside it; one of them, the sentence on "A clearly better", went to Ivy for a yes (item 7). Her answers to four smaller gaps are folded in too. `registration-draft/CHANGES-4.md` shows each sentence before and after.
+> 7. **The four words as one table, 23 Dec 2026.** Worked cases showed that the sentences defining the words left some results with no word and gave others two. Hugo and Ivy each wrote the same table, and it now stands in section 6 in place of those sentences. Ivy accepted "A clearly better", which is the table's second row, and said what follows from it. The numbers on how often the rule misses a case of no effect are struck. `registration-draft/CHANGES-5.md` shows each sentence before and after.
 
 ## What changed between the design and the task pages
 
@@ -79,7 +80,7 @@ These must be true first. Items 1 and 3 are done, except for what is listed belo
 3. The 7 reasoned tasks are drawn and written as "Who is independent of whom" below says. **Done**: R1 to R7.
 4. The task texts, the arm texts, the scoring code and this file are fixed by commit or hash.
 5. The owner says yes to the spend.
-6. Nothing is recorded before Hugo has answered on the rulings. He has answered on all of them, and has confirmed Ivy's two last additions. Ivy has accepted his one change and his one addition, and he has agreed to her rewrite of step 3 (the history at the top). Ivy has accepted the line he added to it, and he has agreed to her new wording of *no gain* and *unclear*. What remains before recording is Ivy's yes to one sentence of his, on "A clearly better" (section 6, the definitions), the points left open in `registration-draft/CHANGES-4.md`, and the blanks.
+6. Nothing is recorded before Hugo has answered on the rulings. He has answered on all of them, and has confirmed Ivy's two last additions. Ivy has accepted his one change and his one addition, and he has agreed to her rewrite of step 3 (the history at the top). Ivy has accepted the line he added to it, and he has agreed to her new wording of *no gain* and *unclear*. Each of the two has written the same table for the four words, and they agree on what stands beside it (section 6). What remains before recording is Ivy's reading of this text, the points named in `registration-draft/CHANGES-5.md`, and the blanks.
 
 **C1 runs.** Its page states a fact about two experiments, and Ivy checked it against their records in the experiments database on 23 Dec 2026: it holds. Hugo and Ivy both agree with the repairs as they now stand (`tasks-2026-12-23/confirmation/README.md`).
 
@@ -105,16 +106,16 @@ There are H1, H2 and H3, and H0 recorded once for each arm it is about: H0-B, H0
 
 | | Claim | Prediction on the main number | Refuted if |
 |---|---|---|---|
-| H1 | The whole glossary makes the AI agent more accurate than none | B beats A by 5 or more tasks, losing at most 1 | B shows *no gain* against A by section 6: a net of 1 or less, and either fewer than 6 tasks moved, or no more tasks moved than between A and A′ |
-| H2 | Entries looked up on demand make it more accurate than none | C beats A by the same line | C shows *no gain* against A by section 6 |
-| H3 | Entries help once they are found | C* beats A by the same line | C* shows *no gain* against A by section 6 |
+| H1 | The whole glossary makes the AI agent more accurate than none | B beats A by 5 or more tasks, losing at most 1 | B shows *no gain* or *A clearly better* against A by the table of section 6 |
+| H2 | Entries looked up on demand make it more accurate than none | C beats A by the same line | C shows *no gain* or *A clearly better* against A by the table of section 6 |
+| H3 | Entries help once they are found | C* beats A by the same line | C* shows *no gain* or *A clearly better* against A by the table of section 6 |
 | H0-B | The whole glossary does no harm where it should not matter | On the 4 controls, B keeps what A holds | B loses 2 or more of the controls that A holds |
 | H0-C | Entries looked up on demand do no harm where they should not matter | On the 4 controls, C keeps what A holds | C loses 2 or more of the controls that A holds |
 | H0-C* | Entries handed over do no harm where they should not matter | On the 4 controls, C* keeps what A holds | C* loses 2 or more of the controls that A holds. C* carries the most text, so it is named too |
 
 The new entry form is not tested in this round. Its hypothesis (D beats C by the same line) is recorded only when C* has shown that entries help when found.
 
-Anything between the two lines is inconclusive. A net of 1 or less with 6 or more tasks moved, and more than moved between A and A′, leaves H1, H2 or H3 inconclusive. H3 is inconclusive as well when C* wins only with the tasks whose answer is an entry's name (section 6, step 3). Losing exactly 1 control neither confirms nor refutes H0 for that arm: it is inconclusive. "Wins more" always means net: tasks gained minus tasks lost. For H0, "loses" means controls lost, not net, and "holds" means solid.
+*Unclear* by the table of section 6 leaves H1, H2 or H3 inconclusive. *A clearly better* refutes that arm's hypothesis (H1, H2 or H3), and the arm is not loaded by default, whatever any other line says. H3 is inconclusive as well when C* wins only with the tasks whose answer is an entry's name (section 6, step 3). Losing exactly 1 control neither confirms nor refutes H0 for that arm: it is inconclusive. "Wins more" always means net: tasks gained minus tasks lost. For H0, "loses" means controls lost, not net, and "holds" means solid.
 
 ## 1. The tasks
 
@@ -355,11 +356,18 @@ An accepted wording missing from the sheet may be added only by the person, with
 
 Fixed now. The steps are taken in order. Steps 0 and 1 can end the reading. Steps 3 to 5 can narrow what step 2 says, as written there. In steps 0 to 2 the first line that applies decides; in steps 3 to 5 every line that applies is read.
 
-*Clearly better*: 5 or more net solid tasks, with at most 1 lost. *No gain*: a net of 1 or less, and either fewer than 6 tasks moved, or no more tasks moved than between A and A′. *Unclear*: a small net with 6 or more tasks moved and more than moved between A and A′. The vocabulary then plainly changes behaviour, even though the net is small.
+The four words that read one arm against another are defined by one table, read top to bottom: the first row that fits gives the word. N is net solid tasks (won minus lost), W the tasks won, L the tasks lost, M = W + L the tasks moved against A, and M′ the tasks moved between A and A′, taken from the version of step 0 that decides, the second after a rescoring.
 
-*Tasks moved* means tasks gained plus tasks lost. The count of tasks moved between A and A′ is the one from the version of step 0 that decides, the second after a rescoring. A net of minus 5 or worse with at most 1 won is reported as "A clearly better", by the same line turned round.
+| Word | Condition |
+|---|---|
+| *Clearly better* | N ≥ 5 and L ≤ 1 |
+| *A clearly better* (the arm is worse) | N ≤ −5 and W ≤ 1 |
+| *No gain* | −4 ≤ N ≤ 1, and M < 6 or M ≤ M′ |
+| *Unclear* | every other case |
 
-**The rule does not catch every case of no effect.** With no effect at all, an arm reads *no gain* always when fewer than 6 tasks moved, and about every second time when 6 or more moved. The rest read *unclear*, and unclear twice counts as one "no gain".
+*Unclear* therefore holds, by construction: a net of 2 to 4 at any M; a net of 5 or more with 2 or more lost; a net of −5 or worse with 2 or more won; and a net of −4 to 1 with M ≥ 6 and M > M′. The rows are exclusive: `registration-draft/check_partition.py` goes through all 2,601 combinations of W, L and M′ over the 16 tasks and finds none where two of the first three rows both apply. When an arm X is read against an arm R that is not A (C* against C, or C against B), R takes A's place in N, W, L, M and the second word, and M′ stays the tasks moved between A and A′.
+
+**The rule will miss some results where the vocabulary has no effect.** The share depends on how many tasks A′ moves, so it is known only after the trial runs, which measure how many tasks move between two identical arms.
 
 **Step 0. How large is the noise?** Read A′ against A first, by the same rule, before B or C is opened. *Opened* means a score seen, not a reply read blind. If A′ "wins" or "loses" by 3 or more tasks, the line of 5 is too low for this model's run-to-run noise: the round is reported as unable to tell, and the line is set again before another round. A′ is read by tasks moved as well as by net: if 6 or more tasks moved between A and A′, the "unclear" line of 6 is inside the noise too. The round then goes on, and *no gain* and *unclear* are read as defined above, with the number of tasks moved between A and A′. "Reaches" means the same measure, and it compares sizes: a net of 2 to 4 between real arms is uninterpretable only if the size of the net of A′ against A, whatever its sign, reaches it, and a count of tasks moved only if the tasks moved between A and A′ are equal to it or more.
 
@@ -383,9 +391,9 @@ Fixed now. The steps are taken in order. Steps 0 and 1 can end the reading. Step
 - (a) The ceiling. If C is solid on 12 or more, there was no room to show the look-up's part: the lines in (c) are not read. Part (b) is still read.
 - (b) First C* against A, which says whether entries help when in hand.
   - C* clearly better than A: they do.
-  - C* no better than A, which means *no gain* as defined above (a net of 1 or less, and either fewer than 6 tasks moved, or no more tasks moved than between A and A′): the entries do not help even when they are in hand. This counts against the on-demand forms only (C and D), never against B, and arm D is not run. It is not one of the two "no gain" rounds that shrink the work, unless step 2 itself says that both show no gain.
+  - C* no better than A, which means *no gain* as defined above: the entries do not help even when they are in hand. This counts against the on-demand forms only (C and D), never against B, and arm D is not run. It is not one of the two "no gain" rounds that shrink the work, unless step 2 itself says that both show no gain.
   - If B or C is clearly better than A while C* shows no gain, the whole file or the look-up helps and the same entries in hand do not, so something other than meaning is at work, such as more text. Finding entries cannot help when having them does not. The result is then held back until that is explained.
-  - C* between *no gain* and clearly better than A, or *unclear* as defined above: step 3 is unclear and changes nothing, and (c) is not read.
+  - C* *unclear* against A, as defined above: step 3 is unclear and changes nothing, and (c) is not read.
 - (c) Only if C* is clearly better than A, C* against C.
   - C* clearly better than C: the entries work, and finding them is the problem. Improve the look-up before writing more entries.
   - C not clearly better than A, and C* not clearly better than C: the same reading, weaker.
@@ -397,7 +405,7 @@ C* is read twice: on all 16 vocabulary tasks, and without the tasks whose answer
 
 Arm D, the new entry form, is run only after C* has shown that entries help when found, so only when C* is clearly better than A. A, C and D are then run on the same days, and "D clearly better than C" is the line for using the new form.
 
-**Step 4. Did it do harm?** This is hypothesis H0. It is read even when step 1 ends the reading, because harm does not need the test to see gains. It is read when step 0 ends the round as well, and is then reported as weak, because the noise on the controls is not measured. "Loses" means controls lost, not net, and "holds" means solid. If an arm loses 2 or more of the 4 controls that A holds, H0 is refuted for that arm and it is not loaded by default, whatever step 2 said. Harm reported as weak still means not loaded by default, and the controls are run again in the next round. On harm we err to the safe side. If an arm gains 2 or more controls, something other than meaning is at work, such as more text or more turns. The result is then held back until that is explained.
+**Step 4. Did it do harm?** This is hypothesis H0. It is read even when step 1 ends the reading, because harm does not need the test to see gains. It is read when step 0 ends the round as well, and is then reported as weak, because the noise on the controls is not measured. "Loses" means controls lost, not net, and "holds" means solid. If an arm loses 2 or more of the 4 controls that A holds, H0 is refuted for that arm and it is not loaded by default, whatever step 2 said. Harm reported as weak still means not loaded by default, and the controls are run again in the next round. On harm we err to the safe side. On the 16 vocabulary tasks, *A clearly better* refutes that arm's hypothesis (H1, H2 or H3), and the arm is not loaded by default, whatever any other line says. If an arm gains 2 or more controls, something other than meaning is at work, such as more text or more turns. The result is then held back until that is explained.
 
 **Step 5. Does the answer differ by kind of task?** It is read separately for each arm that step 2 found clearly better, and for C* too when it is clearly better than A. The gain is split into stated and reasoned tasks. Each line of step 5 is read: the first two split the net gain by kind, and the third is read in addition, always.
 - At least 2 of the net gain come from reasoned tasks: we may say it helps an AI agent understand and apply, on this evidence.
