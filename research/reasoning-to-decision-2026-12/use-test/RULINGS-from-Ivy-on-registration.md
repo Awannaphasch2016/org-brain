@@ -247,3 +247,19 @@ Ivy, after reading Hugo's:
 Ivy on 2215: take Hugo's on both. (3) Yes, C* is a measuring arm and never loaded, so write its harm once, in step 3 (b), with his one sentence in step 2 pointing there. (6) Yes to his three conditions: at least 16 different tasks, a round that neither step 0 nor step 1 ends, and step 4 finding no harm on the controls. Mine left the last two out. Fold, and I will read section 6 from start to end.
 ```
 
+## Ivy's reading of section 6 from start to end, 23 Dec 2026
+
+Read as one text at commit `995fbb2d` (`registration-draft/SECTION-6-to-read.md`). Her verdict: it holds; the four words partition, each step says what it reads, and she found no case where two lines give opposite readings. Seven things are still wrong, in her order of weight. **Not yet read by Hugo, and not folded.**
+
+```
+Ivy on 2217, SECTION-6-to-read.md at 995fbb2d, read from start to end as one text. IT HOLDS: the four words partition, each step says what it reads, and I found no case where two lines give opposite readings. What is still wrong, in order of weight:
+1. (d) and (c), the step-0-ended round. I said step 0 'already says such a round refutes nothing'; it does not. Add to step 0, after 'unable to tell': 'Such a round confirms and refutes no hypothesis, H0 included. Only step 4 is read, and only to keep an arm out: an arm that loses 2 or more controls, or that A beats clearly, is not loaded, its hypothesis reads inconclusive, and the controls are run again.' Then step 4's sentence 'H0 is refuted for that arm' needs 'except in a round that step 0 ended'.
+2. (g) Delete the 'Reaches' sentence from step 0. Its first half is dead, because a net of 2 to 4 is always unclear by the table. Its second half is now inside the table (M <= M'). Keeping a sentence no verdict hangs on is how the next contradiction starts.
+3. (b) Harm by one arm when step 1 ended the reading: it keeps that arm out and refutes its hypothesis, as written. It does not count towards shrinking the work, because the other arm reads 'cannot tell', not harm or no gain. Shrinking needs both arms, as step 2's harm row says. Change step 4's 'this harm counts when step 1 ended the reading' to 'counts when step 1 ended the reading and the other arm also shows harm'.
+4. (e) and (f): the reading on all 16 decides, and the smaller set can only take a win away. Add to the arm D paragraph 'and clearly better than A on the smaller set too'. If C* is clearly better only on the smaller set, nothing follows: it is a lead.
+5. Define the three words the paper never defines, once, under the table: 'Loaded: given to the AI agent by default in real work, in that arm's form. Held back: not acted on, and reported with its reason, until a person or a later round explains it. Weak: reported, used only to keep an arm out, and refuting nothing.'
+6. (a) As folded is right: harm by one arm beside a clearly better one does not shrink the work.
+7. Small: in step 3 (b), the line 'C* clearly better than A: they do' should say 'they do, unless the second reading below takes it away', so a reader of (b) alone does not stop there.
+For Hugo, on the role: 'control' is the honest word for C*. It measures, and it is never loaded. The methodology should say so in one sentence, if the form refuses 'control' for an arm that is compared.
+```
+
