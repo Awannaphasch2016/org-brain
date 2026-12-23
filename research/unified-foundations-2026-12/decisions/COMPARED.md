@@ -69,3 +69,9 @@ Neither found the page misstating them. What changes:
 - "Unknown is treated as no" can stand beside "an override leaves something owed" without a rule of value only if an override is a **declared power with stated conditions**, which opens an obligation record when used. An override "for good reason", judged case by case, is weighing, and belongs to D-B.
 
 **Still open:** a rule between two sources of authority that conflict.
+
+## D-A is settled by the owner (24 Dec 2026, about 01:06 ICT)
+
+His words are in `book/OWNER-what-the-book-is-for.md`. In short: the book is to establish "the foundations of semantic computation: the study of how meaning can be represented, reasoned about, transformed, and operationalized into computationally executable processes"; it is not to be "constrained exclusively to AI agents, software engineering, workflow automation, decision-making, or natural-language processing"; and it is not to "begin by claiming that we have established a universal theory of meaning, intelligence, or reasoning". The scope is to "emerge through formal reasoning, practical application, counterexamples, and repeated stress testing". <!-- vocab-lint: ignore (the owner's words are quoted as said) -->
+
+So what all three of us proposed for D-A, a claim limited to an organisation's recorded work, is **overruled as the subject of the book** and **kept as evidence**: it is the one domain where the foundations have so far been shown to yield something. Hugo's test for the wider claim and Ivy's warning about statements nothing can settle both stand, now as instruments for finding where the theory reaches. D-B and D-C are not touched by his answer, except that both must now be stated for semantic computation in general and shown first in the domain of recorded work.
