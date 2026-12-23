@@ -1,0 +1,152 @@
+[
+ [
+  1,
+  "MATCH 1a",
+  "52 dates; my readings: 1"
+ ],
+ [
+  2,
+  "MATCH 2a",
+  "12 dates; my readings: 1"
+ ],
+ [
+  3,
+  "MATCH 3a",
+  "12 dates; my readings: 1"
+ ],
+ [
+  4,
+  "MATCH 4a",
+  "12 dates; my readings: 1"
+ ],
+ [
+  5,
+  "MATCH 5a",
+  "0 dates; my readings: 2"
+ ],
+ [
+  6,
+  "MATCH 6a",
+  "261 dates; my readings: 1"
+ ],
+ [
+  7,
+  "MATCH 7a",
+  "26 dates; my readings: 1"
+ ],
+ [
+  8,
+  "MATCH 8a",
+  "7 dates; my readings: 2"
+ ],
+ [
+  9,
+  "MATCH 9a",
+  "12 dates; my readings: 1"
+ ],
+ [
+  10,
+  "MATCH 10a",
+  "12 dates; my readings: 1"
+ ],
+ [
+  11,
+  "MATCH 11a",
+  "21 dates; my readings: 2"
+ ],
+ [
+  12,
+  "MATCH 12a",
+  "21 dates; my readings: 2"
+ ],
+ [
+  13,
+  "MATCH 13a",
+  "6 dates; my readings: 2"
+ ],
+ [
+  14,
+  "MATCH 14a",
+  "84 dates; my readings: 3"
+ ],
+ [
+  15,
+  "MATCH 15a",
+  "1 dates; my readings: 1"
+ ],
+ [
+  16,
+  "MATCH 16a",
+  "1 dates; my readings: 1"
+ ],
+ [
+  17,
+  "MATCH 17a",
+  "4 dates; my readings: 2"
+ ],
+ [
+  18,
+  "MATCH 18a,18b",
+  "4 dates; my readings: 2"
+ ],
+ [
+  19,
+  "MATCH 19a",
+  "6 dates; my readings: 1"
+ ],
+ [
+  20,
+  "MATCH 20a",
+  "12 dates; my readings: 1"
+ ],
+ [
+  21,
+  "MATCH 21a",
+  "5 dates; my readings: 2"
+ ],
+ [
+  22,
+  "MATCH 22a",
+  "261 dates; my readings: 1"
+ ],
+ [
+  23,
+  "MATCH 23a",
+  "24 dates; my readings: 1"
+ ],
+ [
+  24,
+  "MATCH 24a",
+  "104 dates; my readings: 1"
+ ],
+ [
+  25,
+  "MATCH 25b",
+  "21 dates; my readings: 2"
+ ],
+ [
+  26,
+  "MATCH 26a",
+  "1 dates; my readings: 2"
+ ],
+ [
+  27,
+  "MATCH 27a",
+  "2 dates; my readings: 1"
+ ],
+ [
+  28,
+  "MATCH 28a",
+  "1 dates; my readings: 2"
+ ],
+ [
+  29,
+  "MATCH 29a",
+  "1 dates; my readings: 1"
+ ],
+ [
+  30,
+  "MATCH 30a",
+  "7 dates; my readings: 2"
+ ]
+]
