@@ -834,3 +834,46 @@ test("a reason typed in the card's field is judged against the card's own reposi
   // Only a bot's click goes unanswered.
   assert.match(gate, /const whispered = result\.status === "ignored" && Boolean\(result\.reason\) && !\/\^bot click\/\.test\(String\(result\.reason\)\);/);
 });
+
+test("a revision recorded while an approval's merge waits for CI stops that merge", async () => {
+  // Read from the code on 23 Dec 2026 (Hugo): the merge of an approval may
+  // wait up to three minutes for a running check. A Request revision clicked
+  // in that wait is accepted as replacing the approval ("that later decision
+  // replaces the approval", lib/slack-gate.mjs) and its work starts. The
+  // waiting merge must then not go through: the approval it holds is no
+  // longer the latest decision on that commit.
+  let reads = 0;
+  let fixed = null;
+  const checks = {};
+  Object.defineProperty(checks, HEAD, {
+    enumerable: true,
+    // Green when Approve is clicked; a re-run is still going when the merge looks.
+    get: () => fixed ?? ((reads += 1) === 1 ? [{ name: "check", status: "completed", conclusion: "success" }] : [{ name: "check", status: "in_progress", conclusion: null }]),
+    set: (value) => { fixed = value; },
+  });
+  const harness = gateGithub({
+    pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE }) },
+    commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "tor" }, files: [] }] },
+    checks,
+  });
+
+  let revised = null;
+  const ciWait = {
+    timeoutMs: 60_000,
+    intervalMs: 10,
+    now: () => 0,
+    // While the merge waits: a revision is asked for, with its reason, and
+    // only then does the check turn green.
+    sleep: async () => {
+      const posts = [];
+      const waiting = await handleGateClick(click(harness, { action: "revise", post: async (payload) => posts.push(payload) }));
+      assert.equal(waiting.status, "needs-reason");
+      revised = await handleReasonReply(reply(harness, posts.at(-1).text, "One more change before this is merged."));
+      checks[HEAD] = [{ name: "check", status: "completed", conclusion: "success" }];
+    },
+  };
+
+  await assert.rejects(() => handleGateClick(click(harness, { ciWait })), /merge refused: a later decision replaced this approval/);
+  assert.equal(revised?.status, "revise", "the revision was accepted while the merge waited");
+  assert.equal(harness.state.merges.length, 0, "the pull request is not merged under a replaced approval");
+});
