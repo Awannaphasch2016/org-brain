@@ -1,0 +1,36 @@
+== r2.cjs default
+variant (default) states 219
+P1  closed with obligation open:       null
+P1s closed with obligation expired:    null
+P1s closed, open or expired (any):     null
+Q   raise while approval pending:      ["submit","decide_approve_by_A","raise_by_A"]
+== r1.cjs default
+variant (default) states 610
+P1  closed with obligation open:       null
+P1s closed with obligation expired:    null
+P1s closed, open or expired (any):     null
+Q   raise while approval pending:      ["arrive_at_gate","allow_approve_A","raise_A"]
+== r2 guard-at-decision
+variant guard-at-decision states 231
+P1  closed with obligation open:       ["submit","decide_approve_by_A","raise_by_A","confirm_approve"]
+P1s closed with obligation expired:    ["submit","decide_approve_by_A","raise_by_A","due_point_passes","confirm_approve"]
+P1s closed, open or expired (any):     ["submit","decide_approve_by_A","raise_by_A","confirm_approve"]
+Q   raise while approval pending:      ["submit","decide_approve_by_A","raise_by_A"]
+== r2 expired-unblocks
+variant expired-unblocks states 225
+P1  closed with obligation open:       null
+P1s closed with obligation expired:    ["submit","decide_approve_by_A","raise_by_A","due_point_passes","confirm_approve"]
+P1s closed, open or expired (any):     ["submit","decide_approve_by_A","raise_by_A","due_point_passes","confirm_approve"]
+Q   raise while approval pending:      ["submit","decide_approve_by_A","raise_by_A"]
+== r1 no_recheck
+variant no_recheck states 646
+P1  closed with obligation open:       ["arrive_at_gate","allow_approve_A","raise_A","confirm_approve"]
+P1s closed with obligation expired:    ["arrive_at_gate","allow_approve_A","raise_A","due_point_passes","confirm_approve"]
+P1s closed, open or expired (any):     ["arrive_at_gate","allow_approve_A","raise_A","confirm_approve"]
+Q   raise while approval pending:      ["arrive_at_gate","allow_approve_A","raise_A"]
+== r1 expired_frees
+variant expired_frees states 628
+P1  closed with obligation open:       null
+P1s closed with obligation expired:    ["arrive_at_gate","allow_approve_A","raise_A","due_point_passes","confirm_approve"]
+P1s closed, open or expired (any):     ["arrive_at_gate","allow_approve_A","raise_A","due_point_passes","confirm_approve"]
+Q   raise while approval pending:      ["arrive_at_gate","allow_approve_A","raise_A"]
