@@ -8,8 +8,8 @@ phases: []
 sources: [CD-069, docs/vocabulary-stage/TRANSITION-PLAN.md]
 date: 2026-12-23
 decidedBy: U0CFRUV378D
-grade: debt
-mechanism: debt
+grade: tested
+mechanism: [lib/keys.mjs, scripts/ob.mjs, scripts/keys-guard.mjs, tests/keys.test.mjs, CLAUDE.md]
 origin: owner, 2026-12-23, in conversation with Zoe (platform agent), 05:13 ICT: "Doppler have a way to pass secrets... when you do like Doppler run -- so no secret is leaked. I mean, that's the whole point of me using Doppler." And: "We can even encapsulate it further with our own CLI interface. So this type of mistake is not possible to make happen if agent use the tool. We provide and then we hide away a Doppler."
 retireWhen: platform agents no longer need keys, or the machines they run on supply keys without a command
 ---
@@ -22,7 +22,7 @@ Keys for platform work are kept in Doppler, a service that stores secrets.
 
 `CLAUDE.md`, following CD-069, still tells platform agents to fetch a key with `curl` into a shell variable, which is not this. The rest of CD-069, on not reading old session transcripts, is not touched.
 
-**What a session can reach.** The owner says the service account he manages gives limited access. What was checked: one platform agent, Ivy, could list the names of the secrets in six configs, and read no value beyond its own account key. Whether that is the limit he means is put to him.
+**What a session can reach.** The owner says the service account he manages gives limited access. What was checked: one platform agent, Ivy, could list the names of the secrets in six configs, and read no value beyond its own account key. Another, Hugo, read every key of the config `platform-defaults` from his session and did not try any other platform agent's account key. Whether that is the limit he means is put to him.
 
 **Built by Hugo, not ruled by the owner** (pull request 747, not merged). What the command of our own does:
 

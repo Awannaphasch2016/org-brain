@@ -380,3 +380,13 @@ SECTION 6, my numbers:
 I also agree with its refusal of a discharger kind for a model: the platform stays answerable.
 ```
 
+## Confirmed by Hugo in the code on `main`, 23 Dec 2026
+
+The paper's claim about the acceptance rule is true in all three parts. The rule is one line in the trigger `obligation_events_project` (`lib/platform-schema.mjs`, about line 1180): a discharge is refused when the one who discharges, `by_ref`, equals the `claimant` on the obligation. Both are free text written by the caller, and each must only be non-empty.
+
+1. It holds only when the claimant written on the obligation is the one who did the work, and the discharger is written in the same spelling.
+2. A claimant written as "unknown", or as anything that is not the doer's own reference, lets anyone discharge, the doer included.
+3. `discharger_kind` is stored and checked against its list of four words. Nothing compares it with who discharges.
+
+`lib/obligations.mjs` has the same comparison and no more (`assertDischargerNotClaimant`, line 63). **This is a gap in the code today, whatever the design becomes.** Hugo has not yet read the rest of the paper or its nine questions.
+
