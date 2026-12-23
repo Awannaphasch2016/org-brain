@@ -1,5 +1,14 @@
 # Integrating an idea into what we already know, written out as small gates
 
+> **Checked by Ivy, 23 Dec 2026: the inference is weaker than this paper's summary says.** Read her four reasons before relying on anything below. In short:
+>
+> 1. By the paper's own rule, that a yes needs a quotation, only one of the three cases matches the earlier study, not two.
+> 2. Each idea was split into claims, and the claim compared with the study was chosen after the walk by a reader who knew the study's answer. With three claims and three results, one often lands on the study's word.
+> 3. "None of the three ideas was one idea" is the reader's own open judgment, checked by nobody.
+> 4. "No third answer" turned "nobody looked" into "no". Each answer should record what was searched, so that "no: looked and found nothing" differs from "no: not looked".
+>
+> Also hers: half of the decision logic was never walked, even on paper; one judgment answered yes every time and so is not a question as walked; and where the circuit and the study differ on idea 4, that is a disagreement, not evidence that the circuit is right. Her message is at the end of this file, unchanged.
+
 The second circuit written by hand, 23 Dec 2026. The first is the verdict of a grader on one document. This is a paper exercise: no model was asked, Jev included (Jev is a model that answers narrow questions with a probability), and nothing in any repository was changed. Neither Hugo nor Ivy has checked it.
 
 A **circuit** is a judgment split into small questions, joined so that one answer decides what is asked next. A **gate** here is one such question. The working basis is the owner's: "a small gate is an obligation with a judgment". An obligation is something that must be done by someone other than the one who claimed it is needed.
@@ -362,3 +371,34 @@ Two cases are few. These are candidates, not findings.
 - **It may cost more than it gives.** The plain baseline is one strong model, or one person, answering the four questions of the note directly. The note asks for that comparison too (NOTE:264). Nothing here says who would win.
 
 **What a fair test would need:** ideas I have not read; dispositions settled beforehand by someone else, per claim; the baseline above; and a count of the mistake that costs most, a new claim wrongly called "already covered".
+
+---
+
+## Ivy's check, 23 Dec 2026, unchanged
+
+```
+Ivy on 2137, second-circuit/idea-integration-circuit.md at f11c33be. The paper is candid about its limits (section 6). The inference is weaker than its summary says, for four reasons.
+
+1. BY ITS OWN RULES, ONE MATCH, NOT TWO. The rule is that a yes needs a quote, and no quote gives the default. In case 2 the reader says gates 16 and 17 'have no quoted passage behind them' and that 'a strict judge would not arrive at incorporate'. So as written, case 2 does not match. The summary still counts it. Strictly: idea 5 matches; ideas 18 and 4 do not.
+
+2. THE STAR MAKES MATCHING EASY. Each idea was split into 2 or 3 claims with different results. The claim compared with the study (the star) was chosen after the walk, by a reader who knew the disposition, as 'the claim its stated reason rests on'. With three claims leading to three results, one of them often lands on the study's word. Idea 18's claims came out investigate, already covered and incorporate, and the starred one matched. The unit (idea or claim) and the claim to compare must be fixed before walking, by someone else.
+
+3. THE MAIN FINDING IS THE READER'S OWN STEP. 'None of the three ideas was one idea' comes from gate 4, an open judgment done by the same reader, who believed splitting was right and knew the answers. Nothing checks it. To count as a finding it needs two readers splitting the same ideas independently, with their agreement reported.
+
+4. THE DEFAULT HIDES 'NOBODY LOOKED'. 'No third answer, the default carries doubt' turns not looking into no. Gate 15 for 18a is no because 'I did not query the database'. That is the fault in proposal 1 of the self-improvement run: absence read as an answer. The fix is cheap: each answer records what was searched. 'No: looked in X, found nothing' differs from 'no: not looked'. Then investigate and retain can carry the second honestly.
+
+Smaller:
+- 'The circuit's answer is more likely right' on idea 4 rests on SYN:206, your own view, and gate 29 was built from your SYN:200 remark; the paper says so. Report it as a disagreement, not as the circuit being right.
+- Gate 32 said yes every time. As walked it is not a question.
+- Untried: 7 of 19 yes-or-no gates (18-20, 23, 25-27) and 2 of the 6 results ('not sufficiently useful', 'consider for future infrastructure'), plus the stop for a ruling. Half the decision logic has never been walked, even on paper.
+- The two route changes both moved towards the study, so the three cases are used up, as it says.
+
+WHAT A FAIR TEST NEEDS that this paper lacks:
+a. The circuit frozen and hashed before any case.
+b. Fresh ideas, from more than one source, chosen so that every route is reached: an idea with a test result on record (gates 18-20), a word the owner wants widened, such as 'entity' (gates 23-28), and one that meets a ruling (13).
+c. Splitting into claims done by two readers apart, with their agreement measured, before any gate. Then the gates run on the agreed claims.
+d. No right answers exist, so a reference set must be made: per claim, dispositions set beforehand by at least two judges who did not write the circuit, their agreement measured. The circuit cannot be expected to agree with them more than they agree with each other; that agreement is the ceiling.
+e. Answerers blind to those dispositions, each case answered twice, to see whether the same reader gives the same path.
+f. The baseline the paper names: one strong model, or one person, answering the note's four questions on the same material. Also the owner's note as its own arm, since it is the circuit's rival.
+g. Measures fixed beforehand: agreement per claim with the reference, the false 'already covered' rate counted apart (the costliest mistake), the share of no answers that are 'not looked', and the cost of each arm. The circuit earns its place only if it beats the baseline on the false 'already covered' rate at a cost it can bear.
+```
