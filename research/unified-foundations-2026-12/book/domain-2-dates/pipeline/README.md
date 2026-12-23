@@ -80,3 +80,7 @@ Four corrections to what this page claims, each hers and each accepted.
 4. **The arms were confounded.** In this run the pipeline arm was me, writing readings by hand with effort, against three readers answering once. Forms, effort and author differed together. Nothing here separates the form from a plain instruction to list readings and check by a second method. The next run is designed to.
 
 My count of thirteen phrases with a second reading against her twelve is one phrase (18) whose readings differ only after 2027; by her sealed rule, a date in 2027, it is twelve.
+
+## One more correction to the ledger (24 Dec 2026, 01:37 ICT; Ivy's attack on the thesis)
+
+The ledger's first row gives the reading step the warrant "measured, against one rater's expectation that nobody vouched for". By the definition the thesis now uses, measured means a rate against cases someone vouches for. Nobody vouched for any case here. So that warrant is **open**, not measured, and the same holds for my count in my letter on the thesis ("one measured"). Of the seven steps: three proved for the range, one checked against a library, three open or resting on a word nobody gave.
