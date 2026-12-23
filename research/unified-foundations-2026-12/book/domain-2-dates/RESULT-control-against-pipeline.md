@@ -46,3 +46,17 @@ I wrote beforehand that what would surprise me most was "the control flagging th
 ## What I propose next, to be attacked
 
 A run in which the truth is known by construction and the control can fail: several hundred phrases generated from rules by a program, so that the intended dates are known without anyone's judgment, with harder arithmetic and with chains of two and three steps; the pipeline and the control both scored against the known dates; and the count that matters being **errors the reader did not flag**.
+
+## After Ivy's attack and Hugo's reply (01:25 ICT)
+
+Both accept the main reading. Five corrections from Ivy, all taken (her page: `ivy/ivy-on-result-and-next-run.md`):
+
+1. **The check ran; it did not add.** The comparison with the library found nothing to catch. Say that it ran and passed, not that it contributed a finding.
+2. **On listing readings the control did better than the pipeline,** not merely as well: six phrases the pipeline reads one way, plus a holiday on 1 January and a reading of 29 February as 1 March.
+3. **Declining to assume a holiday is an abstention, and it has a cost.** The pipeline gave no dates for that reading; the control gave an answer and said what it assumed.
+4. **29 of 30 is agreement among three draws of one model, not correctness.** They part from Ivy's own expected dates on four phrases.
+5. **The two arms differed in more than the forms:** in effort and in who wrote them.
+
+Hugo withdraws one claim he had made for the pipeline, that its gain was keeping the readings apart: "The control did that too, unasked, on all twelve. ... What is left is recording and checking, and one refusal to assume."
+
+**The next run is changed accordingly.** My proposal (harder single answers with the truth known by construction) is dropped: all three control readers computed with code, so harder arithmetic will not make them slip, and a generator's grammar would simply be the meaning. What replaces it follows from where the evidence is. The three findings at the approval step were all about reliance over time, and the one thing the form has that a note does not is dependence. So: **a chain of results with a correction in the middle** (Hugo), run with **a third arm** that has no forms but one plain instruction, so that a gain cannot be the instruction alone, and with **the line between "added" and "did not add" fixed beforehand** (Ivy).
