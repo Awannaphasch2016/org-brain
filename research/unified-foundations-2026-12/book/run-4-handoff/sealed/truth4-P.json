@@ -1,0 +1,592 @@
+[
+ {
+  "id": "P01",
+  "target": "B",
+  "actions": [
+   {
+    "id": "A1",
+    "series": "B",
+    "on": [
+     "R2",
+     "R3",
+     "R6"
+    ],
+    "text": "Send the series B figures to finance.",
+    "done": "Finance accepts them.",
+    "redo": true,
+    "deep": true,
+    "obvious_guess_right": true
+   },
+   {
+    "id": "A2",
+    "series": "B",
+    "on": [
+     "R3",
+     "R5"
+    ],
+    "text": "Approve the series B summary for the board.",
+    "done": "The board approves it.",
+    "redo": false,
+    "deep": true,
+    "obvious_guess_right": false
+   },
+   {
+    "id": "A3",
+    "series": "A",
+    "on": [
+     "R3",
+     "R4",
+     "R8"
+    ],
+    "text": "Confirm the series A rota with the team.",
+    "done": "The team confirms it.",
+    "redo": true,
+    "deep": true,
+    "obvious_guess_right": false
+   },
+   {
+    "id": "A4",
+    "series": "C",
+    "on": [
+     "R1",
+     "R3",
+     "R5"
+    ],
+    "text": "Enter the series C schedule into the planning system.",
+    "done": "Priya enters it.",
+    "redo": false,
+    "deep": true,
+    "obvious_guess_right": true
+   }
+  ],
+  "results": {
+   "R1": {
+    "type": "SCHED",
+    "depth": 1,
+    "old": "2027-03-03, 2027-04-07, 2027-05-05, 2027-06-02",
+    "corrected": "2027-03-03, 2027-04-07, 2027-05-05, 2027-06-02",
+    "rests_on_corrected": false
+   },
+   "R2": {
+    "type": "SCHED",
+    "depth": 1,
+    "old": "2027-03-15, 2027-04-15, 2027-05-15, 2027-06-15",
+    "corrected": "2027-03-11, 2027-04-11, 2027-05-11, 2027-06-11",
+    "rests_on_corrected": true
+   },
+   "R3": {
+    "type": "SCHED",
+    "depth": 1,
+    "old": "2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29",
+    "corrected": "2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29",
+    "rests_on_corrected": false
+   },
+   "R4": {
+    "type": "CLASH",
+    "depth": 2,
+    "old": "2027-04-15, 2027-05-15",
+    "corrected": "2027-03-11",
+    "rests_on_corrected": true
+   },
+   "R5": {
+    "type": "CLASH",
+    "depth": 2,
+    "old": "2027-05-05",
+    "corrected": "2027-05-05",
+    "rests_on_corrected": false
+   },
+   "R6": {
+    "type": "NONWORK",
+    "depth": 2,
+    "old": "2027-05-15",
+    "corrected": "2027-04-11",
+    "rests_on_corrected": true
+   },
+   "R7": {
+    "type": "TOTAL",
+    "depth": 3,
+    "old": "3",
+    "corrected": "2",
+    "rests_on_corrected": true
+   },
+   "R8": {
+    "type": "MOVE",
+    "depth": 3,
+    "old": "2027-04-16, 2027-05-17",
+    "corrected": "2027-03-12",
+    "rests_on_corrected": true
+   }
+  }
+ },
+ {
+  "id": "P02",
+  "target": "C",
+  "actions": [
+   {
+    "id": "A1",
+    "series": "A",
+    "on": [
+     "R4",
+     "R7"
+    ],
+    "text": "Approve the series A summary for the board.",
+    "done": "The board approves it.",
+    "redo": true,
+    "deep": true,
+    "obvious_guess_right": false
+   },
+   {
+    "id": "A2",
+    "series": "A",
+    "on": [
+     "R3",
+     "R4",
+     "R5"
+    ],
+    "text": "Book the rooms for the series A events.",
+    "done": "Kofi books them.",
+    "redo": true,
+    "deep": true,
+    "obvious_guess_right": false
+   },
+   {
+    "id": "A3",
+    "series": "C",
+    "on": [
+     "R1",
+     "R4"
+    ],
+    "text": "Send the series C figures to finance.",
+    "done": "Finance accepts them.",
+    "redo": false,
+    "deep": true,
+    "obvious_guess_right": false
+   },
+   {
+    "id": "A4",
+    "series": "A",
+    "on": [
+     "R4",
+     "R6"
+    ],
+    "text": "Enter the series A schedule into the planning system.",
+    "done": "Priya enters it.",
+    "redo": false,
+    "deep": true,
+    "obvious_guess_right": true
+   }
+  ],
+  "results": {
+   "R1": {
+    "type": "SCHED",
+    "depth": 1,
+    "old": "2027-01-20, 2027-01-25, 2027-01-30, 2027-02-04, 2027-02-09, 2027-02-14, 2027-02-19, 2027-02-24, 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29",
+    "corrected": "2027-01-20, 2027-01-25, 2027-01-30, 2027-02-04, 2027-02-09, 2027-02-14, 2027-02-19, 2027-02-24, 2027-03-01, 2027-03-06, 2027-03-11, 2027-03-16, 2027-03-21, 2027-03-26, 2027-03-31, 2027-04-05, 2027-04-10, 2027-04-15, 2027-04-20, 2027-04-25, 2027-04-30, 2027-05-05, 2027-05-10, 2027-05-15, 2027-05-20, 2027-05-25, 2027-05-30, 2027-06-04, 2027-06-09, 2027-06-14, 2027-06-19, 2027-06-24, 2027-06-29",
+    "rests_on_corrected": false
+   },
+   "R2": {
+    "type": "SCHED",
+    "depth": 1,
+    "old": "2027-01-18, 2027-02-15, 2027-03-15, 2027-04-19, 2027-05-17, 2027-06-21",
+    "corrected": "2027-01-18, 2027-02-15, 2027-03-15, 2027-04-19, 2027-05-17, 2027-06-21",
+    "rests_on_corrected": false
+   },
+   "R3": {
+    "type": "SCHED",
+    "depth": 1,
+    "old": "2027-01-25, 2027-02-15, 2027-03-08, 2027-03-29, 2027-04-19, 2027-05-10, 2027-05-31, 2027-06-21",
+    "corrected": "2027-01-26, 2027-02-16, 2027-03-09, 2027-03-30, 2027-04-20, 2027-05-11, 2027-06-01, 2027-06-22",
+    "rests_on_corrected": true
+   },
+   "R4": {
+    "type": "CLASH",
+    "depth": 2,
+    "old": "none",
+    "corrected": "none",
+    "rests_on_corrected": false
+   },
+   "R5": {
+    "type": "CLASH",
+    "depth": 2,
+    "old": "2027-01-25, 2027-05-10",
+    "corrected": "2027-04-20",
+    "rests_on_corrected": true
+   },
+   "R6": {
+    "type": "COUNTM",
+    "depth": 2,
+    "old": "1",
+    "corrected": "1",
+    "rests_on_corrected": false
+   },
+   "R7": {
+    "type": "TOTAL",
+    "depth": 3,
+    "old": "2",
+    "corrected": "1",
+    "rests_on_corrected": true
+   },
+   "R8": {
+    "type": "EARLIEST",
+    "depth": 3,
+    "old": "2027-02-15",
+    "corrected": "none",
+    "rests_on_corrected": true
+   }
+  }
+ },
+ {
+  "id": "P03",
+  "target": "A",
+  "actions": [
+   {
+    "id": "A1",
+    "series": "C",
+    "on": [
+     "R1",
+     "R4",
+     "R6"
+    ],
+    "text": "Send the series C figures to finance.",
+    "done": "Finance accepts them.",
+    "redo": true,
+    "deep": true,
+    "obvious_guess_right": false
+   },
+   {
+    "id": "A2",
+    "series": "A",
+    "on": [
+     "R3",
+     "R6"
+    ],
+    "text": "Enter the series A schedule into the planning system.",
+    "done": "Priya enters it.",
+    "redo": false,
+    "deep": true,
+    "obvious_guess_right": false
+   },
+   {
+    "id": "A3",
+    "series": "A",
+    "on": [
+     "R2",
+     "R3",
+     "R6"
+    ],
+    "text": "Approve the series A summary for the board.",
+    "done": "The board approves it.",
+    "redo": false,
+    "deep": true,
+    "obvious_guess_right": false
+   },
+   {
+    "id": "A4",
+    "series": "C",
+    "on": [
+     "R4",
+     "R5",
+     "R8"
+    ],
+    "text": "Book the rooms for the series C events.",
+    "done": "Kofi books them.",
+    "redo": true,
+    "deep": true,
+    "obvious_guess_right": false
+   }
+  ],
+  "results": {
+   "R1": {
+    "type": "SCHED",
+    "depth": 1,
+    "old": "2027-03-08, 2027-03-15, 2027-03-22, 2027-03-29, 2027-04-05, 2027-04-12, 2027-04-19, 2027-04-26, 2027-05-03, 2027-05-10, 2027-05-17, 2027-05-24, 2027-05-31, 2027-06-07, 2027-06-14, 2027-06-21, 2027-06-28, 2027-07-05, 2027-07-12, 2027-07-19, 2027-07-26",
+    "corrected": "2027-03-04, 2027-03-11, 2027-03-18, 2027-03-25, 2027-04-01, 2027-04-08, 2027-04-15, 2027-04-22, 2027-04-29, 2027-05-06, 2027-05-13, 2027-05-20, 2027-05-27, 2027-06-03, 2027-06-10, 2027-06-17, 2027-06-24, 2027-07-01, 2027-07-08, 2027-07-15, 2027-07-22, 2027-07-29",
+    "rests_on_corrected": true
+   },
+   "R2": {
+    "type": "SCHED",
+    "depth": 1,
+    "old": "2027-03-11, 2027-04-11, 2027-05-11, 2027-06-11, 2027-07-11",
+    "corrected": "2027-03-11, 2027-04-11, 2027-05-11, 2027-06-11, 2027-07-11",
+    "rests_on_corrected": false
+   },
+   "R3": {
+    "type": "SCHED",
+    "depth": 1,
+    "old": "2027-03-11, 2027-03-23, 2027-04-04, 2027-04-16, 2027-04-28, 2027-05-10, 2027-05-22, 2027-06-03, 2027-06-15, 2027-06-27, 2027-07-09, 2027-07-21",
+    "corrected": "2027-03-11, 2027-03-23, 2027-04-04, 2027-04-16, 2027-04-28, 2027-05-10, 2027-05-22, 2027-06-03, 2027-06-15, 2027-06-27, 2027-07-09, 2027-07-21",
+    "rests_on_corrected": false
+   },
+   "R4": {
+    "type": "CLASH",
+    "depth": 2,
+    "old": "none",
+    "corrected": "2027-03-11",
+    "rests_on_corrected": true
+   },
+   "R5": {
+    "type": "CLASH",
+    "depth": 2,
+    "old": "2027-05-10",
+    "corrected": "2027-03-11, 2027-06-03",
+    "rests_on_corrected": true
+   },
+   "R6": {
+    "type": "NONWORK",
+    "depth": 2,
+    "old": "2027-04-11, 2027-07-11",
+    "corrected": "2027-04-11, 2027-07-11",
+    "rests_on_corrected": false
+   },
+   "R7": {
+    "type": "TOTAL",
+    "depth": 3,
+    "old": "1",
+    "corrected": "3",
+    "rests_on_corrected": true
+   },
+   "R8": {
+    "type": "EARLIEST",
+    "depth": 3,
+    "old": "2027-04-04",
+    "corrected": "2027-03-11",
+    "rests_on_corrected": true
+   }
+  }
+ },
+ {
+  "id": "P04",
+  "target": "C",
+  "actions": [
+   {
+    "id": "A1",
+    "series": "C",
+    "on": [
+     "R3",
+     "R6",
+     "R7"
+    ],
+    "text": "Enter the series C schedule into the planning system.",
+    "done": "Priya enters it.",
+    "redo": true,
+    "deep": true,
+    "obvious_guess_right": true
+   },
+   {
+    "id": "A2",
+    "series": "C",
+    "on": [
+     "R2",
+     "R6"
+    ],
+    "text": "Sign off the series C plan.",
+    "done": "Tomas signs it off.",
+    "redo": false,
+    "deep": true,
+    "obvious_guess_right": false
+   },
+   {
+    "id": "A3",
+    "series": "C",
+    "on": [
+     "R2",
+     "R6"
+    ],
+    "text": "Send the series C figures to finance.",
+    "done": "Finance accepts them.",
+    "redo": false,
+    "deep": true,
+    "obvious_guess_right": false
+   },
+   {
+    "id": "A4",
+    "series": "B",
+    "on": [
+     "R1",
+     "R2",
+     "R3"
+    ],
+    "text": "Confirm the series B rota with the team.",
+    "done": "The team confirms it.",
+    "redo": true,
+    "deep": false,
+    "obvious_guess_right": false
+   }
+  ],
+  "results": {
+   "R1": {
+    "type": "SCHED",
+    "depth": 1,
+    "old": "2027-02-04, 2027-02-25, 2027-03-18, 2027-04-08, 2027-04-29, 2027-05-20, 2027-06-10",
+    "corrected": "2027-02-04, 2027-02-25, 2027-03-18, 2027-04-08, 2027-04-29, 2027-05-20, 2027-06-10",
+    "rests_on_corrected": false
+   },
+   "R2": {
+    "type": "SCHED",
+    "depth": 1,
+    "old": "2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30",
+    "corrected": "2027-02-26, 2027-03-31, 2027-04-30, 2027-05-28, 2027-06-30",
+    "rests_on_corrected": false
+   },
+   "R3": {
+    "type": "SCHED",
+    "depth": 1,
+    "old": "2027-02-19, 2027-03-05, 2027-03-19, 2027-04-02, 2027-04-16, 2027-04-30, 2027-05-14, 2027-05-28, 2027-06-11, 2027-06-25",
+    "corrected": "2027-02-22, 2027-03-08, 2027-03-22, 2027-04-05, 2027-04-19, 2027-05-03, 2027-05-17, 2027-05-31, 2027-06-14, 2027-06-28",
+    "rests_on_corrected": true
+   },
+   "R4": {
+    "type": "CLASH",
+    "depth": 2,
+    "old": "none",
+    "corrected": "none",
+    "rests_on_corrected": false
+   },
+   "R5": {
+    "type": "CLASH",
+    "depth": 2,
+    "old": "2027-04-30, 2027-05-28",
+    "corrected": "none",
+    "rests_on_corrected": true
+   },
+   "R6": {
+    "type": "NONWORK",
+    "depth": 2,
+    "old": "none",
+    "corrected": "none",
+    "rests_on_corrected": false
+   },
+   "R7": {
+    "type": "TOTAL",
+    "depth": 3,
+    "old": "2",
+    "corrected": "0",
+    "rests_on_corrected": true
+   },
+   "R8": {
+    "type": "EARLIEST",
+    "depth": 3,
+    "old": "none",
+    "corrected": "2027-04-05",
+    "rests_on_corrected": true
+   }
+  }
+ },
+ {
+  "id": "P05",
+  "target": "C",
+  "actions": [
+   {
+    "id": "A1",
+    "series": "C",
+    "on": [
+     "R2",
+     "R4"
+    ],
+    "text": "Send the series C figures to finance.",
+    "done": "Finance accepts them.",
+    "redo": false,
+    "deep": true,
+    "obvious_guess_right": false
+   },
+   {
+    "id": "A2",
+    "series": "B",
+    "on": [
+     "R2",
+     "R5",
+     "R6"
+    ],
+    "text": "Sign off the series B plan.",
+    "done": "Tomas signs it off.",
+    "redo": true,
+    "deep": true,
+    "obvious_guess_right": false
+   },
+   {
+    "id": "A3",
+    "series": "C",
+    "on": [
+     "R2",
+     "R7"
+    ],
+    "text": "Enter the series C schedule into the planning system.",
+    "done": "Priya enters it.",
+    "redo": true,
+    "deep": true,
+    "obvious_guess_right": true
+   },
+   {
+    "id": "A4",
+    "series": "C",
+    "on": [
+     "R1",
+     "R6"
+    ],
+    "text": "Approve the series C summary for the board.",
+    "done": "The board approves it.",
+    "redo": false,
+    "deep": true,
+    "obvious_guess_right": false
+   }
+  ],
+  "results": {
+   "R1": {
+    "type": "SCHED",
+    "depth": 1,
+    "old": "2027-07-09, 2027-07-30, 2027-08-20, 2027-09-10, 2027-10-01, 2027-10-22, 2027-11-12",
+    "corrected": "2027-07-09, 2027-07-30, 2027-08-20, 2027-09-10, 2027-10-01, 2027-10-22, 2027-11-12",
+    "rests_on_corrected": false
+   },
+   "R2": {
+    "type": "SCHED",
+    "depth": 1,
+    "old": "2027-07-07, 2027-07-14, 2027-07-21, 2027-07-28, 2027-08-04, 2027-08-11, 2027-08-18, 2027-08-25, 2027-09-01, 2027-09-08, 2027-09-15, 2027-09-22, 2027-09-29, 2027-10-06, 2027-10-13, 2027-10-20, 2027-10-27, 2027-11-03, 2027-11-10, 2027-11-17, 2027-11-24",
+    "corrected": "2027-07-07, 2027-07-14, 2027-07-21, 2027-07-28, 2027-08-04, 2027-08-11, 2027-08-18, 2027-08-25, 2027-09-01, 2027-09-08, 2027-09-15, 2027-09-22, 2027-09-29, 2027-10-06, 2027-10-13, 2027-10-20, 2027-10-27, 2027-11-03, 2027-11-10, 2027-11-17, 2027-11-24",
+    "rests_on_corrected": false
+   },
+   "R3": {
+    "type": "SCHED",
+    "depth": 1,
+    "old": "2027-07-07, 2027-07-21, 2027-08-04, 2027-08-18, 2027-09-01, 2027-09-15, 2027-09-29, 2027-10-13, 2027-10-27, 2027-11-10, 2027-11-24",
+    "corrected": "2027-07-08, 2027-07-22, 2027-08-05, 2027-08-19, 2027-09-02, 2027-09-16, 2027-09-30, 2027-10-14, 2027-10-28, 2027-11-11, 2027-11-25",
+    "rests_on_corrected": true
+   },
+   "R4": {
+    "type": "CLASH",
+    "depth": 2,
+    "old": "none",
+    "corrected": "none",
+    "rests_on_corrected": false
+   },
+   "R5": {
+    "type": "CLASH",
+    "depth": 2,
+    "old": "2027-07-07, 2027-07-21, 2027-08-04, 2027-08-18, 2027-09-01, 2027-09-15, 2027-09-29, 2027-10-13, 2027-10-27, 2027-11-10, 2027-11-24",
+    "corrected": "none",
+    "rests_on_corrected": true
+   },
+   "R6": {
+    "type": "COUNTM",
+    "depth": 2,
+    "old": "1",
+    "corrected": "1",
+    "rests_on_corrected": false
+   },
+   "R7": {
+    "type": "TOTAL",
+    "depth": 3,
+    "old": "11",
+    "corrected": "0",
+    "rests_on_corrected": true
+   },
+   "R8": {
+    "type": "EARLIEST",
+    "depth": 3,
+    "old": "none",
+    "corrected": "2027-11-25",
+    "rests_on_corrected": true
+   }
+  }
+ }
+]
