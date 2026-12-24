@@ -61,9 +61,10 @@ test("a line is read over a declared block: its first runs on its test case, and
   [now] = await readings(store);
   assert.equal(now.runs_since_declared, 20, "a run of another stage, on another input, or with no recorded input is not a run of this block");
 
-  await declare(db, anak.id);   // a second block for the same line
+  await declare(db, anak.id);   // the first block has its ten, so a second block on the same test case may begin
   const both = await readings(store);
   assert.deepEqual(both.map((row) => row.blocks_declared), [2, 2], "each block is read apart, and every reading says two were declared, so a second try at a line is seen");
+  await refused(declare(db, anak.id, OTHER_CASE).then(() => declare(db, anak.id, OTHER_CASE)), /still short of its runs/);
 });
 
 test("met needs a test case the owner accepted: until then a full block that reaches the line is a rehearsal", async () => {
