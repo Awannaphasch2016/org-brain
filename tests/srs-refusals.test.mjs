@@ -207,3 +207,67 @@ test("in the playground the three are settings of a run: a refused start costs n
   assert.deepEqual(run.rounds[0].checkErrors, ['the document disagrees with itself: a diagram\'s "Shows" line names requirements that are not Approved: FR-002']);
   assert.deepEqual([run.status, run.rounds.length], ["accepted", 2]);
 });
+
+// --- a steadier judgment: three fresh verifiers a round, medians -------------
+
+function panel(verdictsByJudge) {
+  // The loop opens one verifier session itself and, with judges, never uses it. Every later openAgent("v")
+  // is a new judge of the panel: judge n of round r answers verdictsByJudge[n][r].
+  const opened = { v: 0, w: 0 };
+  const seen = [];
+  const openAgent = (name) => {
+    const index = opened[name]++;
+    let turn = 0;
+    return {
+      async send(message) {
+        if (name === "v") seen.push({ judge: index, turn, message: String(message) });
+        const seat = index - 1;
+        const mine = name === "w" ? { status: "completed", data: { work: `draft ${turn + 1}`, decisions: [] } } : verdictsByJudge[seat % verdictsByJudge.length]?.[Math.floor(seat / verdictsByJudge.length)];
+        turn += 1;
+        return { result: async () => (name === "w" ? mine : (mine ?? { status: "failed", error: { message: "no verdict" } })) };
+      },
+    };
+  };
+  return { openAgent, seen, opened };
+}
+const TWO = { id: "demo", task: "t", writer: "w", verifier: "v", rubric: [{ id: "a", description: "d" }, { id: "b", description: "d" }], maxRounds: 2 };
+const judged = (a, b, findings = []) => ({ status: "completed", data: { scores: [{ criterion: "a", score: a, evidence: `a${a}` }, { criterion: "b", score: b, evidence: `b${b}` }], findings } });
+
+test("with judges, each round is judged by fresh verifiers, the score of a criterion is the median, and the findings are the middle judge's", async () => {
+  const events = [];
+  // Round 1: totals 13, 16, 19: the middle judge is the second. Medians: a 8, b 8... the second judge has a question for a person.
+  // Round 2: totals 18, 18, 20; medians 9 and 9; nobody has a finding.
+  const run = panel([
+    [judged(6, 7, [{ kind: "writer", text: "from the low judge" }]), judged(9, 9)],
+    [judged(8, 8, [{ kind: "person", text: "from the middle judge" }]), judged(9, 9)],
+    [judged(9, 10, [{ kind: "writer", text: "from the high judge" }]), judged(10, 10)],
+  ]);
+  const result = await runUnit({ unit: TWO, input: CASE, openAgent: run.openAgent, judges: 3, record: (event) => events.push(event) });
+  assert.equal(run.opened.v, 7, "one session opened by the loop itself and never used, and three fresh ones for each of the two rounds");
+  assert.deepEqual(run.seen.map((s) => s.turn), [0, 0, 0, 0, 0, 0], "no judge is asked twice: none sees an earlier round");
+  assert.equal(new Set(run.seen.slice(0, 3).map((s) => s.message)).size, 1, "the three of a round are given the same message");
+  assert.deepEqual(result.rounds[0].scores.map((s) => s.score), [8, 8], "medians of 6, 8, 9 and of 7, 8, 10");
+  assert.deepEqual(result.rounds[0].findings.map((f) => f.text), ["from the middle judge"]);
+  assert.equal(result.rounds[0].accepted, false, "the middle judge's question for a person still stops acceptance");
+  assert.equal(result.rounds[0].judgments.length, 3, "every judge's verdict is kept on the round");
+  assert.deepEqual([result.status, result.rounds[1].scores.map((s) => s.score)], ["accepted", [9, 9]]);
+  assert.deepEqual(events.filter((event) => event.name === "unit.verifier.settled")[0].attrs.judgeScores, [[6, 7], [8, 8], [9, 10]]);
+});
+
+test("with judges, a round with fewer than two usable verdicts cannot be judged, and two are enough", async () => {
+  const lost = { status: "failed", error: { message: "connection lost" } };
+  const none = panel([[lost], [lost], [judged(9, 9)]]);
+  const failed = await runUnit({ unit: TWO, input: CASE, openAgent: none.openAgent, judges: 3 });
+  assert.deepEqual([failed.status, /cannot judge the round: 1 of 3/.test(failed.reason)], ["failed", true]);
+  const two = panel([[lost], [judged(8, 9)], [judged(9, 9)]]);
+  const ok = await runUnit({ unit: TWO, input: CASE, openAgent: two.openAgent, judges: 3 });
+  assert.deepEqual([ok.status, ok.rounds[0].scores.map((s) => s.score), ok.rounds[0].judgments.map((j) => j.ok)], ["accepted", [8, 9], [false, true, true]], "the median of two is their mean, rounded down");
+});
+
+test("judges is a setting of a playground run, recorded only when asked for", () => {
+  assert.equal("judges" in playgroundSettings({}).settings, false);
+  assert.equal(playgroundSettings({ judges: 3 }).settings.judges, 3);
+  assert.equal(playgroundSettings({ judges: "3" }).settings.judges, 3);
+  assert.equal(playgroundSettings({ judges: 1 }).ok, false);
+  assert.equal(playgroundSettings({ judges: 5 }).ok, false);
+});

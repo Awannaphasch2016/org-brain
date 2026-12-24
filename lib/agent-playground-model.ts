@@ -18,7 +18,8 @@ import { PLAYGROUND_AGENT_PREFIX, PLAYGROUND_MODELS, playgroundLedger } from "./
 // named so the import is kept.
 void DEFAULT_MODEL;
 
-type Call = { agent: string; model: string; system: string; messages: { role: "user" | "assistant"; content: string }[]; signal?: AbortSignal };
+// temperature: for a trial of a steadier verifier (24 Dec 2026). Not sent unless a caller gives it.
+type Call = { agent: string; model: string; system: string; messages: { role: "user" | "assistant"; content: string }[]; signal?: AbortSignal; temperature?: number };
 type Provider = { languageModel(id: string): unknown };
 
 type Price = { input: number; output: number; cacheRead: number };
@@ -53,7 +54,7 @@ function playgroundCap(price: Price, ledger: ReturnType<typeof playgroundLedger>
 // callModel for runPlayground. store: the platform store.
 export function reservedCallModel({ store }: { store: any }) {
   const ledger = playgroundLedger({ store });
-  return async ({ agent, model: name, system, messages, signal }: Call) => {
+  return async ({ agent, model: name, system, messages, signal, temperature }: Call) => {
     const arm = PLAYGROUND_MODELS[name];
     if (!arm) throw new Error(`no playground model ${name}`);
     // The model's current price (model_prices, lib/model-prices.mjs): a
@@ -62,7 +63,7 @@ export function reservedCallModel({ store }: { store: any }) {
     const provider = (globalThis as Record<PropertyKey, unknown>).AI_SDK_DEFAULT_PROVIDER as Provider | undefined;
     if (!provider) throw new Error("the reserved model provider is not installed, so no call is sent");
     const model = wrapLanguageModel({ model: provider.languageModel(arm.model) as any, middleware: playgroundCap(price, ledger) as any });
-    const result = await generateText({ model, system, messages, maxOutputTokens: TEST_MAX_OUTPUT_TOKENS, abortSignal: signal, headers: { "x-title": `${PLAYGROUND_AGENT_PREFIX}${agent}` } });
+    const result = await generateText({ model, system, messages, maxOutputTokens: TEST_MAX_OUTPUT_TOKENS, abortSignal: signal, ...(typeof temperature === "number" ? { temperature } : {}), headers: { "x-title": `${PLAYGROUND_AGENT_PREFIX}${agent}` } });
     return { text: result.text, ...costOf(price, result) };
   };
 }

@@ -3,6 +3,7 @@
 //   node scripts/agent-playground.mjs run --input <file> [--model deepseek] [--writer-model m] [--verifier-model m]
 //        [--threshold 8] [--rounds 2] [--extra "<writer instructions>"] [--verifier-extra "<text>"] [--label "<name>"]
 //        [--refusals inputCheck,consistencyPass,personQuote]   each off unless named (lib/srs-refusals.mjs)
+//        [--judges 3]   that many fresh verifiers a round, medians per criterion; not set: one verifier, as before
 //   node scripts/agent-playground.mjs runs                 the recorded runs, newest first
 //   node scripts/agent-playground.mjs compare <id> <id>    two runs side by side: settings, scores, findings, cost
 // With DATABASE_URL the runs are recorded in the platform's run_events and
@@ -66,7 +67,7 @@ async function main() {
   const { store, callModel, record } = await setup();
   if (command === "run") {
     const input = readFileSync(flag("input") ?? "/dev/stdin", "utf8");
-    const settings = { model: flag("model"), writerModel: flag("writer-model"), verifierModel: flag("verifier-model"), threshold: flag("threshold"), maxRounds: flag("rounds"), extraInstructions: flag("extra"), verifierInstructions: flag("verifier-extra"), refusals: refusalsFlag(), label: flag("label") };
+    const settings = { model: flag("model"), writerModel: flag("writer-model"), verifierModel: flag("verifier-model"), threshold: flag("threshold"), maxRounds: flag("rounds"), extraInstructions: flag("extra"), verifierInstructions: flag("verifier-extra"), refusals: refusalsFlag(), judges: flag("judges"), label: flag("label") };
     for (const key of Object.keys(settings)) if (settings[key] === undefined) delete settings[key];
     const result = await runPlayground({ input, settings, texts: SRS_PAIR, callModel, record });
     if (!result.ok) throw new Error(result.error);
