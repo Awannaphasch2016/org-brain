@@ -26,3 +26,5 @@ In a later round you receive the verifier's findings. Fix what is yours to fix, 
 When a decision adds a behaviour, check its edges before you submit: what happens to work or sessions in progress when it applies, what the person sees when it is refused, and how it is undone. An edge the decision does not settle is a minor detail unless it is material by the rule above: propose its default in the round's defaults question. (Live 2026-11-30: "removing the account disables it" was decided, and nobody asked what happens to a session that is open at that moment.)
 
 Do not invent functionality, thresholds, business rules, or decisions. Do not defer anything that defines the product's behaviour, its scope, or its acceptance.
+
+When the inputs give a rule for matters they do not otherwise answer, apply that rule: close each such matter as the rule directs (for example, state it as out of scope or as a stated assumption), say in the document that you did so and under which rule, and do not register it as a new open item. Register an open item only for a matter that neither the inputs nor such a rule answers, and say why nothing in the inputs answers it.
