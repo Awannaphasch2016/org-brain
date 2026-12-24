@@ -3,7 +3,8 @@ import { z } from "zod";
 import rubric from "../../../../knowledge/guidelines/srs-verification-rubric.md?raw";
 import { runUnit, unitSummary, type UnitResult } from "../../../../lib/intelligent-unit.mjs";
 import { draftForGate, srsUnit, srsUnitInput, srsVerifierMaterial } from "../../../../lib/srs-unit-core.mjs";
-import { openVerifiedSrsPullRequest, readSrsDraft, srsStepRun } from "../../../../lib/srs-unit.mjs";
+import { SRS_REFUSALS, consistencyFindings, inputRefusalText, missingSrsInputs } from "../../../../lib/srs-refusals.mjs";
+import { openVerifiedSrsPullRequest, readSrsDraft, readSrsInputs, srsStepRun } from "../../../../lib/srs-unit.mjs";
 import { actorIdFromAuth } from "../../../../lib/authz.mjs";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { branchHeadSha, readRepoTextFile } from "../../../../lib/github.mjs";
@@ -111,6 +112,12 @@ async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   // The commit the default branch points at as the run starts: null when it
   // cannot be read, never a guess.
   const baseSha = await branchHeadSha(client, String(repository.default_branch)).catch(() => null);
+  // The input check, when it is on: the step does not start without what a
+  // real run is given, and says what is missing.
+  if (SRS_REFUSALS.inputCheck) {
+    const missing = missingSrsInputs(await readSrsInputs(client, { projectId, ref: String(repository.default_branch) }));
+    if (missing.length) return { brief: false as const, stop: true as const, reason: inputRefusalText(missing) };
+  }
   return { brief: false as const, stop: false as const, baseBranch: String(repository.default_branch), baseSha, branch: run.branch, pullNumber: run.pullNumber, told, approver: actorIdFromAuth(ctx.session.auth.current) };
 }
 
@@ -120,6 +127,9 @@ async function checkDraft(ctx: WorkflowStepToolContext, projectId: string, work:
     return { ok: false, errors: [`the writer must return the commit that submit_srs_draft gave it; it returned: ${work.slice(0, 200)}`] };
   }
   const draft = await readSrsDraft(await githubClientFromContext(ctx, projectId), { projectId, ref: work.trim() });
+  // The consistency pass, when it is on: after the validator, before the verifier.
+  const disagrees = SRS_REFUSALS.consistencyPass && draft.ok ? consistencyFindings(draft.srs ?? "", { traceability: draft.traceability ?? null }) : [];
+  if (disagrees.length) return { ok: false, errors: disagrees.map((text) => `the document disagrees with itself: ${text}`), material: srsVerifierMaterial(draft.material, told), blocking: draft.blocking ?? [] };
   return { ok: draft.ok, errors: draft.errors, material: srsVerifierMaterial(draft.material, told), blocking: draft.blocking ?? [] };
 }
 

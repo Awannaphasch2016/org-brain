@@ -4,7 +4,7 @@ export type Finding = { text: string; kind: "writer" | "person" | "unit"; record
 export type Decision = { question: string; answer: string; decidedBy: string };
 export type Score = { criterion: string; score: number | null; evidence: string; passed: boolean };
 export type Round = { round: number; work: string; check: { ok: boolean; errors: string[] }; accepted: boolean; scores: Score[]; findings: Finding[]; decisions?: Decision[] };
-export type UnitResult = { status: "accepted" | "escalated" | "failed"; stopReason?: string; unit: string; rounds: Round[]; work?: string; decisions?: Decision[]; scores?: Score[]; outstanding?: string[]; reason?: string };
+export type UnitResult = { refused?: boolean; status: "accepted" | "escalated" | "failed"; stopReason?: string; unit: string; rounds: Round[]; work?: string; decisions?: Decision[]; scores?: Score[]; outstanding?: string[]; reason?: string };
 type Turn = { status: string; reply?: string; data?: any; error?: { message: string } };
 type AgentSession = { send(message: string, options?: { outputSchema?: unknown; signal?: AbortSignal }): PromiseLike<{ result(): Promise<Turn> }> | { result(): Promise<Turn> } };
 export const DEFAULT_THRESHOLD: number;
@@ -16,6 +16,6 @@ export function assessVerdict(unit: Required<Unit>, verdict: any): { accepted: b
 export function writerMessage(unit: Required<Unit>, input: { input?: string; round: number; previous?: any }): string;
 export function verifierMessage(unit: Required<Unit>, input: { work: string; round: number; input?: string; decisions?: readonly Decision[] }): string;
 export function sha256Hex(text: string): Promise<string | null>;
-export function runUnit(input: { given?: Record<string, unknown> | null; unit: Unit; input?: string; openAgent: (name: string) => AgentSession; check?: ((work: string) => Promise<{ ok: boolean; errors: string[]; material?: string; blocking?: string[] }> | { ok: boolean; errors: string[]; material?: string; blocking?: string[] }) | null; signal?: AbortSignal; record?: ((event: Record<string, unknown>) => Promise<void> | void) | null }): Promise<UnitResult>;
+export function runUnit(input: { inputCheck?: ((input: string) => string[] | Promise<string[]>) | null; given?: Record<string, unknown> | null; unit: Unit; input?: string; openAgent: (name: string) => AgentSession; check?: ((work: string) => Promise<{ ok: boolean; errors: string[]; material?: string; blocking?: string[] }> | { ok: boolean; errors: string[]; material?: string; blocking?: string[] }) | null; signal?: AbortSignal; record?: ((event: Record<string, unknown>) => Promise<void> | void) | null }): Promise<UnitResult>;
 export function unitSummary(result: UnitResult): string;
 export function stoppedEarly(result: UnitResult | null | undefined): { finished: number; reason: string; words: string } | null;
