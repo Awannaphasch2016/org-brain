@@ -41,6 +41,8 @@ export type StepRunRecord = {
   mechanism: Mechanism;
   harnessFingerprint: string | null;
   branch: string | null;
+  base: string | null;
+  inputs: { path: string; ref: string | null }[];
   status: "passed" | "below-threshold" | "failed";
   rounds: { round: number; snapshot: string | null; judged: boolean; total: number | null; passed: boolean }[];
   keptRound: number | null;

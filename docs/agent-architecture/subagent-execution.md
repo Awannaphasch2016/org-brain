@@ -103,6 +103,7 @@ flowchart LR
 |---|---|
 | `event` | Always `karant.step-run`, so the log can be searched. |
 | `project`, `workflow`, `organization`, `step`, `kind`, `branch` | From the request. |
+| `base`, `inputs` | What the run was given: the branch its own branch was made from, and each approved input as `{ path, ref }`, the commit it was read at. |
 | `mechanism`, `harnessFingerprint` | What ran, and with which definitions. |
 | `status` | `passed`, `below-threshold` or `failed`. |
 | `rounds` | For each round: `round`, `snapshot` (the commit graded), `judged`, `total`, `passed`. |
