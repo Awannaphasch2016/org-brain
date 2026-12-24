@@ -6,6 +6,7 @@ import { architectureStepRun, openVerifiedArchitecturePullRequest, readArchitect
 import { runUnit, unitSummary, type UnitResult } from "../../../../lib/intelligent-unit.mjs";
 import { actorIdFromAuth } from "../../../../lib/authz.mjs";
 import { revisionDecisionLine } from "../../../../lib/srs-unit-core.mjs";
+import { branchHeadSha } from "../../../../lib/github.mjs";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { stepGraderRefusal } from "../../../../lib/harness-runtime.js";
 import { HARNESS } from "../../../../generated/harness/architecture.js";
@@ -46,6 +47,9 @@ export default defineWorkflowTool({
       openAgent: (name) => ctx.agent(name),
       check: (work) => checkDraft(ctx, projectId, work),
       signal: ctx.abortSignal,
+      // What the run was given: the writer loads the approved documents
+      // itself, so the record names the commit they are read from.
+      given: { project: projectId, base: { branch: start.baseBranch, commit: start.baseSha } },
       record: (event) => recordUnitEvent({ ...event, projectKey: projectId, stage: "architecture" }),
     });
     const summary = unitSummary(result);
@@ -78,8 +82,11 @@ async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const run = await architectureStepRun(client, { projectId, stamp });
+  // The commit the default branch points at as the run starts: null when it
+  // cannot be read, never a guess.
+  const baseSha = await branchHeadSha(client, String(repository.default_branch)).catch(() => null);
   // The person this turn acts for: on a revision, the approver who asked.
-  return { stop: false as const, baseBranch: String(repository.default_branch), branch: run.branch, pullNumber: run.pullNumber, approver: actorIdFromAuth(ctx.session.auth.current) };
+  return { stop: false as const, baseBranch: String(repository.default_branch), baseSha, branch: run.branch, pullNumber: run.pullNumber, approver: actorIdFromAuth(ctx.session.auth.current) };
 }
 
 async function checkDraft(ctx: WorkflowStepToolContext, projectId: string, work: string) {

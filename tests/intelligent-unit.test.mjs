@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import test from "node:test";
 import { assertUnit, assessVerdict, runUnit, stoppedEarly, unitSummary } from "../lib/intelligent-unit.mjs";
 
@@ -197,4 +198,25 @@ test("a unit that stopped early says in which round and why, without links, and 
   // A long reason is cut; one made only of links still says something.
   assert.equal(stoppedEarly({ status: "failed", rounds: [round], reason: `verifier failed: ${"x".repeat(300)}` }).reason.length, 200);
   assert.equal(stoppedEarly({ status: "failed", rounds: [round], reason: "See https://example.com/a." }).reason, "a model call failed");
+});
+
+test("the first round records what the run was given: the hash and length of its input, and the commit its inputs are read from", async () => {
+  const events = [];
+  const { openAgent } = agents({ verdicts: [verdict(6, 9), verdict(9, 9)] });
+  const given = { project: "p1", base: { branch: "main", commit: "0123456789abcdef0123456789abcdef01234567" } };
+  await runUnit({ unit: UNIT, input: "the approved TOR", openAgent, record: (event) => events.push(event), given });
+  const starts = events.filter((event) => event.name === "unit.round.started");
+  assert.equal(starts.length, 2);
+  assert.deepEqual(starts[0].attrs, {
+    findingsCarried: 0,
+    inputSha256: createHash("sha256").update("the approved TOR").digest("hex"),
+    inputChars: 16,
+    given,
+  });
+  assert.deepEqual(Object.keys(starts[1].attrs), ["findingsCarried"], "only the first round says what the run was given");
+
+  const bare = [];
+  const again = agents({ verdicts: [verdict(9, 9)] });
+  await runUnit({ unit: UNIT, input: "the approved TOR", openAgent: again.openAgent, record: (event) => bare.push(event) });
+  assert.equal(bare.find((event) => event.name === "unit.round.started").attrs.given, null, "a caller that names no base records null, not a guess");
 });

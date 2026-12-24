@@ -121,6 +121,7 @@ export function getCombinedStatus(client: GithubClient, sha: string): Promise<{ 
 export function commitReadiness(client: GithubClient, input: { sha: string; stage: string; projectId?: string | null; env?: Record<string, string | undefined>; platformCheck?: string; expectPreview?: boolean; withFailures?: boolean }): Promise<import("./readiness.mjs").Readiness & { items: import("./readiness.mjs").ReadinessItem[] }>;
 export function readRepoBytes(client: GithubClient, filePath: string, ref: string): Promise<Buffer | null>;
 export function readRepoTextFile(client: GithubClient, filePath: string, ref: string): Promise<string | null>;
+export function branchHeadSha(client: GithubClient, branch: string): Promise<string | null>;
 export function mergeApprovedPullRequest(
   client: GithubClient,
   input: {

@@ -154,3 +154,20 @@ test("the judgment route answers not allowed, and not a server error, when the d
   assert.equal(answer.status, 403);
   assert.equal((await db.query("select count(*)::int as n from evidence_judgments", [])).rows[0].n, 0);
 });
+
+test("an attempt is tied to what the run recorded it was given: the hash of its input, and the commit its inputs were read from", async () => {
+  const { db, store, anak } = await platformFixture();
+  await db.query(LINE, []);
+  await declare(db, anak.id);
+  // A run of the real step: no playground payload; its first round carries the hash and the base commit (migration 065).
+  const attrs = JSON.stringify({ playgroundRunId: "real-1", inputSha256: hashOf(CASE), inputChars: CASE.length, given: { project: "p1", base: { branch: "main", commit: "0123456789abcdef0123456789abcdef01234567" } } });
+  await db.query("insert into run_events (at, kind, name, round, project_key, stage, attrs) values ($1, 'unit', 'unit.round.started', 1, 'agent-playground', 'srs', $2)", [at(1), attrs]);
+  // A run made before this: only the playground's stored input says what it was given.
+  await unitRun(db, { key: "old-1", at: at(2) });
+  const attempts = (await db.query("select run_key, case_sha256, base_commit from goal_attempts order by started_at", [])).rows;
+  assert.deepEqual(attempts, [
+    { run_key: "real-1", case_sha256: hashOf(CASE), base_commit: "0123456789abcdef0123456789abcdef01234567" },
+    { run_key: "old-1", case_sha256: hashOf(CASE), base_commit: null },
+  ]);
+  assert.equal((await readings(store))[0].attempts, 2, "both count in the block declared for that test case");
+});

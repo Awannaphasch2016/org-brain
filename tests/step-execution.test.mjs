@@ -169,6 +169,12 @@ test("each run leaves one record with the same fields whichever mechanism ran it
     mechanism: "eve-agent",
     harnessFingerprint: "sha256:0123456789abcdef",
     branch: BRANCH.run,
+    // What the run was given is kept: the branch it was made from and each input with its commit.
+    base: BRANCH.base,
+    inputs: [
+      { path: "projects/shop-1/docs/brief.md", ref: "abc123" },
+      { path: "projects/shop-1/docs/srs.md", ref: "abc123" },
+    ],
     status: "passed",
     rounds: [
       { round: 1, snapshot: "commit-1", judged: true, total: 13, passed: false },
