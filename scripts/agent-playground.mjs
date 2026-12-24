@@ -2,6 +2,7 @@
 // The Agent Playground from the command line (lib/agent-playground.mjs).
 //   node scripts/agent-playground.mjs run --input <file> [--model deepseek] [--writer-model m] [--verifier-model m]
 //        [--threshold 8] [--rounds 2] [--extra "<writer instructions>"] [--verifier-extra "<text>"] [--label "<name>"]
+//        [--refusals inputCheck,consistencyPass,personQuote]   each off unless named (lib/srs-refusals.mjs)
 //   node scripts/agent-playground.mjs runs                 the recorded runs, newest first
 //   node scripts/agent-playground.mjs compare <id> <id>    two runs side by side: settings, scores, findings, cost
 // With DATABASE_URL the runs are recorded in the platform's run_events and
@@ -20,6 +21,11 @@ const flag = (name, fallback = undefined) => {
   return at >= 0 ? args[at + 1] : fallback;
 };
 const fake = args.includes("--fake");
+// --refusals inputCheck,consistencyPass,personQuote  (lib/srs-refusals.mjs; none is on unless named)
+function refusalsFlag() {
+  const named = flag("refusals");
+  return named ? Object.fromEntries(named.split(",").map((name) => [name.trim(), true])) : undefined;
+}
 
 async function setup() {
   if (fake) {
@@ -60,7 +66,7 @@ async function main() {
   const { store, callModel, record } = await setup();
   if (command === "run") {
     const input = readFileSync(flag("input") ?? "/dev/stdin", "utf8");
-    const settings = { model: flag("model"), writerModel: flag("writer-model"), verifierModel: flag("verifier-model"), threshold: flag("threshold"), maxRounds: flag("rounds"), extraInstructions: flag("extra"), verifierInstructions: flag("verifier-extra"), label: flag("label") };
+    const settings = { model: flag("model"), writerModel: flag("writer-model"), verifierModel: flag("verifier-model"), threshold: flag("threshold"), maxRounds: flag("rounds"), extraInstructions: flag("extra"), verifierInstructions: flag("verifier-extra"), refusals: refusalsFlag(), label: flag("label") };
     for (const key of Object.keys(settings)) if (settings[key] === undefined) delete settings[key];
     const result = await runPlayground({ input, settings, texts: SRS_PAIR, callModel, record });
     if (!result.ok) throw new Error(result.error);
