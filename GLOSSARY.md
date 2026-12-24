@@ -267,8 +267,18 @@ _In code_: `GET /eve/v1/web/orgs/:orgId/decisions` (`lib/web-decisions.mjs`), re
 
 **Evidence**:
 One fact that shows progress toward a goal. Each piece has a type (run result, artifact or human judgment), who produces it, who checks it, and a state: nothing yet, produced (not yet checked), verified or rejected. Finished work is not evidence until someone checks that it shows what the goal needs.
-_Avoid_: proof (alone), deliverable (for a piece of evidence), task, done
+_Avoid_: proof (alone), deliverable (for a piece of evidence), task, done, key result (it is evidence of type run result)
 _In code_: `goal_evidence` and `evidence_judgments`; a platform agent produces evidence with `agentctl publish --tag evidence --title "goal-<n>.<m> …"`.
+
+**Evidence line**:
+What a piece of **evidence** of type run result must reach to count as shown: a measure, how many passes out of how many runs, and the bound each pass must keep (such as 8 of 10 runs within 3 rounds). The platform counts it from the runs it recorded, over a block of runs declared before its first run on one named test case: the first runs of the block are the ones counted, every run that started counts unless a recorded reason leaves it out, and the cost is the sum the runs recorded. A line is met only on a test case the owner accepted; until then a reading is a rehearsal. It has the shape of a **hypothesis** but is not one: it says what done is, not what an experiment tests. Agreed by the three platform agents on the vocabulary-stage plan, 24 Dec 2026.
+_Avoid_: KPI, pass mark
+_In code_: the columns `measure`, `line_passes`, `line_of`, `bound_rounds` and `attempt_stage` of `goal_evidence`; `goal_evidence_blocks` (a declared block), `goal_test_case_acceptances` (a test case the owner accepted) and `goal_attempt_exclusions` (the reason a run is left out); the views `goal_attempts` and `goal_evidence_readings`.
+
+**Evidence judgment**:
+The verdict that one piece of **evidence** is verified or rejected, given by someone with the say over that goal: a platform owner, or a person a platform owner granted it for that goal. It is a kind of verdict on a case, as a **known verdict** is. A tool may be recorded as what it was checked with, never as who gave the verdict.
+_Avoid_: acceptance record
+_In code_: `evidence_judgments` (with `checked_with`) and `goal_judgment_grants` (the say given, and taken back, as rows); the database refuses a judgment from anyone else.
 
 ### Knowledge
 
