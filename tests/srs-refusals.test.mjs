@@ -1,11 +1,11 @@
-// The three refusals for the requirements step (lib/srs-refusals.mjs), each
-// off unless its setting is on: the input check, the consistency pass, and
-// the rule that a finding for a person quotes what it looked at.
+// The two refusals for the requirements step (lib/srs-refusals.mjs), each off
+// unless its setting is on: the input check and the consistency pass. A third,
+// a quotation rule for findings that need a person, was tested and deleted.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { runUnit } from "../lib/intelligent-unit.mjs";
 import { playgroundSettings, runPlayground } from "../lib/agent-playground.mjs";
-import { PERSON_QUOTE_ASK, PERSON_QUOTE_DROPPED, SRS_REFUSALS, SRS_REFUSALS_OFF, consistencyFindings, inputRefusalText, missingCaseInputs, missingSrsInputs, quotesTheInputs, srsRefusals } from "../lib/srs-refusals.mjs";
+import { SRS_REFUSALS, SRS_REFUSALS_OFF, consistencyFindings, inputRefusalText, missingCaseInputs, missingSrsInputs, srsRefusals } from "../lib/srs-refusals.mjs";
 import { SRS_PAIR } from "../generated/playground-srs-pair.mjs";
 
 const SHA40 = "0123456789abcdef0123456789abcdef01234567";
@@ -20,13 +20,14 @@ const CASE = [
   "## 6. The open-items register\nNo item is open.",
 ].join("\n\n");
 
-test("every setting is off unless it is asked for, and the real step has all three off", () => {
-  assert.deepEqual({ ...SRS_REFUSALS_OFF }, { inputCheck: false, consistencyPass: false, personQuote: false });
+test("every setting is off unless it is asked for, and the real step has both off", () => {
+  assert.deepEqual({ ...SRS_REFUSALS_OFF }, { inputCheck: false, consistencyPass: false });
   assert.deepEqual({ ...SRS_REFUSALS }, { ...SRS_REFUSALS_OFF }, "the real step runs as it did");
-  assert.deepEqual({ ...srsRefusals({ personQuote: true }) }, { inputCheck: false, consistencyPass: false, personQuote: true });
+  assert.deepEqual({ ...srsRefusals({ consistencyPass: true }) }, { inputCheck: false, consistencyPass: true });
+  assert.throws(() => srsRefusals({ personQuote: true }), /is not a refusal of the requirements step/, "the quotation rule was deleted; asking for it is refused, not ignored");
   assert.throws(() => srsRefusals({ inputCheck: "yes" }), /must be true or false/);
   assert.equal("refusals" in playgroundSettings({}).settings, false, "a run with none on records its settings as before");
-  assert.deepEqual({ ...playgroundSettings({ refusals: { consistencyPass: true } }).settings.refusals }, { inputCheck: false, consistencyPass: true, personQuote: false });
+  assert.deepEqual({ ...playgroundSettings({ refusals: { consistencyPass: true } }).settings.refusals }, { inputCheck: false, consistencyPass: true });
   assert.equal(playgroundSettings({ refusals: { inputCheck: 1 } }).ok, false);
 });
 
@@ -100,98 +101,7 @@ test("the consistency pass finds what the document says in two places and does n
   assert.deepEqual(consistencyFindings(body, { traceability: "| Requirement |\n| --- |\n| FR-001 |\n| NFR-001 |" }), ["the traceability table has no row for: FR-002"]);
 });
 
-test("a finding for a person counts as quoting only when its quotation stands in the inputs, word for word", () => {
-  const says = (text) => quotesTheInputs({ kind: "person", text }, CASE);
-  assert.equal(says('The log says "Every accepted version is kept for as long as the document exists" but not where they are held.'), true);
-  assert.equal(says("The log says “every accepted version   is kept for as long as” and stops there."), true, "spaces and letter case apart");
-  assert.equal(says("How long is a superseded version kept? The owner must decide."), false, "no quotation at all");
-  assert.equal(says('The TOR says "versions are kept for seven years", which needs confirming.'), false, "a quotation that is not in the inputs");
-  assert.equal(says('It says "none".'), false, "too short to show what was looked at");
-});
-
-// One writer and one verifier whose verdicts are scripted, for the unit's loop.
-function scripted(verdicts) {
-  const sent = [];
-  let judged = 0;
-  const openAgent = (name) => ({
-    async send(message) {
-      sent.push({ name, message: String(message) });
-      return { result: async () => (name === "w" ? { status: "completed", data: { work: `draft ${sent.filter((m) => m.name === "w").length}`, decisions: [] } } : { status: "completed", data: verdicts[judged++] }) };
-    },
-  });
-  return { openAgent, sent };
-}
-const UNIT = { id: "demo", task: "t", writer: "w", verifier: "v", rubric: [{ id: "c", description: "d" }], maxRounds: 1 };
-const QUOTE = { quotes: quotesTheInputs, ask: PERSON_QUOTE_ASK, dropped: PERSON_QUOTE_DROPPED };
-const verdict = (findings) => ({ scores: [{ criterion: "c", score: 9, evidence: "e" }], findings });
-const UNQUOTED = { kind: "person", text: "How long is a superseded version kept?" };
-const QUOTED = { kind: "person", text: 'The log says "none is deleted" and "Every accepted version is kept for as long as the document exists"; where they are held is not said.' };
-
-const WRITER = { kind: "writer", text: "Section 7 cites the wrong requirement." };
-const low = (findings) => ({ scores: [{ criterion: "c", score: 3, evidence: "second draw" }], findings });
-
-test("a finding for a person without a quotation is returned to the verifier once; only what comes back unquoted is dropped, and the first scores stand", async () => {
-  const events = [];
-  // The first verdict: one unquoted and one quoted finding for a person, and one for the writer.
-  // The answer to the re-ask: the unquoted one again, still unquoted, and other scores.
-  const first = scripted([verdict([UNQUOTED, QUOTED, WRITER]), low([UNQUOTED])]);
-  const kept = await runUnit({ unit: UNIT, input: CASE, openAgent: first.openAgent, personQuote: QUOTE, record: (event) => events.push(event) });
-  const asks = first.sent.filter((m) => m.name === "v");
-  assert.equal(asks.length, 2, "asked once more, and only once");
-  assert.ok(asks[1].message.startsWith(PERSON_QUOTE_ASK) && asks[1].message.endsWith(`- ${UNQUOTED.text}`), "the second message lists only the finding without a quotation");
-  assert.deepEqual(kept.rounds[0].findings.map((f) => f.text), [QUOTED.text, WRITER.text], "the first verdict's other findings stand");
-  assert.deepEqual(kept.rounds[0].scores.map((s) => s.score), [9], "the first verdict's scores stand: the second draw is not read");
-  assert.deepEqual(kept.rounds[0].droppedFindings, [{ text: UNQUOTED.text, kind: "person", reason: PERSON_QUOTE_DROPPED }]);
-  assert.equal(kept.status, "escalated", "a quoted finding for a person still stops acceptance");
-  const settled = events.find((event) => event.name === "unit.person-findings.settled");
-  assert.deepEqual([settled.outcome, settled.attrs.returned, settled.attrs.cameBack, settled.attrs.withdrawnByVerifier, settled.attrs.dropped.length], ["dropped", 1, 1, 0, 1]);
-
-  // The verifier answers by quoting: the quoted finding replaces the returned one, nothing is dropped.
-  const second = scripted([verdict([UNQUOTED]), low([QUOTED])]);
-  const quoted = await runUnit({ unit: UNIT, input: CASE, openAgent: second.openAgent, personQuote: QUOTE });
-  assert.deepEqual([quoted.rounds[0].findings.map((f) => f.text), quoted.rounds[0].droppedFindings.length, quoted.status], [[QUOTED.text], 0, "escalated"]);
-
-  // The verifier marks it as the writer's: it is kept as a finding for the writer, and nothing waits for a person.
-  const third = scripted([verdict([UNQUOTED]), low([{ kind: "writer", text: UNQUOTED.text }])]);
-  const remarked = await runUnit({ unit: UNIT, input: CASE, openAgent: third.openAgent, personQuote: QUOTE });
-  assert.deepEqual([remarked.rounds[0].findings.map((f) => f.kind), remarked.rounds[0].droppedFindings.length, remarked.status], [["writer"], 0, "accepted"]);
-
-  // The verifier leaves it out: withdrawn by the verifier, not dropped by the rule.
-  const fourth = scripted([verdict([UNQUOTED]), low([])]);
-  const events4 = [];
-  const withdrawn = await runUnit({ unit: UNIT, input: CASE, openAgent: fourth.openAgent, personQuote: QUOTE, record: (event) => events4.push(event) });
-  assert.deepEqual([withdrawn.rounds[0].findings.length, withdrawn.rounds[0].droppedFindings.length, withdrawn.status], [0, 0, "accepted"]);
-  assert.equal(events4.find((event) => event.name === "unit.person-findings.settled").attrs.withdrawnByVerifier, 1);
-
-  // Only the unquoted finding stood between the work and acceptance, and it comes back unquoted: with the rule on, the run is accepted.
-  const fifth = scripted([verdict([UNQUOTED]), low([UNQUOTED])]);
-  const accepted = await runUnit({ unit: UNIT, input: CASE, openAgent: fifth.openAgent, personQuote: QUOTE });
-  assert.deepEqual([accepted.status, accepted.rounds[0].droppedFindings.length], ["accepted", 1], "this is how the rule changes which runs pass");
-});
-
-test("a re-ask that gets no usable answer removes nothing: a lost reply must not drop a question for a person", async () => {
-  const events = [];
-  // The verifier's turn fails on the re-ask and on the unit's own second try of it.
-  const lost = { status: "failed", error: { message: "connection lost" } };
-  let judged = 0;
-  const openAgent = (name) => ({
-    async send() {
-      return { result: async () => (name === "w" ? { status: "completed", data: { work: "draft", decisions: [] } } : (judged++ === 0 ? { status: "completed", data: verdict([UNQUOTED]) } : lost)) };
-    },
-  });
-  const result = await runUnit({ unit: UNIT, input: CASE, openAgent, personQuote: QUOTE, record: (event) => events.push(event) });
-  assert.deepEqual([result.status, result.rounds[0].findings.map((f) => f.text), result.rounds[0].droppedFindings], ["escalated", [UNQUOTED.text], []]);
-  const settled = events.find((event) => event.name === "unit.person-findings.settled");
-  assert.deepEqual([settled.outcome, settled.attrs.answered, settled.attrs.dropped.length], ["unanswered", false, 0]);
-});
-
-test("with the rule off the loop is as it was: one verifier message, nothing dropped", async () => {
-  const off = scripted([verdict([UNQUOTED])]);
-  const asBefore = await runUnit({ unit: UNIT, input: CASE, openAgent: off.openAgent });
-  assert.deepEqual([asBefore.status, off.sent.filter((m) => m.name === "v").length, "droppedFindings" in asBefore.rounds[0]], ["escalated", 1, false]);
-});
-
-test("in the playground the three are settings of a run: a refused start costs nothing, and a document that disagrees with itself goes back before the verifier reads it", async () => {
+test("in the playground the two are settings of a run: a refused start costs nothing, and a document that disagrees with itself goes back before the verifier reads it", async () => {
   const calls = [];
   const callModel = async (call) => {
     calls.push(call.agent);

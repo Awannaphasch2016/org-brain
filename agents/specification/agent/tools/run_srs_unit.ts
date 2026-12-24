@@ -3,7 +3,7 @@ import { z } from "zod";
 import rubric from "../../../../knowledge/guidelines/srs-verification-rubric.md?raw";
 import { runUnit, unitSummary, type UnitResult } from "../../../../lib/intelligent-unit.mjs";
 import { draftForGate, srsUnit, srsUnitInput, srsVerifierMaterial } from "../../../../lib/srs-unit-core.mjs";
-import { PERSON_QUOTE_ASK, PERSON_QUOTE_DROPPED, SRS_REFUSALS, consistencyFindings, inputRefusalText, missingSrsInputs, quotesTheInputs } from "../../../../lib/srs-refusals.mjs";
+import { SRS_REFUSALS, consistencyFindings, inputRefusalText, missingSrsInputs } from "../../../../lib/srs-refusals.mjs";
 import { openVerifiedSrsPullRequest, readSrsDraft, readSrsInputs, srsStepRun } from "../../../../lib/srs-unit.mjs";
 import { actorIdFromAuth } from "../../../../lib/authz.mjs";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
@@ -53,8 +53,6 @@ export default defineWorkflowTool({
       // What the run was given: the writer loads the approved documents
       // itself, so the record names the commit they are read from.
       given: { project: projectId, base: { branch: start.baseBranch, commit: start.baseSha } },
-      // Off unless SRS_REFUSALS says otherwise (lib/srs-refusals.mjs).
-      personQuote: SRS_REFUSALS.personQuote ? { quotes: quotesTheInputs, ask: PERSON_QUOTE_ASK, dropped: PERSON_QUOTE_DROPPED } : null,
       record: (event) => recordUnitEvent({ ...event, projectKey: projectId, stage: "srs" }),
     });
     const summary = unitSummary(result);
@@ -132,7 +130,7 @@ async function checkDraft(ctx: WorkflowStepToolContext, projectId: string, work:
   // The consistency pass, when it is on: after the validator, before the verifier.
   const disagrees = SRS_REFUSALS.consistencyPass && draft.ok ? consistencyFindings(draft.srs ?? "", { traceability: draft.traceability ?? null }) : [];
   if (disagrees.length) return { ok: false, errors: disagrees.map((text) => `the document disagrees with itself: ${text}`), material: srsVerifierMaterial(draft.material, told), blocking: draft.blocking ?? [] };
-  return { ok: draft.ok, errors: draft.errors, material: srsVerifierMaterial(draft.material, told), blocking: draft.blocking ?? [], ground: draft.ground ?? "" };
+  return { ok: draft.ok, errors: draft.errors, material: srsVerifierMaterial(draft.material, told), blocking: draft.blocking ?? [] };
 }
 
 async function openPullRequest(
