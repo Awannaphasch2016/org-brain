@@ -1,0 +1,4 @@
+# Defaults for the `linear` CLI in this repository (CD-082). Nothing secret.
+# The owner chose this workspace on 23 Dec 2026.
+team_id = "KAR"
+workspace = "karant"
