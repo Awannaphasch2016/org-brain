@@ -128,6 +128,10 @@ test("--only applies one update, and an unknown option is refused", () => {
   assert.equal(only.status, 0);
   assert.deepEqual(parseEnvUpdateLines(only.stdout).map((r) => r.id), ["0002-second"]);
   assert.equal(m.installed("0001-first"), false);
+  // A bare --only used to loop for ever: `shift 2` fails with one argument left.
+  const bare = m.runner(["--only"]);
+  assert.equal(bare.status, 2, "a bare --only is refused, not looped on");
+  assert.match(bare.stderr, /--only needs an update id/);
   const unknown = m.runner(["--everything"]);
   assert.equal(unknown.status, 2);
   assert.match(unknown.stderr, /unknown option/);
@@ -177,6 +181,18 @@ test("every update has an id, a title, a check and an apply, and a bare machine 
     assert.equal(spawnSync("bash", ["-n", path]).status, 0, `${name} is valid bash`);
     assert.notEqual(m.run([path, "check"]).status, 0, `${name}: a bare machine must count as lacking it`);
   }
+});
+
+// The check is not run whole here: the update puts /opt/node24/bin first on PATH,
+// so on a machine with AgentMail installed it would find the real CLI, not a fake.
+test("the AgentMail update's check takes 1.10.30 for a different version than 1.10.3", () => {
+  const text = readFileSync(join(CLOUD_ENV, "updates", "0002-agentmail-cli.sh"), "utf8");
+  const line = text.match(/agentmail --version 2>\/dev\/null \| (grep [^|]+?) \|\| return 1/);
+  assert.ok(line, "the check compares the CLI's version with grep");
+  const matches = (output) => spawnSync("bash", ["-c", `VERSION=1.10.3; echo "${output}" | ${line[1]}`]).status === 0;
+  assert.equal(matches("agentmail 1.10.3"), true, "the pinned version is in place");
+  assert.equal(matches("agentmail 1.10.30"), false, "1.10.30 is another version");
+  assert.equal(matches("agentmail 1x10x3"), false, "a dot is a dot");
 });
 
 test("the Claude-Mem update pins its version, starts no daemon during set-up and sends no usage data", () => {
