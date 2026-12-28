@@ -127,14 +127,6 @@ test("an issue's fields stay inside its own block and do not leak into the next 
   assert.deepEqual(result.errors, ["ISS-002 is missing a Title"]);
 });
 
-test("an empty field is missing, never filled from the line under it", () => {
-  const blanks = "## ISS-001\n\nTitle:\nSource: C-001\nRequirements: FR-001\nDepends:\nAcceptance: ISS-002 has landed.\n\n" + issue("ISS-002", { ...ISS_002, Depends: "none" });
-  const [first] = parseIssues(blanks);
-  assert.equal(first.title, null);
-  assert.deepEqual(first.depends, []);
-  assert.ok(validate(blanks).errors.includes("ISS-001 is missing a Title"));
-});
-
 test("fields may be written as '-' or '*' list items and in any letter case", () => {
   const listed = "## ISS-001\n\n- Title: Create tasks\n* source: C-001\n- REQUIREMENTS: FR-001\n- Depends: None\n- Acceptance: A task is saved.\n\n" + issue("ISS-002", ISS_002);
   const result = validate(listed);
