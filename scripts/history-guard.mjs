@@ -16,11 +16,14 @@ import { join } from "node:path";
 // .claude/projects from the home folder.
 const HISTORY = /(^|[\s"'=:(])(~|\$HOME|\$\{HOME\}|\/root|\/home\/[^/\s"']+)?\/?\.claude\/projects(\/|\b)/;
 
+// A search may name the folder in two halves: path ~/.claude, pattern projects/**.
+const joined = (folder, pattern) => (typeof folder === "string" && typeof pattern === "string" ? `${folder.replace(/\/+$/, "")}/${pattern}` : null);
+
 export function historyTarget(toolName, input = {}) {
   const fields = {
     Read: [input.file_path],
-    Grep: [input.path, input.glob],
-    Glob: [input.path, input.pattern],
+    Grep: [input.path, input.glob, joined(input.path, input.glob)],
+    Glob: [input.path, input.pattern, joined(input.path, input.pattern)],
     Bash: [input.command],
   }[toolName];
   if (!fields) return null;
