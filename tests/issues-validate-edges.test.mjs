@@ -37,6 +37,11 @@ test("an empty field is missing; the next field's line is not its value", () => 
   assert.deepEqual(plan(issue("ISS-001", { Title: "", Source: "C-001, C-002" })).errors, ["ISS-001 is missing a Title"]);
 });
 
+test("an empty field is missing when a heading follows; the heading is not its value", () => {
+  const [parsed] = parseIssues("## ISS-001\nTitle: Notes page\nAcceptance:\n\n### Notes\nLater.\n");
+  assert.deepEqual([parsed.title, parsed.acceptance], ["Notes page", null]);
+});
+
 test("a field may be a list item, and its value may start on the line below", () => {
   const [parsed] = parseIssues("## ISS-001\n- Title: Notes page\n* Source: C-001\nAcceptance:\n- a note is kept\n");
   assert.deepEqual([parsed.title, parsed.source, parsed.acceptance], ["Notes page", "C-001", "- a note is kept"]);

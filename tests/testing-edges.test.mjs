@@ -65,6 +65,10 @@ test("a value on the line below its field's name is still read", () => {
   assert.equal(parseDefects("### D-001 x\nRetest: Status: passed on 3 Dec\n")[0].retest, "Status: passed on 3 Dec");
 });
 
+test("a field left empty does not take a heading below it as its value", () => {
+  assert.equal(parseDefects("### D-001 x\nStatus: closed\nRetest:\n\n#### Notes\n")[0].retest, null);
+});
+
 test("a severity and a status count in any letter case, in the check and as a code fix", () => {
   const defects = "### D-001 x\n\nSeverity: `Critical`\nStatus: Open\n";
   assert.deepEqual(errorsWith({ defects }), []);
