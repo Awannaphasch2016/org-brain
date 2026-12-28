@@ -15,7 +15,7 @@ mkdir -p "$state"
 only=""; check_only=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --only) only="${2:-}"; shift 2 ;;
+    --only) [ $# -ge 2 ] || { echo "--only needs an update id" >&2; exit 2; }; only="$2"; shift 2 ;;
     --check) check_only=1; shift ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac

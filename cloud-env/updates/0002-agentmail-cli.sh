@@ -17,7 +17,7 @@ skill_src="$here/claude/skills/agentmail"
 
 check() {
   command -v agentmail >/dev/null || return 1
-  agentmail --version 2>/dev/null | grep -q "$VERSION" || return 1
+  agentmail --version 2>/dev/null | grep -qwF "$VERSION" || return 1
   [ -f "$HOME/.claude/skills/agentmail/SKILL.md" ] || return 1
   python3 - <<'PY'
 import json, os, sys
