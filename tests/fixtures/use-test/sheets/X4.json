@@ -1,0 +1,29 @@
+{
+  "id": "X4",
+  "tag": "control",
+  "expected": {
+    "ANSWER": "C"
+  },
+  "accepted": {
+    "ANSWER": "^C$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "A, B or D"
+  ],
+  "depends_on": [],
+  "sources": [
+    {
+      "path": "docs/agent-bus/README.md",
+      "commit": "26d17de",
+      "line": 139,
+      "text": "One row per run (`workflow_runs`)"
+    },
+    {
+      "path": "docs/agent-bus/README.md",
+      "commit": "26d17de",
+      "line": 139,
+      "text": "`agentctl runs` shows it"
+    }
+  ]
+}

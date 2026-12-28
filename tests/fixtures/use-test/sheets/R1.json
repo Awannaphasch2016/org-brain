@@ -1,0 +1,37 @@
+{
+  "id": "R1",
+  "tag": "reasoned",
+  "expected": {
+    "ANSWER": "D"
+  },
+  "accepted": {
+    "ANSWER": "^D$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "A, B, C or E"
+  ],
+  "depends_on": [
+    "Phase agent",
+    "Delegate agent",
+    "Platform agent"
+  ],
+  "sources": [
+    {
+      "path": "lib/thread-messages.mjs",
+      "commit": "89fb880",
+      "line": 196,
+      "text": "The first state of a run that a gate approval starts"
+    },
+    {
+      "path": "lib/thread-messages.mjs",
+      "commit": "89fb880",
+      "line": 199,
+      "text": "const step = stepTitle({ agent });"
+    },
+    {
+      "url": "https://github.com/Awannaphasch2016/org-brain/issues/525#issuecomment-7727918565",
+      "text": "\"Requirements (SRS) begins\" and its working card"
+    }
+  ]
+}

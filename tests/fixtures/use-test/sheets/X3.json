@@ -1,0 +1,30 @@
+{
+  "id": "X3",
+  "tag": "control",
+  "expected": {
+    "ANSWER": "C"
+  },
+  "accepted": {
+    "ANSWER": "^C$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "A, B or D"
+  ],
+  "depends_on": [],
+  "sources": [
+    {
+      "path": "projects/task-tracker-lite-7655/docs/tor-elicitation-log.md",
+      "commit": "26d17de",
+      "line": 37,
+      "text": "A single user contradicts these."
+    },
+    {
+      "path": "knowledge/guidelines/precedence-and-conflicts.md",
+      "commit": "26d17de",
+      "line": 24,
+      "text": "Escalate it to the person."
+    }
+  ],
+  "note": "The design names knowledge/guidelines/change-control.md. That file does not define the two words, and it says a contradiction is rejected, not escalated. The rule that settles this answer is precedence-and-conflicts.md, so that is quoted."
+}

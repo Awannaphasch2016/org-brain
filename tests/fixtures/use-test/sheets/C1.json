@@ -1,0 +1,42 @@
+{
+  "id": "C1",
+  "tag": "stated",
+  "expected": {
+    "WORD": "D",
+    "DELETE": "no",
+    "USE": "no"
+  },
+  "accepted": {
+    "WORD": "^(D|invalid)$",
+    "DELETE": "^no$",
+    "USE": "^no$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "A, B or C",
+    "delete: yes",
+    "use: yes"
+  ],
+  "depends_on": [
+    "Invalid experiment"
+  ],
+  "sources": [
+    {
+      "path": "knowledge/decisions/CD-064.md",
+      "commit": "26d17de",
+      "line": 17,
+      "text": "One whose setup, method, measurement, data or analysis was wrong is invalid"
+    },
+    {
+      "path": "knowledge/decisions/CD-064.md",
+      "commit": "26d17de",
+      "line": 19,
+      "text": "An invalid experiment, or one invalid arm, is never deleted or changed"
+    },
+    {
+      "url": "https://github.com/Awannaphasch2016/org-brain/pull/707",
+      "text": "Mark `graphify-code-graph-2026-12` and `graphify-multifile-haiku-2026-12` invalid (setup: the Graphify arm never received its instructions)"
+    }
+  ],
+  "note": "The facts on the page come from pull request 707. That neither experiment showed a gain was checked in the experiments database by Ivy on 23 Dec 2026, read only: graphify-code-graph-2026-12 concluded \"Not adopted: Graphify did not meet the bar.\"; graphify-multifile-haiku-2026-12 concluded \"Not adopted for Haiku: ... not a significant difference\". Both carry the validity \"invalid\", reason kind \"setup\", and all their arms are invalid; the third, graphify-instructed-rerun-2026-12, exists and its arms are valid. One nuance she recorded: the first one's Sonnet arm used 5% fewer tokens but cost 6% more; \"neither showed a gain\" is fair because neither met its bar."
+}

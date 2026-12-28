@@ -1,0 +1,38 @@
+{
+  "id": "N3",
+  "tag": "stated",
+  "expected": {
+    "FIRST": "request_trace_id",
+    "SECOND": "eve_trace_id"
+  },
+  "accepted": {
+    "FIRST": "^(?=.*request)(?=.*trace)(?!.*eve).*$",
+    "SECOND": "^(?=.*eve)(?=.*trace)(?!.*request).*$",
+    "note": "Capitals, quotation marks, backticks and a full stop at the end do not matter. snake_case, camelCase and spaces are all accepted. \"eve\" must stand as a word part of its own (eve_trace_id, eveTraceId, Eve trace id), so the scorer splits the name into its parts before it looks for \"eve\"; a name such as \"event_trace_id\" is wrong."
+  },
+  "wrong": [
+    "correlation_id or correlationId as the first name",
+    "trace_id or traceId alone for either",
+    "a session id for the second"
+  ],
+  "depends_on": [
+    "Request trace id",
+    "Eve trace id"
+  ],
+  "sources": [
+    {
+      "path": "knowledge/decisions/CD-056.md",
+      "commit": "26d17de",
+      "line": 19,
+      "text": "The **request trace id** follows one request from start to finish"
+    },
+    {
+      "path": "knowledge/decisions/CD-056.md",
+      "commit": "26d17de",
+      "line": 20,
+      "text": "The **Eve trace id** is the per-session trace id"
+    }
+  ],
+  "note": "Measures agreement with the house name. A clear name such as correlation_id with eve_trace_id is marked wrong because the owner retired \"correlation id\" (CD-056).",
+  "repaired": "23 Dec 2026, after the first confirmation; see confirmation/README.md. Marked again by two markers with no earlier sight."
+}

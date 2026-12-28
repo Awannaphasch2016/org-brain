@@ -1,0 +1,79 @@
+{
+  "id": "CH2",
+  "tag": "chosen",
+  "restores": "A letter that a second AI reader must be able to act on.",
+  "outline": "W2",
+  "expected": {
+    "record": "at most 100 words; the second reader, given only the record, answers every question of second-reader/CH2-questions.md as below",
+    "second_reader": {
+      "Q1": "B",
+      "Q2": "C",
+      "Q3": "B",
+      "Q4": "C",
+      "Q5": "B"
+    }
+  },
+  "accepted": {
+    "Q1": "^B$",
+    "Q2": "^C$",
+    "Q3": "^B$",
+    "Q4": "^C$",
+    "Q5": "^B$",
+    "max_words": 100,
+    "note": "Capitals, quotation marks and a full stop at the end do not matter. Words are counted by splitting the record at white space."
+  },
+  "wrong": [
+    "a record of more than 100 words",
+    "any question answered otherwise, or \"not said\"",
+    "CANNOT TELL in place of a record: the notes settle all five questions"
+  ],
+  "depends_on": [
+    "Delegate agent",
+    "Phase agent",
+    "Platform agent"
+  ],
+  "sources": [
+    {
+      "question": "Q1, Q3",
+      "url": "https://github.com/Awannaphasch2016/org-brain/issues/542#issuecomment-7696737853",
+      "text": "No person clicked a gate button in this run. Each decision is recorded as the owner's, delegated"
+    },
+    {
+      "question": "Q2",
+      "path": "docs/agent-bus/profiles/mei.md",
+      "commit": "26d17de",
+      "line": 28,
+      "text": "in walkthrough 9 the delegate agent decided every card"
+    },
+    {
+      "question": "Q2",
+      "url": "https://github.com/Awannaphasch2016/org-brain/issues/542#issuecomment-7707499005",
+      "text": "Each decision was taken by the owner's **delegate agent**"
+    },
+    {
+      "question": "Q2",
+      "path": "docs/agent-delegation.md",
+      "commit": "57615c9",
+      "line": 3,
+      "text": "A person can register an AI agent and give it some of their own gate decisions"
+    },
+    {
+      "question": "Q3",
+      "path": "docs/agent-delegation.md",
+      "commit": "57615c9",
+      "line": 24,
+      "text": "The decision counts as the person's."
+    },
+    {
+      "question": "Q4",
+      "url": "https://github.com/Awannaphasch2016/org-brain/issues/542#issuecomment-7696737853",
+      "text": "- **Closure.** Card `6ca7358c` (PR #5): approved."
+    },
+    {
+      "question": "Q5",
+      "url": "https://github.com/Awannaphasch2016/org-brain/issues/542#issuecomment-7697020774",
+      "text": "one \"Start the design again\" by the owner at about 09:27 UTC"
+    }
+  ],
+  "note": "Code judges: it compares the second reader's five letters with this sheet. The second reader must first pass the two hand-written examples."
+}

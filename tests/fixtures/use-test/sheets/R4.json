@@ -1,0 +1,46 @@
+{
+  "id": "R4",
+  "tag": "reasoned",
+  "expected": {
+    "FOLLOWS": "no",
+    "REASON": "C"
+  },
+  "accepted": {
+    "FOLLOWS": "^no$",
+    "REASON": "^C$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "yes, with any reason",
+    "no, with A, B, D or E"
+  ],
+  "depends_on": [
+    "Spend cap",
+    "Platform agent"
+  ],
+  "sources": [
+    {
+      "path": "lib/spend-reservation.mjs",
+      "commit": "08f111f",
+      "line": 43,
+      "text": "export const SPEND_CAP_USD = 40;"
+    },
+    {
+      "path": "lib/spend-reservation.mjs",
+      "commit": "08f111f",
+      "line": 48,
+      "text": "export const SPEND_CAP_SCOPE"
+    },
+    {
+      "path": "lib/commands/spend.mjs",
+      "commit": "08f111f",
+      "line": 3,
+      "text": "platform agents spend with has used and has left"
+    },
+    {
+      "url": "https://github.com/Awannaphasch2016/org-brain/pull/724",
+      "text": "$10.16 used of $30, $19.84 left"
+    }
+  ],
+  "note": "The drafted sentence is made up for the page. The two figures and their scopes are real."
+}

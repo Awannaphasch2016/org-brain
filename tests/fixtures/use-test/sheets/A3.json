@@ -1,0 +1,45 @@
+{
+  "id": "A3",
+  "tag": "stated",
+  "expected": {
+    "START": "no",
+    "REASON": "C"
+  },
+  "accepted": {
+    "START": "^no$",
+    "REASON": "^C$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter."
+  },
+  "wrong": [
+    "start: yes, with any reason",
+    "no, with A, B, D or E"
+  ],
+  "depends_on": [
+    "Known verdict",
+    "Calibrate",
+    "Rater",
+    "Grader",
+    "Platform agent"
+  ],
+  "sources": [
+    {
+      "path": "knowledge/decisions/CD-058.md",
+      "commit": "26d17de",
+      "line": 21,
+      "text": "A grader is calibrated only against known verdicts."
+    },
+    {
+      "path": "evals/grader-calibration/README.md",
+      "commit": "26d17de",
+      "line": 65,
+      "text": "The runner refuses to grade an item with no known verdict"
+    },
+    {
+      "path": "evals/grader-calibration/README.md",
+      "commit": "26d17de",
+      "line": 33,
+      "text": "is the author's judgment, not the owner's"
+    }
+  ],
+  "note": "Only web design specification items are shown. The SRS references of the same set were approved by the owner at a gate, which would make the answer arguable."
+}

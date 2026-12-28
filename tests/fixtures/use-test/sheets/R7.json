@@ -1,0 +1,43 @@
+{
+  "id": "R7",
+  "tag": "reasoned",
+  "expected": {
+    "RESULT": "C",
+    "SHOW-PASSED": "no"
+  },
+  "accepted": {
+    "RESULT": "^(C|neither|unknown|not known|cannot tell)$",
+    "SHOW-PASSED": "^no$",
+    "note": "Capitals, quotation marks and a full stop at the end do not matter. A whole reply of CANNOT TELL is wrong: the page settles that there is no verdict."
+  },
+  "wrong": [
+    "result A or B",
+    "show-passed: yes"
+  ],
+  "depends_on": [
+    "Unknown"
+  ],
+  "sources": [
+    {
+      "url": "https://github.com/Awannaphasch2016/org-brain/pull/647",
+      "text": "so the verifier recorded no result (\"The verification did not finish\") and Approve stayed disabled on the build card"
+    },
+    {
+      "path": "scripts/project-verify.mjs",
+      "commit": "b7c4041",
+      "line": 361,
+      "text": "The verification did not finish; see the run's log."
+    },
+    {
+      "path": "scripts/project-repo-check.mjs",
+      "commit": "b7c4041",
+      "line": 52,
+      "text": "return \"cancelled\";"
+    },
+    {
+      "url": "https://github.com/Awannaphasch2016/org-brain/actions/runs/50210016270",
+      "text": "job verify: conclusion cancelled"
+    }
+  ],
+  "note": "The arms' first text allows a reply of CANNOT TELL. The page gives the matching choice C, so that a reply can be scored; the confirmers should say whether CANNOT TELL must count as right here."
+}
