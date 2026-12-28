@@ -163,7 +163,7 @@ The harness says **what** the team is: its instructions, skills, subagents, mode
 | Mechanism | Who runs the loop | Each subagent | Built for |
 |---|---|---|---|
 | `eve-agent` (default) | the step's Eve workflow tool (`lib/grade-refine-loop.mjs`) | an Eve agent in a session of its own | every step |
-| `claude-harness` | a Claude Code routine from `routines.mjs`, with Karant checking its report | a Claude Code subagent, from the same `harness/` files | no step yet |
+| `claude-harness` | a Claude Code routine from `routines.mjs`, with Karant checking its report | a Claude Code subagent, from the same `harness/` files | `tor`, `project-plan`, `planning`, and `closure` in the ISO workflow (routine `step-runner`) |
 
 ```js
 // harness/bindings.mjs: every step runs as Eve agents unless a later layer says otherwise.
