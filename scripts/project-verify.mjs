@@ -130,17 +130,24 @@ function sh(command, { cwd, env, label }) {
   if (result.status !== 0) throw new Error(`${label} failed (exit ${result.status})`);
 }
 
+// A process ended by a signal keeps exitCode null and has a signalCode.
+function hasExited(child) {
+  return child.exitCode !== null || child.signalCode !== null;
+}
+
 function startApp(ci, { cwd, env, baseUrl }) {
   console.log(`# start: ${ci.start}`);
   // Its own process group, so stopping it also stops what the command started
-  // (npx, for example, starts the server as a child).
-  const child = spawn("bash", ["-c", `exec ${ci.start}`], { cwd, env, stdio: ["ignore", "inherit", "inherit"], detached: true });
+  // (npx, for example, starts the server as a child). The command runs as
+  // written, as install, build and reset do: "exec" in front of it broke
+  // "MODE=x node server.mjs" and ran only the first of "a && b".
+  const child = spawn("bash", ["-c", ci.start], { cwd, env, stdio: ["ignore", "inherit", "inherit"], detached: true });
   return {
     child,
     baseUrl,
     ready: (async () => {
       for (let attempt = 0; attempt < 120; attempt += 1) {
-        if (child.exitCode !== null) throw new Error(`the app exited (code ${child.exitCode}) before it answered`);
+        if (hasExited(child)) throw new Error(`the app exited (code ${child.exitCode}) before it answered`);
         try {
           await fetch(baseUrl, { redirect: "manual" });
           return;
@@ -163,7 +170,7 @@ function signalGroup(child, signal) {
 
 async function stopApp(app) {
   if (!app) return;
-  if (app.child.exitCode === null) {
+  if (!hasExited(app.child)) {
     await new Promise((done) => {
       const hard = setTimeout(done, 5000);
       app.child.once("exit", () => {

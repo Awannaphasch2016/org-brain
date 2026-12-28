@@ -10,6 +10,8 @@ import { PHASE_IDS } from "./knowledge-entries.mjs";
 export const CATALOGUE_PATH = "knowledge/defaults/defaults.json";
 export const MODULE_PATH = "generated/defaults-catalogue.mjs";
 const KEY = /^[a-z][a-z0-9-]*$/;
+// Each text becomes one field of a register line, whose fields are split by "|".
+const isFieldText = (value) => typeof value === "string" && value.trim() !== "" && !/[|\r\n]/.test(value);
 
 export function validateCatalogue(data, decisionIds = null) {
   const errors = [];
@@ -24,8 +26,8 @@ export function validateCatalogue(data, decisionIds = null) {
     else if (keys.has(row.key)) errors.push(`${at} repeats key ${row.key}`);
     keys.add(row?.key);
     if (!PHASE_IDS.includes(row?.neededBy)) errors.push(`${at} is needed by an unknown phase: ${row?.neededBy}`);
-    if (typeof row?.summary !== "string" || !row.summary.trim() || /\|/.test(row.summary)) errors.push(`${at} needs a one-line summary without |`);
-    if (row?.proposed !== null && (typeof row?.proposed !== "string" || !row.proposed.trim() || /\|/.test(row.proposed))) errors.push(`${at} proposed is null or a one-line answer without |`);
+    if (!isFieldText(row?.summary)) errors.push(`${at} needs a one-line summary without |`);
+    if (row?.proposed !== null && !isFieldText(row?.proposed)) errors.push(`${at} proposed is null or a one-line answer without |`);
     if (row?.decision !== null && !/^CD-\d{3}$/.test(row?.decision ?? "")) errors.push(`${at} decision is null or a CD-nnn id`);
     else if (row?.decision && decisionIds && !decisionIds.has(row.decision)) errors.push(`${at} names decision ${row.decision}, which is not in knowledge/decisions/`);
   });

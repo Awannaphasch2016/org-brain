@@ -30,7 +30,10 @@ import { OPENROUTER_HOSTS } from "../lib/model-route.mjs";
 import { ARMS } from "../lib/model-test-arms.mjs";
 
 // Per token -> per million tokens, without float dust (0.0000003 * 1e6).
+// null when the list gives no usable price: Number() reads null and "" as 0,
+// and a price nobody listed is not a price of $0.
 const toPerMillion = (perToken) => {
+  if (perToken === null || perToken === "") return null;
   const value = Number(perToken);
   return Number.isFinite(value) && value >= 0 ? Number((value * 1e6).toPrecision(12)) : null;
 };
@@ -164,15 +167,21 @@ export function parseArgs(argv) {
   const [command, ...rest] = argv;
   const out = { command, dryRun: false, asked: [] };
   let pending = null;
+  // A value that is itself an option means the real value was left out. Taking
+  // it would swallow a --dry-run and write.
+  const valueOf = (option, value) => {
+    if (value?.startsWith("--")) throw new Error(`${option} needs a value, not ${value}`);
+    return value;
+  };
   for (let i = 0; i < rest.length; i += 1) {
     const arg = rest[i];
     if (arg === "--dry-run") out.dryRun = true;
     else if (arg === "--model") {
-      pending = { model: rest[++i], vendor: null, host: null };
+      pending = { model: valueOf(arg, rest[++i]), vendor: null, host: null };
       out.asked.push(pending);
     } else if (arg === "--vendor" || arg === "--host") {
       if (!pending) throw new Error(`${arg} goes after --model <id>`);
-      pending[arg.slice(2)] = rest[++i];
+      pending[arg.slice(2)] = valueOf(arg, rest[++i]);
     } else throw new Error(`unknown argument ${arg}`);
   }
   for (const entry of out.asked) {
