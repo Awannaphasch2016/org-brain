@@ -29,6 +29,10 @@ test("a blank field is missing: the next field or heading is not its value", asy
   assert.deepEqual(result.errors, ["missing required intake field: customer contact"]);
 });
 
+test("a value on its label's own line may itself name another field", () => {
+  assert.deepEqual(missingIntakeFields("Owner: Anak\nStakeholders: Owner: Anak; Users: staff\n", CONTRACT), []);
+});
+
 test("a value on the line after its label still counts", () => {
   assert.deepEqual(missingIntakeFields("Owner:\n- Ann\n\nStakeholders:\nAnn; Bo", CONTRACT), []);
 });

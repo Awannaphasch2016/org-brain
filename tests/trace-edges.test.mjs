@@ -9,6 +9,8 @@ import { holdsSecret, traceLine } from "../lib/trace.mjs";
 const TOKENS = {
   "GitHub app token": `ghs_${"a1".repeat(18)}`,
   "GitHub personal token": `ghp_${"a1".repeat(18)}`,
+  "GitHub sign-in token": `gho_${"a1".repeat(18)}`,
+  "GitHub user token": `ghu_${"a1".repeat(18)}`,
   "fine-grained GitHub token": `github_pat_${"a1".repeat(18)}`,
   "Slack token": `xoxb-${"1".repeat(12)}-abc`,
   "start key": `sk-ant-oat01-${"a1".repeat(18)}`,
@@ -36,15 +38,15 @@ test("a start key or an account key is found with a letter or a digit directly b
   }
 });
 
-test("a key of another provider is found by its long part", () => {
-  for (const key of [`sk-${"a1".repeat(24)}`, `sk-proj-ab_${"a1".repeat(24)}-cd`, `sk-or-v1-${"0f".repeat(32)}`]) {
+test("a key of another provider is found, with - and _ anywhere in it or no digit at all", () => {
+  for (const key of ["sk-Ab3dEf6hIj9_mN-pQr5tUv8xYz", "sk-abcdefghijklmnopqrstuvwx", `sk-${"a1".repeat(24)}`, `sk-proj-ab_${"a1".repeat(24)}-cd`, `sk-or-v1-${"0f".repeat(32)}`]) {
     assert.equal(traceLine({ id: key }), "[trace] id=[redacted]");
     assert.equal(traceLine({ error: `key ${key} was refused` }), '[trace] error="key [redacted] was refused"');
   }
 });
 
 test("an ordinary id or name that only looks like the start of a key is no token", () => {
-  for (const id of ["task-tracker-lite-for-clinics-1675", "sk-telecommunications-booking-page-1675", "jakob_smith", "jakob_2026-12-08"]) {
+  for (const id of ["task-tracker-lite-for-clinics-1675", "jakob_smith", "jakob_2026-12-08"]) {
     assert.equal(holdsSecret(id), false, id);
     assert.equal(traceLine({ project: id, reason: `${id} has no brief` }), `[trace] project=${id} reason="${id} has no brief"`);
     assert.deepEqual(JSON.parse(interactionDetail({ project: id })), { project: id });
