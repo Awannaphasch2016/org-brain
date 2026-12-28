@@ -116,6 +116,7 @@ test("the project check gives a Postgres project both database names, pointing a
   assert.equal(env.DATABASE_URL, VERIFY_DATABASE_URL);
   assert.equal(env.DATABASE_URL_UNPOOLED, VERIFY_DATABASE_URL);
   assert.equal(env.PGSSLROOTCERT, "/tmp/w/postgres-ca.crt");
+  assert.equal(env.NODE_EXTRA_CA_CERTS, "/tmp/w/postgres-ca.crt");
 });
 
 test("a scenario can fix the time: the product gets it in KARANT_NOW and the summary shows it (lunch-poll-runner-1, 11 Dec)", () => {
