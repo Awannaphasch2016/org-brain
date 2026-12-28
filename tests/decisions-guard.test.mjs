@@ -11,6 +11,15 @@ test("an Edit or Write of a decision file is recognised", () => {
   assert.equal(decisionTarget("MultiEdit", { file_path: "/x/knowledge/decisions/CD-001.md" }), "CD-001");
 });
 
+test("a decision file is recognised however its path is spelled", () => {
+  for (const path of ["/r/knowledge//decisions/CD-001.md", "/r/knowledge/./decisions/CD-001.md", "/r/knowledge/engineering/../decisions/CD-001.md", "C:\\r\\knowledge\\decisions\\CD-001.md"]) {
+    assert.equal(decisionTarget("Write", { file_path: path }), "CD-001", path);
+  }
+  assert.equal(decisionTarget("NotebookEdit", { notebook_path: "knowledge/decisions/CD-001.md" }), "CD-001");
+  assert.equal(decisionTarget("Write", { file_path: "/r/knowledge/decisions/../CD-001.md" }), null);
+  assert.equal(decisionTarget("Write"), null);
+});
+
 test("other files and tools pass", () => {
   assert.equal(decisionTarget("Edit", { file_path: "/home/user/org-brain/knowledge/decisions/README.md" }), null);
   assert.equal(decisionTarget("Write", { file_path: "/tmp/scratch/CD-071.md" }), null);

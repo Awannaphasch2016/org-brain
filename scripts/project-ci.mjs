@@ -30,6 +30,8 @@ import { join } from "node:path";
 import { removeWork, startPostgres } from "./project-postgres.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
+// The ci.json fields that hold a shell command.
+const COMMANDS = ["install", "test", "build", "start", "reset"];
 const RUNTIMES = new Set(["node", "python"]);
 const SERVICES = new Set(["postgres"]);
 const BROWSERS = new Set(["chromium", "firefox", "webkit"]);
@@ -41,10 +43,7 @@ export function readCiConfig(projectDir) {
   const config = JSON.parse(readFileSync(path, "utf8"));
   if (!RUNTIMES.has(config.runtime)) throw new Error(`ci.json runtime must be node or python: ${config.runtime}`);
   if (!/^[0-9][0-9.x]*$/.test(String(config.version ?? ""))) throw new Error(`ci.json version is not a version: ${config.version}`);
-  for (const key of ["install", "test"]) {
-    if (config[key] != null && typeof config[key] !== "string") throw new Error(`ci.json ${key} must be a command string`);
-  }
-  for (const key of ["build", "start", "reset"]) {
+  for (const key of COMMANDS) {
     if (config[key] != null && typeof config[key] !== "string") throw new Error(`ci.json ${key} must be a command string`);
   }
   const port = config.port == null ? 3000 : Number(config.port);
@@ -67,8 +66,7 @@ const PNPM_COMMAND = /(?:^|[\s;&|(])pnpm(?:\s|$)/;
 const PNPM_DECLARED = /^pnpm@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)(?:\+[0-9A-Za-z.]+)?$/;
 
 export function packageManagerFor(projectDir, config = readCiConfig(projectDir)) {
-  const commands = [config.install, config.test, config.build, config.start, config.reset];
-  if (!commands.some((command) => PNPM_COMMAND.test(String(command ?? "")))) return "";
+  if (!COMMANDS.some((key) => PNPM_COMMAND.test(String(config[key] ?? "")))) return "";
   return `pnpm@${declaredPnpm(join(projectDir, "package.json")) ?? declaredPnpm(join(root, "package.json"))}`;
 }
 

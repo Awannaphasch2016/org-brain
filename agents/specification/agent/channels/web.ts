@@ -163,7 +163,6 @@ import { authorizer } from "../../../../lib/authorize.mjs";
 export default defineChannel({
   routes: [
     GET("/eve/v1/web/me", (request) => withPerson(request, (store, person, url) => getMe(store, person, { orgId: orgOf(url) }))),
-    // Org-brain-ui #211: the signed-in person's own name and email.
     // CD-073 (owner, 21 Dec 2026): the person's account keys, shown once when made.
     GET("/eve/v1/web/me/keys", (request) => withPerson(request, (store, person) => getAccountKeys(store, person))),
     POST("/eve/v1/web/me/keys", async (request) => {
@@ -178,6 +177,7 @@ export default defineChannel({
     POST("/eve/v1/web/me/keys/:keyId/revoke", (request, { params }) => withPerson(request, (store, person) => postAccountKeyRevoke(store, person, { keyId: params.keyId }))),
     // CD-076 (owner, 21 Dec 2026): roll a key over; the old one works for a day more.
     POST("/eve/v1/web/me/keys/:keyId/roll", (request, { params }) => withPerson(request, (store, person) => postAccountKeyRoll(store, person, { keyId: params.keyId }))),
+    // Org-brain-ui #211: the signed-in person's own name and email.
     PUT("/eve/v1/web/me", async (request) => {
       let body: Record<string, unknown> | null = null;
       try {
@@ -488,14 +488,14 @@ export default defineChannel({
     GET("/eve/v1/web/orgs/:orgId/decisions/summary", (request, { params }) =>
       withPerson(request, (store, person, url) => getDecisionSummary(store, person, { orgId: params.orgId, since: url.searchParams.get("since"), until: url.searchParams.get("until") })),
     ),
-    // Owner, 19 Dec 2026 (lib/delegation-controls.mjs): the organisation's
-    // stop switch for delegate agents, and steps a person must decide.
     // W2-2 (lib/web-capabilities.mjs): what the signed-in person may do in
     // the organisation, on a project and on one of its steps, as the server
     // decides it, so Org Brain UI asks instead of computing roles itself.
     GET("/eve/v1/web/orgs/:orgId/capabilities", (request, { params }) =>
       withPerson(request, (store, person, url) => getCapabilities(store, person, { orgId: params.orgId, projectKey: url.searchParams.get("project"), step: url.searchParams.get("step"), asOf: url.searchParams.get("asOf") })),
     ),
+    // Owner, 19 Dec 2026 (lib/delegation-controls.mjs): the organisation's
+    // stop switch for delegate agents, and steps a person must decide.
     GET("/eve/v1/web/orgs/:orgId/delegation", (request, { params }) => withPerson(request, (store, person) => getDelegation(store, person, { orgId: params.orgId }))),
     PUT("/eve/v1/web/orgs/:orgId/delegation", async (request, { params }) => {
       const parsed = await jsonBody(request);

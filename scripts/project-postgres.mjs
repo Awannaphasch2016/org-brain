@@ -9,8 +9,6 @@ import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// A local Postgres over TLS, as a managed host would offer it. Uses the
-// PostgreSQL installed on the runner; returns the connection settings.
 // What a project's build and start see of the check's Postgres. Both names
 // point at the same database: projects run migrations and other session-level
 // work on DATABASE_URL_UNPOOLED, as on their Vercel deployments
@@ -28,6 +26,9 @@ export function postgresEnv(workDir) {
   };
 }
 
+// A local Postgres over TLS, as a managed host would offer it. Uses the
+// PostgreSQL installed on the runner. Returns the connection settings (env),
+// reset (an empty database again) and stop.
 export function startPostgres(workDir) {
   // Any installed version; the newest first.
   const versions = existsSync("/usr/lib/postgresql") ? readdirSync("/usr/lib/postgresql").filter((name) => /^\d+$/.test(name)).sort((a, b) => Number(b) - Number(a)) : [];
@@ -54,9 +55,9 @@ export function startPostgres(workDir) {
   writeFileSync(join(workDir, "postgres-extra.conf"), `${conf}\n`);
   run(asPostgres(`cat ${workDir}/postgres-extra.conf >> ${dir}/data/postgresql.conf`));
   run(asPostgres(`${bin}/pg_ctl -D ${dir}/data -l ${dir}/log -w start >/dev/null`));
-  run(`PGPASSWORD=verify psql "host=127.0.0.1 port=54329 user=app dbname=postgres sslmode=require" -qc "create database verify"`);
-  run(process.getuid?.() === 0 ? `cp ${certs}/ca.crt ${workDir}/postgres-ca.crt && chmod 644 ${workDir}/postgres-ca.crt` : `sudo cp ${certs}/ca.crt ${workDir}/postgres-ca.crt && sudo chmod 644 ${workDir}/postgres-ca.crt`);
   const admin = `PGPASSWORD=verify psql "host=127.0.0.1 port=54329 user=app dbname=postgres sslmode=require" -q`;
+  run(`${admin} -c "create database verify"`);
+  run(process.getuid?.() === 0 ? `cp ${certs}/ca.crt ${workDir}/postgres-ca.crt && chmod 644 ${workDir}/postgres-ca.crt` : `sudo cp ${certs}/ca.crt ${workDir}/postgres-ca.crt && sudo chmod 644 ${workDir}/postgres-ca.crt`);
   return {
     reset: () => run(`${admin} -c "drop database if exists verify with (force)" -c "create database verify"`),
     env: postgresEnv(workDir),

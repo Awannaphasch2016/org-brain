@@ -38,14 +38,17 @@ function playgroundCap(price: Price, ledger: ReturnType<typeof playgroundLedger>
       const reserved = reservationFor(price, { inputTokens: estimateInputTokens(params.prompt), maxOutputTokens: params.maxOutputTokens ?? TEST_MAX_OUTPUT_TOKENS });
       const held = await ledger.reserve(reserved);
       if (!held.ok) throw new Error(held.reason);
+      let result;
       try {
-        const result = await doGenerate();
-        await ledger.settle({ reserved, cost: costOf(price, result).costUsd });
-        return result;
+        result = await doGenerate();
       } catch (error) {
         await ledger.settle({ reserved, cost: 0 });
         throw error;
       }
+      // Outside the try: when the cost of a paid call cannot be recorded, its
+      // reservation stays held, rather than being released as if it were free.
+      await ledger.settle({ reserved, cost: costOf(price, result).costUsd });
+      return result;
     },
   };
 }

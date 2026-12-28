@@ -261,6 +261,19 @@ async function verifyCompany(path, agent) {
   }
 }
 
+// The two comment lines a guideline opens with: the sources it was taken from
+// and its priority. null when they are missing or malformed.
+function parseGuidelineHeader(contents) {
+  const match = contents.match(
+    /^<!--\s*sources:\s*([a-z0-9,\s-]+)\s*-->\r?\n<!--\s*priority:\s*(-?\d+)\s*-->/i,
+  );
+  if (!match) return null;
+  return {
+    sources: match[1].split(",").map((source) => source.trim()).filter(Boolean),
+    priority: Number(match[2]),
+  };
+}
+
 export async function verifyKnowledge({ checkPaths = true } = {}) {
   const manifest = await readManifest();
   if (manifest.schemaVersion !== 1) fail("schemaVersion must be 1.");
@@ -345,18 +358,11 @@ export async function verifyKnowledge({ checkPaths = true } = {}) {
         `${displayPath(guideline)} contains project-specific content. Guidelines must stay reusable.`,
       );
     }
-    const metadata = contents.match(
-      /^<!--\s*sources:\s*([a-z0-9,\s-]+)\s*-->\r?\n<!--\s*priority:\s*(-?\d+)\s*-->/i,
-    );
-    const sources = metadata?.[1];
-    const priority = metadata?.[2];
-    if (!sources || priority === undefined) {
+    const header = parseGuidelineHeader(contents);
+    if (!header) {
       fail(`${displayPath(guideline)} must start with sources and integer priority metadata.`);
     }
-    const referencedSources = sources
-      .split(",")
-      .map((source) => source.trim())
-      .filter(Boolean);
+    const referencedSources = header.sources;
     if (hasDuplicates(referencedSources)) {
       fail(`${displayPath(guideline)} contains duplicate source references.`);
     }
@@ -383,7 +389,7 @@ export async function verifyKnowledge({ checkPaths = true } = {}) {
       );
     }
     const [expectedPriority] = priorities;
-    if (Number(priority) !== expectedPriority) {
+    if (header.priority !== expectedPriority) {
       fail(`${displayPath(guideline)} priority must match its sources.`);
     }
   }
@@ -394,17 +400,11 @@ export async function verifyKnowledge({ checkPaths = true } = {}) {
       fail(`${displayPath(guideline)} contains project-specific content. Guidelines must stay reusable.`);
     }
     const body = contents.replace(/^<!--\s*approval:\s*required\s*-->\r?\n/i, "");
-    const metadata = body.match(
-      /^<!--\s*sources:\s*([a-z0-9,\s-]+)\s*-->\r?\n<!--\s*priority:\s*(-?\d+)\s*-->/i,
-    );
-    if (!metadata) {
+    const header = parseGuidelineHeader(body);
+    if (!header) {
       fail(`${displayPath(guideline)} needs approval and must still name its sources and priority.`);
     }
-    const referencedSources = metadata[1]
-      .split(",")
-      .map((source) => source.trim())
-      .filter(Boolean);
-    if (referencedSources.some((source) => !sourceIds.includes(source))) {
+    if (header.sources.some((source) => !sourceIds.includes(source))) {
       fail(`${displayPath(guideline)} references an unknown source.`);
     }
   }
