@@ -9,6 +9,7 @@
 // to the session; exit 0 lets it through.
 
 import { readFileSync } from "node:fs";
+import { posix } from "node:path";
 
 const DECISION_FILE = /(^|\/)knowledge\/decisions\/(CD-\d{3})\.md$/;
 const WRITE_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
@@ -16,7 +17,8 @@ const WRITE_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
 // The decision a tool call would change directly, or null.
 export function decisionTarget(toolName, input = {}) {
   if (!WRITE_TOOLS.has(toolName)) return null;
-  const path = String(input.file_path ?? input.notebook_path ?? "").replace(/\\/g, "/");
+  // Normalised, so knowledge//decisions or knowledge/x/../decisions is still seen.
+  const path = posix.normalize(String(input.file_path ?? input.notebook_path ?? "").replace(/\\/g, "/"));
   const match = path.match(DECISION_FILE);
   return match ? match[2] : null;
 }

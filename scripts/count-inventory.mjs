@@ -108,7 +108,7 @@ export function checkInventory(rows, headings = {}) {
   const where = Object.fromEntries(Object.keys(SOURCES).map((source) => [source, new Set()]));
   const keeps = new Map();
   for (const row of rows) {
-    if (!(row.source in SOURCES)) problems.push(`${row.at}: the source "${row.source}" is not one of ${Object.keys(SOURCES).join(", ")}`);
+    if (!Object.hasOwn(SOURCES, row.source)) problems.push(`${row.at}: the source "${row.source}" is not one of ${Object.keys(SOURCES).join(", ")}`);
     else if (row.where) where[row.source].add(row.where);
     for (const column of ["term", "where", "reason", "by"]) if (!row[column]) problems.push(`${row.at}: no ${column}`);
     if (!FATES.includes(row.fate)) problems.push(`${row.at}: the fate "${row.fate}" is not one of ${FATES.join(", ")}`);
