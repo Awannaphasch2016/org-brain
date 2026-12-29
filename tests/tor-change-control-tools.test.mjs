@@ -50,22 +50,25 @@ test("the project id rule refuses path tricks, capitals and empty text", () => {
   }
 });
 
-test("closing a setup trusts the id it is given, so reject_project must check it", async () => {
+test("closing a setup closes only the project's setup pull request, never its reject one", async () => {
   const closed = [];
-  const client = {
+  const clientFor = (ref) => ({
     owner: "o",
     repo: "r",
     async request(method, path, body) {
       if (method === "PATCH") closed.push({ path, body });
       if (/\/(reviews|comments)/.test(path)) return [];
-      return { number: 7, state: "open", merged: false, head: { ref: "setup/demo/reject/20261116T030000Z", sha: "a".repeat(40) }, base: { ref: "main" } };
+      return { number: 7, state: "open", merged: false, head: { ref, sha: "a".repeat(40) }, base: { ref: "main" } };
     },
-  };
-  // "demo/reject" is no project id, yet it matches the branch of demo's reject pull request.
-  await closeSetupProject(client, { projectId: "demo/reject", pullNumber: 7 });
-  assert.equal(closed.length, 1, "the library does not refuse the id itself");
-  await assert.rejects(closeSetupProject(client, { projectId: "other", pullNumber: 7 }), /not this project's setup/);
-  assert.equal(closed.length, 1, "another project's pull request stays open");
+  });
+  const setup = "setup/demo/20261116T030000Z";
+  const reject = "setup/demo/reject/20261116T030000Z";
+  await assert.rejects(closeSetupProject(clientFor(reject), { projectId: "demo", pullNumber: 7 }), /not this project's setup/);
+  await assert.rejects(closeSetupProject(clientFor(reject), { projectId: "demo/reject", pullNumber: 7 }), /invalid project id/);
+  await assert.rejects(closeSetupProject(clientFor(setup), { projectId: "other", pullNumber: 7 }), /not this project's setup/);
+  assert.equal(closed.length, 0, "a refusal closes nothing");
+  await closeSetupProject(clientFor(setup), { projectId: "demo", pullNumber: 7 });
+  assert.equal(closed.length, 1, "the project's own setup pull request still closes");
   const source = await read("agents/tor/agent/tools/reject_project.ts");
   assert.ok(source.includes(`projectId: ${PROJECT_ID_RULE}`));
 });
