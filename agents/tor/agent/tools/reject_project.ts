@@ -8,7 +8,7 @@ export default defineTool({
   description:
     "Close an unmerged setup pull request, or open a project.yaml pull request that sets status: rejected when a gate reject decision exists. Never merges.",
   inputSchema: z.object({
-    projectId: z.string(),
+    projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     pullNumber: z.number().int().positive(),
     setup: z.boolean().optional(),
   }),
